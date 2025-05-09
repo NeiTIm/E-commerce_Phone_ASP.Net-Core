@@ -1,0 +1,49 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.ProductImageModel>
+
+@{
+    ViewData["Title"] = "Hình ảnh sản phẩm";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary"><i class="fa fa-image"></i> Danh sách hình ảnh của sản phẩm</h3>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Không có hình ảnh nào cho sản phẩm này.</p>
+    }
+    else
+    {
+        <form method="post" asp-action="DeleteImages">
+            <div class="row">
+                @foreach (var image in Model)
+                {
+                    <div class="col-md-3 mb-3">
+                        <div class="card">
+                            <img src="~/media/products/@image.ImageUrl" class="card-img-top" alt="@image.AltText ?? " Hình ảnh sản phẩm"">
+                            <div class="card-body">
+                                <p class="card-text">@image.AltText</p>
+                                <small class="text-muted">Ngày tạo: @image.CreatedDate.ToString("dd/MM/yyyy")</small>
+                                <!-- Thêm checkbox để chọn ảnh xóa -->
+                                <input type="checkbox" name="selectedImages" value="@image.Id" /> Xóa
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Nút gửi yêu cầu xóa -->
+            <div class="mt-4 text-center">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fa fa-trash"></i> Xóa hình ảnh đã chọn
+                </button>
+            </div>
+        </form>
+    }
+
+    <!-- Nút quay lại -->
+    <div class="mt-4">
+        <a href="@Url.Action("Index", "Product")" class="btn btn-secondary">
+            <i class="fa fa-arrow-left"></i> Quay lại danh sách sản phẩm
+        </a>
+    </div>
+</div>

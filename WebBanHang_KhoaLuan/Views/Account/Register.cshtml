@@ -1,0 +1,57 @@
+﻿@using WebBanHang_KhoaLuan.Models.ViewModel
+@using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+}
+
+<div class="account-container">
+    <div class="account-box">
+        <h2 class="text-center mb-4">Đăng ký</h2>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="mb-3">
+                <label for="Name">Tên người dùng</label>
+                <input asp-for="Name" class="form-control" placeholder="Nhập tên người dùng" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="PhoneNumber">Số điện thoại</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="Nhập số điện thoại" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="Email">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="Nhập email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="Password">Mật khẩu</label>
+                <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label for="ConfirmPassword">Nhập lại mật khẩu</label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+           
+            <!-- Submit Button -->
+            <input type="submit" value="Đăng ký" class="btn btn-success w-100 p-2" />
+            <p class="text-center mt-2">
+                Bạn đã có tài khoản? <a class="text-decoration-none" asp-controller="Account" asp-action="Login">Đăng nhập ngay</a>
+            </p>
+            <div class="text-center">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none mt-3">Quay lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Thêm script kiểm tra lỗi trên client -->
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial.cshtml");
+    }
+}

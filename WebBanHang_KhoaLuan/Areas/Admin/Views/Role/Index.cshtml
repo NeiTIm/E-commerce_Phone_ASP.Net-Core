@@ -1,0 +1,55 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<IdentityRole>
+@{
+    ViewData["Title"] = "Danh sách quyền";
+   
+}
+
+
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="fa-solid fa-users-gear"></i> Danh sách các quyền</h3>
+            <a class="btn btn-light btn-sm fw-bold" asp-action="Create" asp-controller="Role">
+                <i class="fa-solid fa-user-plus"></i> Thêm quyền
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped table-bordered text-center align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Role Name</th>
+                            <th scope="col">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td class="fw-bold">@item.Name</td>
+                                <td>
+                                    <a asp-action="Edit" asp-controller="Role" asp-route-Id="@item.Id"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                    </a>
+                                    <a asp-action="Delete" asp-controller="Role" asp-route-Id="@item.Id"
+                                       class="btn btn-danger btn-sm confirmDeletion">
+                                        <i class="fa-solid fa-trash"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Phân trang nếu cần *@
+@* <partial name="_PaginPartial" model="@pager" /> *@

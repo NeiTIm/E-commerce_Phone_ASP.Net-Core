@@ -1,0 +1,501 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
+
+using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Repository;
+
+namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
+{
+    [Area("Admin")]
+
+    [Authorize(Roles = "Admin")] // Chỉ cho phép người dùng có vai trò Admin
+    public class ProductController : Controller
+    {
+        private readonly AppDbContext _dataContext;
+        private readonly IWebHostEnvironment _webHostEnviroment;
+        public ProductController(AppDbContext context, IWebHostEnvironment webHostEnvironment)
+        {
+            _dataContext = context;
+            _webHostEnviroment = webHostEnvironment;
+        }
+        [HttpGet]
+        public async Task<IActionResult> AddQuantity(int Id)
+        {
+            var productbyquantity = await _dataContext.ProductQuantities.Where(pq => pq.ProductId == Id).ToListAsync();
+            ViewBag.Id = Id;
+            ViewBag.ProductByQuantity = productbyquantity;
+
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult StoreProductQuantity(ProductQuantityModel productQuantityModel)
+        {
+            var product = _dataContext.Products.Find(productQuantityModel.ProductId);
+            if (product == null)
+            {
+                return NotFound();
+            }
+            product.Quantity += productQuantityModel.Quantity;
+            productQuantityModel.Quantity = productQuantityModel.Quantity;
+            productQuantityModel.ProductId = productQuantityModel.ProductId;
+            productQuantityModel.DateCreated = DateTime.Now;
+            _dataContext.Add(productQuantityModel);
+            _dataContext.SaveChangesAsync();
+            TempData["Success"] = " Thêm số lượng sản phẩm thành công";
+            return RedirectToAction("AddQuantity", "Product", new { Id = productQuantityModel.ProductId });
+        }
+        public async Task<IActionResult> Index()
+        {
+            return View(await _dataContext.Products.OrderByDescending(p => p.ProductID).Include(p => p.Category).Include(p => p.Brand).ToListAsync());
+        }
+        [HttpGet]
+        public ActionResult Create()
+        {
+            // Lấy danh sách danh mục và thương hiệu từ cơ sở dữ liệu
+            var categories = _dataContext.Categories.ToList();
+            var brands = _dataContext.Brands.ToList();
+
+            // Kiểm tra xem danh sách categories và brands có null hoặc trống không
+            if (categories == null || !categories.Any())
+            {
+                TempData["error"] = "Không có danh mục nào trong cơ sở dữ liệu.";
+            }
+
+            if (brands == null || !brands.Any())
+            {
+                TempData["error"] = "Không có thương hiệu nào trong cơ sở dữ liệu.";
+            }
+
+            // Truyền danh sách Categories và Brands vào ViewBag
+            ViewBag.Categories = new SelectList(categories, "CategoryID", "Name");
+            ViewBag.Brands = new SelectList(brands, "BrandID", "Name");
+
+            return View();
+        }
+
+        // POST: Admin/Product/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(ProductModel product)
+        {
+            // Lấy danh sách danh mục và thương hiệu từ cơ sở dữ liệu
+            var categories = _dataContext.Categories.ToList();
+            var brands = _dataContext.Brands.ToList();
+
+            // Truyền danh sách Categories và Brands vào ViewBag
+            ViewBag.Categories = new SelectList(categories, "CategoryID", "Name");
+            ViewBag.Brands = new SelectList(brands, "BrandID", "Name");
+            if (!ModelState.IsValid)
+            {
+                // Log tất cả lỗi để tìm nguyên nhân
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine(error.ErrorMessage);  // Log lỗi ra console hoặc file
+                }
+
+                TempData["error"] = "Model có 1 vài thứ đang bị lỗi";
+                return View(product);
+            }
+
+            if (ModelState.IsValid)
+            {
+                // Tạo Slug từ tên sản phẩm
+                product.Slug = product.Name.Replace(" ", "-").ToLower();
+
+                // Kiểm tra xem Slug đã tồn tại trong database chưa
+                var existingProduct = await _dataContext.Products.FirstOrDefaultAsync(p => p.Slug == product.Slug);
+                if (existingProduct != null)
+                {
+                    ModelState.AddModelError("", "Sản phẩm đã có trong database");
+                    return View(product);
+                }
+
+                // Xử lý hình ảnh
+                if (product.ImageUpload != null)
+                {
+                    // Đường dẫn lưu trữ hình ảnh
+                    string uploadDir = Path.Combine(_webHostEnviroment.WebRootPath, "media/products");
+                    string imageName = product.ImageUpload.FileName;
+                    string filePath = Path.Combine(uploadDir, imageName);
+
+                    // Lưu hình ảnh vào thư mục
+                    using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                    {
+                        await product.ImageUpload.CopyToAsync(fs);
+                    }
+
+                    // Gán tên hình ảnh vào đối tượng product
+                    product.Image = imageName;
+                }
+
+                // Cập nhật ngày tạo và ngày cập nhật
+                product.CreatedDate = DateTime.Now;
+                product.UpdatedDate = DateTime.Now;
+                product.SoldQuantity = 0; // Khởi tạo số lượng đã bán bằng 0
+                // Thêm sản phẩm vào database
+                _dataContext.Add(product);
+                await _dataContext.SaveChangesAsync();
+
+                TempData["success"] = "Thêm sản phẩm thành công";
+                return RedirectToAction("Index");
+            }
+
+            TempData["error"] = "Model có 1 vài thứ đang bị lỗi";
+            return View(product);
+        }
+        // GET: Admin/Product/Edit/5
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var product = await _dataContext.Products.FindAsync(id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            // Lấy danh sách danh mục và thương hiệu từ cơ sở dữ liệu để truyền vào ViewBag
+            var categories = _dataContext.Categories.ToList();
+            var brands = _dataContext.Brands.ToList();
+
+            // Truyền danh sách Categories và Brands vào ViewBag
+            ViewBag.Categories = new SelectList(categories, "CategoryID", "Name", product.CategoryID);
+            ViewBag.Brands = new SelectList(brands, "BrandID", "Name", product.BrandID);
+
+            return View(product);
+        }
+
+        // POST: Admin/Product/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, ProductModel product)
+        {
+            if (id != product.ProductID)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    // Cập nhật thông tin sản phẩm
+                    var existingProduct = await _dataContext.Products.FindAsync(id);
+                    if (existingProduct != null)
+                    {
+                        existingProduct.Name = product.Name;
+                        existingProduct.Description = product.Description;
+                        existingProduct.Price = product.Price;
+                        existingProduct.DiscountPrice = product.DiscountPrice;
+                        existingProduct.CategoryID = product.CategoryID;
+                        existingProduct.BrandID = product.BrandID;
+                        existingProduct.UpdatedDate = DateTime.Now;
+
+                        // Nếu có hình ảnh mới, xử lý và cập nhật hình ảnh
+                        if (product.ImageUpload != null)
+                        {
+                            string uploadDir = Path.Combine(_webHostEnviroment.WebRootPath, "media/products");
+                            string imageName = product.ImageUpload.FileName;
+                            string filePath = Path.Combine(uploadDir, imageName);
+
+                            using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                            {
+                                await product.ImageUpload.CopyToAsync(fs);
+                            }
+
+                            existingProduct.Image = imageName;
+                        }
+
+                        _dataContext.Update(existingProduct);
+                        await _dataContext.SaveChangesAsync();
+                    }
+
+                    TempData["success"] = "Cập nhật sản phẩm thành công";
+                    return RedirectToAction("Index");
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!ProductExists(product.ProductID))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+            }
+
+            // Nếu model không hợp lệ, truyền lại danh mục và thương hiệu vào ViewBag
+            var categories = _dataContext.Categories.ToList();
+            var brands = _dataContext.Brands.ToList();
+            ViewBag.Categories = new SelectList(categories, "CategoryID", "Name", product.CategoryID);
+            ViewBag.Brands = new SelectList(brands, "BrandID", "Name", product.BrandID);
+            return View(product);
+        }
+
+        // Kiểm tra nếu sản phẩm tồn tại trong cơ sở dữ liệu
+        private bool ProductExists(int id)
+        {
+            return _dataContext.Products.Any(e => e.ProductID == id);
+        }
+        // GET: Admin/Product/Delete/5
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var product = await _dataContext.Products.Include(p => p.Category).Include(p => p.Brand)
+                                                     .FirstOrDefaultAsync(m => m.ProductID == id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return View(product);
+        }
+
+        // POST: Admin/Brand/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var product = await _dataContext.Products.FindAsync(id);
+            //Xóa hình ảnh nếu có
+                if (!string.IsNullOrEmpty(product.Image))
+            {
+                string uploadDir = Path.Combine(_webHostEnviroment.WebRootPath, "media/products");
+                string oldFileImage = Path.Combine(uploadDir, product.Image);
+
+                // Kiểm tra xem hình ảnh có tồn tại không trước khi xóa
+                if (System.IO.File.Exists(oldFileImage))
+                {
+                    System.IO.File.Delete(oldFileImage);
+                }
+            }
+            if (product != null)
+            {
+                _dataContext.Products.Remove(product);
+                await _dataContext.SaveChangesAsync();
+                TempData["success"] = "Đã xóa sản phẩm thành công!";
+            }
+            else
+            {
+                TempData["error"] = "Không tìm thấy sản phẩm để xóa!";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        // GET: Admin/Product/AddImages/5
+        [HttpGet]
+        public async Task<IActionResult> AddImages(int id)
+        {
+            var product = await _dataContext.Products.Include(p => p.ProductImages).FirstOrDefaultAsync(p => p.ProductID == id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.ProductID = id;
+            return View(product);
+        }
+        // Hành động xem hình ảnh của sản phẩm
+        public IActionResult ViewImages(int id)
+        {
+            // Lấy danh sách hình ảnh của sản phẩm từ cơ sở dữ liệu
+            var productImages = _dataContext.ProductImages.Where(pi => pi.ProductId == id).ToList();
+
+            if (productImages == null || !productImages.Any())
+            {
+                // Hiển thị thông báo nếu không có hình ảnh
+                TempData["ErrorMessage"] = "Không tìm thấy hình ảnh cho sản phẩm này.";
+                return RedirectToAction("Index", "Product");  // Hoặc chuyển hướng về một trang phù hợp
+            }
+
+            return View(productImages);
+        }
+        // Hành động xóa hình ảnh
+        [HttpPost]
+        public IActionResult DeleteImages(int[] selectedImages)
+        {
+            if (selectedImages != null && selectedImages.Length > 0)
+            {
+                var imagesToDelete = _dataContext.ProductImages.Where(pi => selectedImages.Contains(pi.Id)).ToList();
+
+                _dataContext.ProductImages.RemoveRange(imagesToDelete);
+                _dataContext.SaveChanges();
+
+                TempData["success"] = "Đã xóa các hình ảnh đã chọn!";
+            }
+            else
+            {
+                TempData["error"] = "Vui lòng chọn ít nhất một hình ảnh để xóa.";
+            }
+
+            return RedirectToAction("ViewImages", new { id = selectedImages.FirstOrDefault() }); // Quay lại trang hình ảnh của sản phẩm
+        }
+        // POST: Admin/Product/AddImages/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddImages(int productId, List<IFormFile> images)
+        {
+            var product = await _dataContext.Products.Include(p => p.ProductImages).FirstOrDefaultAsync(p => p.ProductID == productId);
+            if (product == null)
+            {
+                TempData["error"] = "Sản phẩm không tồn tại!";
+                return RedirectToAction("Index");
+            }
+
+            // Kiểm tra xem có hình ảnh nào được chọn không
+            if (images != null && images.Count > 0)
+            {
+                foreach (var imageFile in images)
+                {
+                    if (imageFile.Length > 0)
+                    {
+                        // Lưu hình ảnh vào thư mục
+                        string uploadDir = Path.Combine(_webHostEnviroment.WebRootPath, "media/products");
+                        if (!Directory.Exists(uploadDir))
+                        {
+                            Directory.CreateDirectory(uploadDir); // Tạo thư mục nếu chưa có
+                        }
+
+                        string fileName = Path.GetFileNameWithoutExtension(imageFile.FileName)
+                 + "_" + DateTime.Now.ToString("yyyyMMddHHmmss")
+                 + Path.GetExtension(imageFile.FileName);//file name lưu theo dạnh tên file + thời gian hiện tại
+
+                        string filePath = Path.Combine(uploadDir, fileName);
+
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await imageFile.CopyToAsync(stream);
+                        }
+
+                        // Lưu thông tin hình ảnh vào cơ sở dữ liệu
+                        var productImage = new ProductImageModel
+                        {
+                            ProductId = productId,
+                            ImageUrl = fileName,
+                            CreatedDate = DateTime.Now,
+                            UpdatedDate = DateTime.Now
+                        };
+
+                        _dataContext.ProductImages.Add(productImage);
+                    }
+                }
+
+                await _dataContext.SaveChangesAsync();
+                TempData["success"] = "Thêm hình ảnh sản phẩm thành công!";
+            }
+            else
+            {
+                TempData["error"] = "Vui lòng chọn ít nhất một hình ảnh.";
+            }
+
+            return RedirectToAction("Index", new { id = productId });
+        }
+
+
+        // GET: Admin/Product/Variants/5
+        [HttpGet]
+        public async Task<IActionResult> Variants(int id)
+        {
+            // Tìm sản phẩm theo ID và bao gồm các biến thể
+            var product = await _dataContext.Products
+                                            .Include(p => p.Variants)  // Bao gồm các biến thể
+                                            .FirstOrDefaultAsync(p => p.ProductID == id);
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            // Trả về view với sản phẩm và các biến thể của sản phẩm đó
+            return View(product);
+        }
+        // GET: Admin/Product/AddVariant/5
+        [HttpGet]
+        public async Task<IActionResult> AddVariant(int id)
+        {
+            var product = await _dataContext.Products
+                                             .Include(p => p.Variants)
+                                             .FirstOrDefaultAsync(p => p.ProductID == id);
+
+            var variantModel = new ProductVariantModel
+            {
+                ProductID = id,
+            };
+
+            // Trả về view với thông tin sản phẩm và biến thể
+            return View(variantModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddVariant(int id, ProductVariantModel variant, List<IFormFile> variantImages)
+        {
+            var product = await _dataContext.Products.FirstOrDefaultAsync(p => p.ProductID == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                // Kiểm tra xem StockQuantity có nhỏ hơn hoặc bằng Quantity của Product không
+                if (variant.StockQuantity > product.Quantity)
+                {
+                    ModelState.AddModelError("StockQuantity", "Số lượng biến thể không thể lớn hơn số lượng sản phẩm");
+                    return View(variant);
+                }
+                variant.ProductID = id;
+                variant.CreatedDate = DateTime.Now;
+                variant.UpdatedDate = DateTime.Now;
+                variant.SoldQuantity = 0; // Khởi tạo số lượng đã bán bằng 0
+                // Thêm biến thể vào cơ sở dữ liệu
+                _dataContext.ProductVariants.Add(variant);
+                await _dataContext.SaveChangesAsync(); 
+
+                // Xử lý hình ảnh biến thể (ImageUpload)
+                if (variant.ImageUpload != null && variant.ImageUpload.Length > 0)
+                {
+                    string uploadDir = Path.Combine(_webHostEnviroment.WebRootPath, "media/product-variants");
+                    string fileName = Path.GetFileNameWithoutExtension(variant.ImageUpload.FileName)
+                                       + "_" + DateTime.Now.ToString("yyyyMMddHHmmss")
+                                       + Path.GetExtension(variant.ImageUpload.FileName);
+                    string filePath = Path.Combine(uploadDir, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await variant.ImageUpload.CopyToAsync(stream);
+                    }
+
+                    // Save the image URL/path to the variant
+                    variant.ImageURL = fileName;
+
+                    // Update the variant in the database with the image URL
+                    _dataContext.ProductVariants.Update(variant);
+                    await _dataContext.SaveChangesAsync();
+                }
+
+                TempData["success"] = "Biến thể và hình ảnh đã được thêm thành công!";
+                return RedirectToAction("Variants", new { id = id });
+            }
+
+            return View(variant);
+        }
+
+
+
+
+
+
+
+
+
+    }
+}

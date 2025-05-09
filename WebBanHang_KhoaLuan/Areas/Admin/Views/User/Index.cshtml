@@ -1,0 +1,88 @@
+﻿@{
+    ViewData["title"] = "Danh sách tài khoản";
+}
+<h3 class="mb-4"><i class="fa-solid fa-users"></i> Danh sách tài khoản</h3>
+
+@* <a class="btn btn-success mb-3" asp-action="Create" asp-controller="User">
+    <i class="fa-solid fa-user-plus"></i> Thêm tài khoản
+</a> *@
+
+<table class="table table-hover table-bordered" id="usersTable">
+    <thead class="table-dark">
+        <tr>
+            <th scope="col">STT</th>
+            <th scope="col"><i class="fa-solid fa-user"></i> Tên người dùng</th>
+            <th scope="col"><i class="fa-solid fa-envelope"></i> Email</th>
+            <th scope="col"><i class="fa-solid fa-phone"></i> Số điện thoại</th>
+            <th scope="col"><i class="fa-solid fa-user-shield"></i> Vai trò</th>
+            <th scope="col"><i class="fa-solid fa-cogs"></i> Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            int stt = 1;  // Khởi tạo biến số thứ tự
+        }
+        @foreach (var userWithRoles in Model)
+        {
+            <tr>
+                <td>@stt</td>  <!-- Hiển thị số thứ tự -->
+                <td>@userWithRoles.User.UserName</td>
+                <td>@userWithRoles.User.Email</td>
+                <td>@userWithRoles.User.PhoneNumber</td>
+                <td>@userWithRoles.RoleName</td>
+                <td>
+                    <a asp-action="Edit" asp-controller="User" asp-route-Id="@userWithRoles.User.Id" class="btn btn-warning btn-sm">
+                        <i class="fa-solid fa-pen-to-square"></i> Sửa
+                    </a>
+                    <a asp-action="Delete" asp-controller="User" asp-route-Id="@userWithRoles.User.Id" class="btn btn-danger btn-sm confirmDeletion">
+                        <i class="fa-solid fa-trash"></i> Xóa
+                    </a>
+                </td>
+            </tr>
+            {
+                stt++;  // Tăng số thứ tự cho lần lặp tiếp theo
+            }
+        }
+    </tbody>
+</table>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+   
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#usersTable').DataTable({
+                "paging": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "language": {
+                    "search": "Tìm kiếm:",
+                    "lengthMenu": "Hiển thị _MENU_ dòng",
+                    "info": "Hiển thị _START_ đến _END_ của _TOTAL_ dòng",
+                    "paginate": {
+                        "next": "Trang tiếp",
+                        "previous": "Trang trước"
+                    }
+                }
+            });
+
+            $(".confirmDeletion").on("click", function (e) {
+                if (!confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+}
+
+

@@ -1,0 +1,71 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.CategoryModel>
+
+<div class="container mt-4">
+    <h3 class="text-center">@ViewData["Title"]</h3>
+
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Create" asp-controller="Category" class="btn btn-success">
+            <i class="fas fa-plus-circle"></i> Thêm danh mục
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered text-center" id="brand-table">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Tên danh mục</th>
+                    <th scope="col">Mô tả</th>
+                    <th scope="col">Slug</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Ngày tạo</th>
+                    <th scope="col">Ngày sửa</th>
+                    <th scope="col">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CategoryID</td>
+                        <td>@item.Name</td>
+                        <td>@Html.Raw(item.Description)</td>
+                        <td>@item.Slug</td>
+                        <td>
+                            @if (item.Status == 1)
+                            {
+                                <span class="badge bg-success">Hiển thị</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Ẩn</span>
+                            }
+                        </td>
+                        <td>@item.DateCreated.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                        <td>
+                            @if (item.DateUpdated.HasValue)
+                            {
+                                @item.DateUpdated.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                            }
+                            else
+                            {
+                                <span>Chưa cập nhật</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-controller="Category" asp-route-Id="@item.CategoryID"
+                               class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Chỉnh sửa">
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            <a asp-action="Delete" asp-controller="Category" asp-route-Id="@item.CategoryID"
+                               class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Xóa">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

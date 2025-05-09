@@ -1,0 +1,40 @@
+﻿@* @if (TempData["success"] != null)
+{
+    <div class="alert alert-success notification">
+        @TempData["success"]
+    </div>
+}
+@if (TempData["error"] != null)
+{
+    <div class="alert alert-danger notification">
+        @TempData["error"]
+    </div>
+} *@
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if (TempData["success"] != null)
+{
+    <script>
+        Swal.fire({
+            text: '@Html.Raw(TempData["success"].ToString())',  // Giải mã HTML entities
+            icon: "success",
+            showConfirmButton: true,
+            timer: 2000, // Thời gian hiển thị thông báo lâu hơn (2 giây)
+            timerProgressBar: true // Hiển thị thanh tiến trình cho người dùng
+        });
+    </script>
+}
+
+
+@if (TempData["error"] != null)
+{
+    <script>
+        Swal.fire({
+            text: '@Html.Raw(TempData["error"].ToString())',  // Giải mã HTML entities
+            icon: "error",
+            showConfirmButton: true,
+            timer: 2000, // Thời gian hiển thị thông báo lỗi lâu hơn (2 giây)
+            timerProgressBar: true // Hiển thị thanh tiến trình cho người dùng
+        });
+    </script>
+}
+

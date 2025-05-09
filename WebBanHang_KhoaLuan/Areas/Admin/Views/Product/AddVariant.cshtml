@@ -1,0 +1,49 @@
+﻿@model ProductVariantModel
+
+<div class="container mt-4">
+    <h4 class="text-center my-4">Thêm Biến Thể cho sản phẩm</h4>
+
+    <div class="table-responsive">
+        <form asp-action="AddVariant" asp-controller="Product" method="post" enctype="multipart/form-data" class="border rounded shadow-lg p-4 bg-light">
+            <input type="hidden" asp-for="ProductID" value="@Model.ProductID" />
+
+            <div class="mb-3">
+                <label class="form-label">Tên biến thể</label>
+                <input asp-for="VariantName" class="form-control" required />
+                <span asp-validation-for="VariantName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Thông tin biến thể</label>
+                <input asp-for="VariantValue" class="form-control" required placeholder="Thông tin biến thể" />
+                <span asp-validation-for="VariantValue" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Giá biến thể</label>
+                <input asp-for="VariantPrice" class="form-control" required />
+                <span asp-validation-for="VariantPrice" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Số lượng</label>
+                <input asp-for="StockQuantity" class="form-control" required />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Hình ảnh biến thể</label>
+                <input asp-for="ImageUpload" class="form-control" type="file" multiple />
+                <span asp-validation-for="ImageUpload" class="text-danger"></span>
+            </div>
+
+
+            <button type="submit" class="btn btn-success">Thêm biến thể</button>
+            <a asp-action="Variants" asp-controller="Product" asp-route-id="@Model.ProductID" class="btn btn-secondary ml-2">Quay lại</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

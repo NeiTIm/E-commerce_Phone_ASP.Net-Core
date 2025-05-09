@@ -1,0 +1,25 @@
+﻿@model WebBanHang_KhoaLuan.Models.CategoryModel
+
+@{
+    ViewData["title"] = "Xóa danh mục";
+}
+
+<div class="container mt-4">
+    <h4 class="mb-3">Xóa danh mục</h4>
+
+    <div class="col-md-8">
+        <form asp-action="Delete" method="post">
+            <div class="alert alert-warning">
+                <strong>Cảnh báo!</strong> Bạn có chắc chắn muốn xóa danh mục <strong>@Model.Name</strong> không? Hành động này không thể hoàn tác.
+            </div>
+            <div class="form-group d-flex gap-3">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash-alt"></i> Xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
