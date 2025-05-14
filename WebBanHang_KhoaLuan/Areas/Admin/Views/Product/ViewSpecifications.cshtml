@@ -1,0 +1,154 @@
+﻿@* @model WebBanHang_KhoaLuan.Models.ProductModel
+
+<h2>Thông số kỹ thuật của sản phẩm @Model.Name</h2>
+
+<!-- Hiển thị thông tin sản phẩm -->
+<div id="productInfo">
+    <table class="table table-bordered">
+        <tr>
+            <th>Mô tả</th>
+            <td>@Model.Description</td>
+        </tr>
+        <tr>
+            <th>Thông số kỹ thuật</th>
+            <td>@Model.ProductSpecifications</td>
+        </tr>
+        <tr>
+            <th>Hiệu năng</th>
+            <td>@Model.ProductPerformance</td>
+        </tr>
+        <tr>
+            <th>Camera</th>
+            <td>@Model.ProductCamera</td>
+        </tr>
+        <tr>
+            <th>Pin và Sạc</th>
+            <td>@Model.ProductBattery</td>
+        </tr>
+        <tr>
+            <th>Tính năng nổi bật</th>
+            <td>@Model.SpecialFeatures</td>
+        </tr>
+        <tr>
+            <th>Các chức năng khác</th>
+            <td>@Model.OtherFeatures</td>
+        </tr>
+    </table>
+
+    <!-- Nút chỉnh sửa thông tin -->
+    <a href="@Url.Action("EditParameter", "Product", new { id = Model.ProductID })" class="btn btn-primary">Sửa</a>
+</div>
+
+<!-- Nút quay lại danh sách -->
+<a href="@Url.Action("Index", "Product")" class="btn btn-secondary mt-4">
+    <i class="fa fa-arrow-left"></i> Quay lại danh sách sản phẩm
+</a>
+ *@
+@model WebBanHang_KhoaLuan.Models.ProductModel
+
+<h2>Thông số kỹ thuật của sản phẩm @Model.Name</h2>
+
+<!-- Hiển thị thông tin sản phẩm -->
+<div id="productInfo">
+    <table class="table table-bordered">
+        <tr>
+            <th>Mô tả</th>
+            <td id="productDescription">@Model.Description</td>
+        </tr>
+        <tr>
+            <th>Thông số kỹ thuật</th>
+            <td id="productSpecifications">@Model.ProductSpecifications</td>
+        </tr>
+        <tr>
+            <th>Hiệu năng</th>
+            <td id="productPerformance">@Model.ProductPerformance</td>
+        </tr>
+        <tr>
+            <th>Camera</th>
+            <td id="productCamera">@Model.ProductCamera</td>
+        </tr>
+        <tr>
+            <th>Pin và Sạc</th>
+            <td id="productBattery">@Model.ProductBattery</td>
+        </tr>
+        <tr>
+            <th>Tính năng nổi bật</th>
+            <td id="specialFeatures">@Model.SpecialFeatures</td>
+        </tr>
+        <tr>
+            <th>Các chức năng khác</th>
+            <td id="otherFeatures">@Model.OtherFeatures</td>
+        </tr>
+    </table>
+
+    <!-- Nút chỉnh sửa thông tin -->
+    <button id="editButton" class="btn btn-primary">Sửa</button>
+</div>
+
+<!-- Form chỉnh sửa thông số sản phẩm (ẩn ban đầu) -->
+<div id="editForm" style="display:none;"></div>
+
+<!-- Nút quay lại danh sách -->
+<a href="@Url.Action("Index", "Product")" class="btn btn-secondary mt-4">
+    <i class="fa fa-arrow-left"></i> Quay lại danh sách sản phẩm
+</a>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        // Khi nhấn nút Sửa
+        $('#editButton').click(function () {
+            // Gửi yêu cầu AJAX để lấy Partial View chỉnh sửa
+            $.ajax({
+                url: '@Url.Action("EditParameter", "Product", new { id = @Model.ProductID })',
+                type: 'GET',
+                success: function (response) {
+                    $('#editForm').html(response);  // Hiển thị form chỉnh sửa
+                    $('#productInfo').hide();       // Ẩn thông tin sản phẩm
+                    $('#editForm').show();          // Hiển thị form chỉnh sửa
+                },
+                error: function () {
+                    alert('Có lỗi xảy ra khi lấy dữ liệu chỉnh sửa.');
+                }
+            });
+        });
+
+        // Hủy chỉnh sửa
+        $('#cancelEdit').click(function () {
+            $('#editForm').hide();
+            $('#productInfo').show();
+        });
+
+        // Gửi form chỉnh sửa
+        $('#editFormContent').submit(function (event) {
+            event.preventDefault(); // Ngừng gửi form mặc định
+
+            $.ajax({
+                url: '@Url.Action("EditParameter", "Product")',
+                type: 'POST',
+                data: $(this).serialize(), // Serialize dữ liệu form
+                success: function (response) {
+                    if (response.success) {
+                        // Cập nhật các thông số trên trang
+                        $('#productDescription').text($('textarea[name="Description"]').val());
+                        $('#productSpecifications').text($('textarea[name="ProductSpecifications"]').val());
+                        $('#productPerformance').text($('textarea[name="ProductPerformance"]').val());
+                        $('#productCamera').text($('textarea[name="ProductCamera"]').val());
+                        $('#productBattery').text($('textarea[name="ProductBattery"]').val());
+                        $('#specialFeatures').text($('textarea[name="SpecialFeatures"]').val());
+                        $('#otherFeatures').text($('textarea[name="OtherFeatures"]').val());
+
+                        // Ẩn form và hiển thị lại nút Sửa
+                        $('#editForm').hide();
+                        $('#productInfo').show();
+                    } else {
+                        alert('Có lỗi xảy ra khi lưu thay đổi: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Có lỗi xảy ra khi gửi yêu cầu.');
+                }
+            });
+        });
+    });
+</script>

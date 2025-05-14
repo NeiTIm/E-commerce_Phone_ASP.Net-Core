@@ -18,6 +18,7 @@
                     <th>Số lượng</th>
                     <th>Đã bán</th>
                     <th>Ảnh</th>
+                    <th>Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,6 +33,15 @@
                         <td class="text-center fw-bold text-success">@variant.SoldQuantity</td>
                         <td class="text-center">
                             <img src="~/media/product-variants/@variant.ImageURL" width="100" class="rounded shadow-sm" />
+                        </td>
+                        <td class="text-center">
+                            <!-- Liên kết đến trang chỉnh sửa biến thể của sản phẩm -->
+                            <a asp-action="EditVariant" class="btn btn-warning btn-sm" asp-controller="Product" asp-route-id="@variant.VariantID">
+                                <i class="fa fa-cogs"></i> Chỉnh sửa biến thể
+                            </a>
+                            <a asp-action="DeleteVariant" class="btn btn-warning btn-sm" asp-controller="Product" asp-route-id="@variant.VariantID">
+                                <i class="fa fa-cogs"></i> Xóa biến thể
+                            </a>
                         </td>
                     </tr>
                 }

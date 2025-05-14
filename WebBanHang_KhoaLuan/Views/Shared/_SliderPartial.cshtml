@@ -1,0 +1,114 @@
+﻿@{
+	int index = 0;
+}
+<style>
+	/* Carousel Inner */
+	.carousel-inner {
+		width: 100%;
+		height: 436px !important;
+		overflow: hidden; /* Đảm bảo không có gì vượt ra ngoài */
+	}
+
+		/* Item transitions */
+		.carousel-inner .carousel-item {
+			transition: transform 0.5s ease-in-out; /* Mượt mà khi chuyển slide */
+		}
+
+			/* Slider Image */
+			.carousel-inner .carousel-item img {
+				width: 100%;
+				height: auto;
+				max-height: 436px; /* Giới hạn chiều cao của ảnh */
+				object-fit: cover; /* Đảm bảo ảnh không bị méo mó */
+			}
+
+	/* Carousel Control (Left & Right Arrows) */
+	.carousel-control-prev, .carousel-control-next {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 10;
+		color: #fff;
+		font-size: 24px;
+		width: 40px;
+		height: 40px;
+		background-color: rgba(0, 0, 0, 0.5); /* Nền bán trong suốt */
+		border-radius: 50%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+	/* Các chỉ mục carousel */
+	.carousel-indicators {
+		position: absolute;
+		bottom: 10px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 10;
+	}
+
+		.carousel-indicators li {
+			border-radius: 50%;
+			background-color: #fff;
+			width: 12px;
+			height: 12px;
+			margin: 0 5px;
+			transition: background-color 0.3s ease;
+			list-style-type: none; /* Ẩn số */
+		}
+
+		.carousel-indicators .active {
+			background-color: #007bff; /* Màu chỉ mục khi active */
+		}
+
+	
+</style>
+
+
+<section id="slider">
+	<!-- Slider -->
+	<div class="container">
+		<div class="row">
+			<div class="col-sm-12">
+				<div id="slider-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000">
+					<!-- Carousel Indicators -->
+					<ol class="carousel-indicators">
+						@foreach (var slider in ViewBag.Sliders)
+						{
+							<li data-bs-target="#slider-carousel" data-bs-slide-to="@index" class="@((index == 0) ? "active" : "")"></li>
+							index++;
+						}
+					</ol>
+
+					<!-- Carousel Inner (Slides) -->
+					<div class="carousel-inner">
+						@{
+							index = 0;
+						}
+						@foreach (var slider in ViewBag.Sliders)
+						{
+							<!-- Bọc mỗi slide với một thẻ <a> để chuyển đến link -->
+							<a href="@slider.Link" target="_blank">
+								<div class="carousel-item @( index == 0 ? "active" : "")">
+									<div class="col-sm-12">
+										<img src="~/media/slider/@slider.Image" class="d-block w-100" alt="@slider.Name" style="object-fit: cover; height: 436px;" />
+									</div>
+								</div>
+							</a>
+							index++;
+						}
+					</div>
+
+					<!-- Carousel Controls (Left & Right Arrows) -->
+					<a href="#slider-carousel" class="carousel-control-prev d-none d-sm-block" data-bs-slide="prev">
+						<i class="fa fa-angle-left"></i>
+					</a>
+					<a href="#slider-carousel" class="carousel-control-next d-none d-sm-block" data-bs-slide="next">
+						<i class="fa fa-angle-right"></i>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</section><!-- /slider -->

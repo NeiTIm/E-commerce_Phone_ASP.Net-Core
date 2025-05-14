@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Newtonsoft.Json
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -26,6 +27,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li><a class="nav-link" asp-action="Index" asp-controller="Cart"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Giỏ hàng</a></li>
                         <partial name="_LoginPatial">
                     </ul>
                 </div>
@@ -34,6 +36,9 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+        
+            @Html.Partial("_NotificationPartial")
+
             @RenderBody()
         </main>
     </div>
@@ -43,9 +48,40 @@
             &copy; 2025 - WebBanHang_KhoaLuan - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+   @*  <script src="//code.tidio.co/i3yynhxzkltd5gjgoqezonvjpj99dz2o.js" async></script> *@
+   @*  <!-- Thêm mã Tidio vào cuối body -->
+    <script type="text/javascript">
+        var TidioAPI = TidioAPI || {};
+        TidioAPI.on('ready', function() {
+            // Kiểm tra nếu ViewData có giá trị
+            var user = '@Html.Raw(ViewData["UserName"] ?? "")'; // Lấy tên người dùng từ ViewData hoặc mặc định là chuỗi rỗng nếu không có
+            var email = '@Html.Raw(ViewData["UserEmail"] ?? "")'; // Lấy email người dùng từ ViewData hoặc mặc định là chuỗi rỗng nếu không có
+
+            // Truyền thông tin người dùng vào Tidio chat widget
+            if (user && email) {
+                TidioChatApi.setVisitorData({
+                    name: user,
+                    email: email
+                });
+            }
+        });
+
+        // Mã tích hợp Tidio
+        (function() {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = "//code.tidio.co/i3yynhxzkltd5gjgoqezonvjpj99dz2o.js"; // Thay thế với mã của bạn
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script> *@
+
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+   
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

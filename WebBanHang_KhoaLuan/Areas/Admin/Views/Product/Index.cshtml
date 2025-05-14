@@ -12,7 +12,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Tên sản phẩm</th>
-                    <th>Mô tả</th>
+                  
                     <th>Số lượng</th>
                     <th>Đã bán</th>
                     <th>Giá</th>
@@ -21,6 +21,7 @@
                     <th>Hình ảnh</th>
                     <th>Video</th>
                     <th>Biến thể</th>
+                    <th>Thông số</th>
                     <th>Hành động</th>
                 </tr>
             </thead>
@@ -30,7 +31,7 @@
                     <tr>
                         <td class="text-center">@item.ProductID</td>
                         <td>@item.Name</td>
-                        <td>@item.Description</td>
+                       
                         <td class="text-center">
                             <b>@item.Quantity</b>
                             <br />
@@ -56,7 +57,7 @@
                                 
                                 <!-- Liên kết đến trang xem hình ảnh -->
                                 <a asp-action="ViewImages" class="btn btn-info btn-sm" asp-controller="Product" asp-route-id="@item.ProductID">
-                                   <img src="~/media/products/@item.Image" width="100" class="rounded shadow-sm mb-2" />
+                                   <img src="~/media/products/@item.Image" width="40px" height="40px" class="rounded shadow-sm mb-2" />
                                 </a>
                             </div>
                         </td>
@@ -79,6 +80,12 @@
                                 <i class="fa fa-cogs"></i> Xem biến thể
                             </a>
                         </td>
+                        <td>
+                            <!-- Nút Xem thông số kỹ thuật -->
+                            <a asp-action="ViewSpecifications" class="btn btn-info btn-sm" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                <i class="fa fa-info-circle"></i> Xem thông số
+                            </a>
+                        </td>
                         <td class="text-center">
                             <a asp-action="Edit" class="btn btn-primary btn-sm" asp-controller="Product" asp-route-Id="@item.ProductID">
                                 <i class="fa fa-edit"></i>
@@ -86,6 +93,7 @@
                             <a asp-action="Delete" class="btn btn-danger btn-sm confirmDeletion" asp-controller="Product" asp-route-Id="@item.ProductID">
                                 <i class="fa fa-trash"></i>
                             </a>
+                           
                         </td>
                     </tr>
                 }

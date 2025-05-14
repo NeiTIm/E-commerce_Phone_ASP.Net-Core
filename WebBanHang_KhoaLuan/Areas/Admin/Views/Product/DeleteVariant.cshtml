@@ -1,0 +1,14 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductVariantModel
+
+<div class="container mt-4">
+    <h4 class="text-center my-4">Xóa Biến Thể: @Model.VariantName</h4>
+
+    <form asp-action="DeleteVariant" method="post">
+        <input type="hidden" asp-for="VariantID" />
+        <p>Are you sure you want to delete the variant <strong>@Model.VariantName</strong>?</p>
+        <div class="text-center">
+            <button type="submit" class="btn btn-danger">Yes, delete it</button>
+            <a asp-action="Variants" asp-controller="Product" asp-route-id="@Model.ProductID" class="btn btn-secondary ml-2">Cancel</a>
+        </div>
+    </form>
+</div>

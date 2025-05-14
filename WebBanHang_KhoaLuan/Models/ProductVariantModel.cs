@@ -7,6 +7,7 @@ namespace WebBanHang_KhoaLuan.Models
 {
     public class ProductVariantModel
     {
+
         [Key]
         public int VariantID { get; set; }
 

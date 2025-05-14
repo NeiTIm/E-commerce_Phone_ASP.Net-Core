@@ -1,0 +1,11 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.CategoryModel>
+
+<div class="list-group">
+    @foreach (var item in Model.Where(c => c.Status != 0))
+    {
+        <a asp-action="Index" asp-controller="Category" asp-route-Slug="@item.Slug"
+           class="list-group-item">
+            <i class="bi bi-phone-fill me-2"></i> @item.Name
+        </a>
+    }
+</div>

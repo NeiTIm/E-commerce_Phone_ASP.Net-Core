@@ -1,0 +1,35 @@
+﻿@* <div class="left-sidebar">
+	<h2>Danh mục</h2>
+	<div class="panel-group category-products" id="accordian">
+		<!--category-productsr-->
+
+		<vc:categories></vc:categories>
+		
+		
+	</div><!--/category-products-->
+	<h2>Thương hiệu</h2>
+	<div class="panel-group category-products" id="accordian">
+		<!--category-productsr-->
+
+		<vc:brand></vc:brand>
+
+
+	</div><!--/category-products-->
+
+	
+
+</div>
+ *@
+<div class="left-sidebar">
+	<h2>Danh mục</h2>
+	<div class="panel-group category-products" id="accordian">
+		<!-- Lấy danh sách danh mục từ CategoriesViewComponent -->
+		@await Component.InvokeAsync("Categories")
+	</div>
+
+	<h2>Thương hiệu</h2>
+	<div class="panel-group category-products" id="accordian">
+		<!-- Lấy danh sách thương hiệu từ BrandViewComponent -->
+		@await Component.InvokeAsync("Brand")
+	</div>
+</div>

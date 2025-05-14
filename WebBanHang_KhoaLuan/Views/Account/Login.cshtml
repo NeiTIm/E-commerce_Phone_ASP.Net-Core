@@ -31,6 +31,18 @@
                     @Html.DisplayNameFor(a=>a.RememberMe)
                 </label>
             </div>
+            <!-- Google Login Button -->
+            <div class="text-center mb-3">
+                <a class="btn btn-danger w-100" href="@Url.Action("LoginByGoogle", "Account", new { provider = "Google", returnUrl = ViewData["ReturnUrl"] })">
+                    Đăng nhập bằng Google
+                </a>
+            </div>
+            <!-- Google Login Button -->
+            <div class="text-center mb-3">
+                <a class="btn btn-danger w-100" href="@Url.Action("", "Account", new { provider = "Facebook", returnUrl = ViewData["ReturnUrl"] })">
+                    Đăng nhập bằng Facebook
+                </a>
+            </div>
             <!-- Submit Button -->
             <input type="submit" value="Đăng nhập" class="btn btn-success w-100 p-2"/>
             <p class="text-center mt-2">

@@ -19,5 +19,6 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<ProductVariantModel> ProductVariants { get; set; }
         public DbSet<ProductVariantImageModel> ProductVariantImages { get; set; }
         public DbSet<ProductQuantityModel> ProductQuantities { get; set; }
+        public DbSet<SliderModel> Sliders { get; set; }
     }
 }

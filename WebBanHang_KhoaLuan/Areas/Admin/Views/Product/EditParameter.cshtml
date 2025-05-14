@@ -1,0 +1,54 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+<h2>Chỉnh sửa thông số kỹ thuật của sản phẩm @Model.Name</h2>
+<form id="editFormContent" method="post" asp-action="EditParameter" enctype="multipart/form-data" class="border rounded shadow-lg p-4 bg-light">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="ProductID" />
+    <!-- Mô tả sản phẩm -->
+    <div class="form-group mb-3">
+        <label class="fw-bold">Mô tả</label>
+        <textarea asp-for="Description" class="form-control" id="editor"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <!-- Thông số kỹ thuật sản phẩm -->
+    <div class="mb-3">
+        <label class="form-label">Thông số kỹ thuật</label>
+        <textarea name="ProductSpecifications" class="form-control">@Model.ProductSpecifications</textarea>
+    </div>
+
+    <!-- Hiệu năng sản phẩm -->
+    <div class="mb-3">
+        <label class="form-label">Hiệu năng</label>
+        <textarea name="ProductPerformance" class="form-control">@Model.ProductPerformance</textarea>
+    </div>
+
+    <!-- Thông số camera sản phẩm -->
+    <div class="mb-3">
+        <label class="form-label">Camera</label>
+        <textarea name="ProductCamera" class="form-control">@Model.ProductCamera</textarea>
+    </div>
+
+    <!-- Thông số pin và sạc sản phẩm -->
+    <div class="mb-3">
+        <label class="form-label">Pin và Sạc</label>
+        <textarea name="ProductBattery" class="form-control">@Model.ProductBattery</textarea>
+    </div>
+
+    <!-- Tính năng nổi bật -->
+    <div class="mb-3">
+        <label class="form-label">Tính năng nổi bật</label>
+        <textarea name="SpecialFeatures" class="form-control">@Model.SpecialFeatures</textarea>
+    </div>
+
+    <!-- Các chức năng khác -->
+    <div class="mb-3">
+        <label class="form-label">Các chức năng khác</label>
+        <textarea name="OtherFeatures" class="form-control">@Model.OtherFeatures</textarea>
+    </div>
+
+    <!-- Submit và quay lại -->
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </div>
+</form>

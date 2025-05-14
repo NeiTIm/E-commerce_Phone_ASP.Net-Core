@@ -1,0 +1,30 @@
+﻿@{
+    var currenUrl = Url.ActionContext.HttpContext.Request.Path;
+}
+<div class="container">
+    <div class="row gx-3">
+        <div class="col-lg-3">
+            <h5 class="mb-2">Sắp xếp theo</h5>
+            <select class="form-select" id="sort_by">
+                <option value="">-----------</option>
+                <option value="@currenUrl?sort_by=price_increase">Giá tăng dần</option>
+                <option value="@currenUrl?sort_by=price_decrease">Giá giảm dần</option>
+                <option value="@currenUrl?sort_by=price_newest">Mới nhất</option>
+                <option value="@currenUrl?sort_by=price_oldest">Cũ nhất</option>
+            </select>
+        </div>
+
+        <div class="col-lg-4">
+            <h5 class="mb-2">Lọc theo giá</h5>
+            <form asp-action="Index" asp-controller="Category">
+                <div class="mb-2">
+                    <input type="text" id="amount" readonly class="form-control fw-bold text-danger bg-white border-0">
+                </div>
+                <div id="slider-range" class="mb-3"></div>
+                <button type="submit" name="locgia" data-current_url="@currenUrl" class="btn btn-danger w-100 btn-locgia">
+                    Lọc giá
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

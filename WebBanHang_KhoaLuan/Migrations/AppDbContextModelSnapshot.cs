@@ -368,8 +368,23 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("OtherFeatures")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProductBattery")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductCamera")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductPerformance")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductSpecifications")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("Quantity")
                         .HasColumnType("int");
@@ -379,6 +394,9 @@ namespace WebBanHang_KhoaLuan.Migrations
 
                     b.Property<int?>("SoldQuantity")
                         .HasColumnType("int");
+
+                    b.Property<string>("SpecialFeatures")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime2");
@@ -493,6 +511,43 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasIndex("ProductID");
 
                     b.ToTable("ProductVariants");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.SliderModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Sliders");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

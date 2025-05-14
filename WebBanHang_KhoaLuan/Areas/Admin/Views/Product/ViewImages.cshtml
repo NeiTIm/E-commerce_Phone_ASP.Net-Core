@@ -3,6 +3,91 @@
 @{
     ViewData["Title"] = "Hình ảnh sản phẩm";
 }
+<style>
+    /* Cải thiện kiểu cho tiêu đề */
+    h3.text-primary {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    /* Cải thiện layout của các ảnh */
+    .card {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-img-top {
+        border-radius: 8px;
+        object-fit: cover;
+        height: 200px;
+        width: 100%;
+    }
+
+    /* Thêm khoảng cách giữa các hình ảnh */
+    .col-md-3 {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* Chỉnh sửa văn bản mô tả trong mỗi ảnh */
+    .card-body {
+        padding: 15px;
+    }
+
+    .card-text {
+        font-size: 14px;
+        color: #555;
+    }
+
+    /* Cải thiện kiểu của checkbox */
+    input[type="checkbox"] {
+        margin-right: 10px;
+    }
+
+    /* Tạo khoảng cách cho các nút xóa */
+    .mt-4 {
+        margin-top: 20px;
+    }
+
+    .btn-danger {
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+
+    .btn-secondary {
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+
+    .btn {
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+        /* Thêm hiệu ứng hover cho các nút */
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+    /* Điều chỉnh chiều rộng cho form */
+    form {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Điều chỉnh kiểu cho nút quay lại */
+    .mt-4 a {
+        font-size: 16px;
+        text-decoration: none;
+    }
+
+    /* Cải thiện kiểu cho thông báo không có ảnh */
+    .text-muted {
+        font-size: 16px;
+        font-style: italic;
+    }
+</style>
 
 <div class="container mt-4">
     <h3 class="text-primary"><i class="fa fa-image"></i> Danh sách hình ảnh của sản phẩm</h3>
