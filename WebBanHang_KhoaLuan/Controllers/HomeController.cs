@@ -1,9 +1,11 @@
 ﻿using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
 
 namespace WebBanHang_KhoaLuan.Controllers
@@ -22,14 +24,17 @@ namespace WebBanHang_KhoaLuan.Controllers
             _userManager = userManager;
         }
 
-        public async Task<IActionResult> Index(int pg = 1)
+        public async Task<IActionResult> Index( int pg = 1)
         {
             var user = await _userManager.GetUserAsync(User);
+           
             if (user != null)
             {
+               
                 ViewData["UserName"] = user.UserName;
                 ViewData["UserEmail"] = user.Email;
             }
+           
             const int pageSize = 6; // 6 sản phẩm mỗi trang
 
             // Đảm bảo số trang không nhỏ hơn 1

@@ -57,7 +57,7 @@ namespace WebBanHang_KhoaLuan.Models
             }
 
             ProductId = variant.ProductID;
-            ProductName = $"{product.Name ?? "Tên sản phẩm không có"} - {variant.VariantName}: {variant.VariantValue}"; // Tên sản phẩm + tên và giá trị biến thể
+            ProductName = $"{product.Name} - {variant.VariantName}"; // Tên sản phẩm + tên biến thể
 
             // Kiểm tra giá của biến thể
             Price = variant.VariantPrice;

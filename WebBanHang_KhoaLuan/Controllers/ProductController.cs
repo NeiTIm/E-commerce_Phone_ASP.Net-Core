@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModels;
@@ -14,7 +15,47 @@ namespace WebBanHang_KhoaLuan.Controllers
 		{
 			_dataContext = context;
 		}
-		public async Task<IActionResult> Index()
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddReview(int productId, int rating, string comment)
+        {
+            // Lấy UserID (GUID) của người dùng đã đăng nhập
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // Lấy Id từ ClaimsPrincipal
+
+            // Kiểm tra xem người dùng có đăng nhập hay không
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Kiểm tra xem người dùng có tồn tại trong AspNetUsers không
+            var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
+            if (!userExists)
+            {
+                TempData["error"] = "Người dùng không hợp lệ.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            var review = new ReviewModel
+            {
+                ProductID = productId,
+                UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
+                Rating = rating,
+                Comment = comment,
+                CreatedDate = DateTime.Now
+            };
+
+            _dataContext.Reviews.Add(review);
+            await _dataContext.SaveChangesAsync();
+            TempData["success"] = "Đánh giá sản phẩm thành công.";
+            // Chuyển hướng về chi tiết sản phẩm sau khi bình luận thành công
+            return RedirectToAction("Details", new { id = productId });
+        }
+
+
+        public async Task<IActionResult> Index()
 		{
 			var products = await _dataContext.Products.ToListAsync();
 			return View(products);
@@ -30,8 +71,8 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Include(p => p.Category)  // Bao gồm Category để có thể hiển thị
                 .Include(p => p.Variants)  // Bao gồm cả Variants để nạp biến thể cùng với sản phẩm
                 .Include(p => p.ProductImages)  // Bao gồm cả ProductImages để nạp hình ảnh cùng với sản phẩm
-             
-                                                     // .Include(p => p.Ratings)  // Bao gồm cả Ratings để nạp đánh giá cùng với sản phẩm
+              .Include(p => p.Reviews)  // Bao gồm các bình luận của sản phẩm
+                  .ThenInclude(r => r.User) // Bao gồm User để lấy thông tin người dùng (Email)
                 .FirstOrDefaultAsync(p => p.ProductID == Id);
 
             if (productsById == null)

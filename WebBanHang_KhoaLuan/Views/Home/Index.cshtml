@@ -8,109 +8,91 @@
         pageNo = pager.CurrentPage;
     }
 }
+<head>
 
-<style>
-    /* Đảm bảo các card sản phẩm có chiều cao bằng nhau */
-    .product-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%; /* Đảm bảo card chiếm hết chiều cao của cột */
-    }
+   
+    <link href="~/css/indexhome.css" rel="stylesheet" />
+</head>
 
-    .card-body{
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%; /* Đảm bảo card chiếm hết chiều cao của cột */
-    }
 
-    /* CSS để làm cho button nhỏ lại */
-    /* Đảm bảo các button có chiều rộng 30% và nằm ở giữa */
-    .btn {
-        border-radius: 3px; /* Làm tròn các góc của button */
-        width: 50%; /* Chiều rộng của button */
-        margin-left: auto; /* Tự động căn trái */
-        margin-right: auto; /* Tự động căn phải */
-        display: block; /* Đảm bảo button là block element */
-        padding: 5px 10px; /* Điều chỉnh padding để làm button nhỏ lại */
-        font-size: 14px; /* Điều chỉnh kích thước font */
-    }
-
-    /* Đảm bảo các button có kích thước nhỏ đồng nhất */
-    .btn-sm {
-        padding: 4px 8px; /* Giảm padding cho các nút có lớp btn-sm */
-        font-size: 12px; /* Kích thước font nhỏ hơn */
-    }
-
-</style>
-<div class="container mt-4">
+<div class="container mt-5 tech-store">
     <!-- Slider -->
-    <div class="row">
+    <div class="row mb-4">
         <div class="col-12">
             <partial name="_SliderPartial" />
         </div>
     </div>
-    <div>
-        <h3>Sản phẩm bán chạy nhất</h3>
-        @Html.Partial("_BestSellersPartial")
+
+    <!-- Best Sellers -->
+    <div class="row mb-3">
+        <!-- Giảm margin-bottom bằng cách thay `mb-5` thành `mb-3` -->
+        <div class="col-12">
+            @Html.Partial("_BestSellersPartial")
+        </div>
     </div>
-    
-    <!-- Bố cục chính -->
-    <div class="row mt-4">
+
+    <!-- Main Layout -->
+    <div class="row mt-3">
+        <!-- Thay đổi margin-top để giảm khoảng cách -->
         <!-- Sidebar -->
-        <div class="col-lg-3">
-            <!-- Giảm độ rộng của sidebar -->
-            @Html.Partial("_SidebarPartial")
+        <div class="col-lg-3 col-md-4">
+            <div class="sidebar sticky-top">
+                @Html.Partial("_SidebarPartial")
+            </div>
         </div>
 
-       
-           
-    
-        <!-- Danh sách sản phẩm -->
-        <div class="col-lg-8">
-            <div class="features_items">
-                <h2 class="title text-center mb-4">Danh sách sản phẩm</h2>
-
+        <!-- Product List -->
+        <div class="col-lg-9 col-md-8">
+            <div class="product-section">
+                <h2 class="section-title">Khám Phá Điện Thoại Mới Nhất</h2>
                 <div class="row g-4">
                     @foreach (var item in Model)
                     {
-                        <div class="col-md-4">
-                            <div class="card product-card shadow-sm">
-                                <a asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
-                                    <img height="200px" width="100px" src="~/media/products/@item.Image" class="card-img-top" alt="@item.Name">
-                                </a>
-                                <div class="card-body text-center">
-                                    <h5 class="card-title">@item.Name</h5>
-                                    <p class="card-text text-danger fw-bold">@item.Price.ToString("#,##0 VNĐ")</p>
-                                    <p class="text-muted">Danh mục: @item.Category.Name</p>
-                                    <p class="text-muted">Thương hiệu: @item.Brand.Name</p>
+                        <div class="col-lg-4 col-md-6 col-sm-12">
+                            <div class="product-card">
+                                <div class="product-image">
+                                    <a asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                        <!-- Sử dụng data-src thay vì src -->
+                                        <img data-src="/media/products/@item.Image" alt="@item.Name" class="img-fluid lazyload" loading="lazy" />
+                                    </a>
 
+
+
+                                    @if (item.Quantity <= 0)
+                                    {
+                                        <div class="out-of-stock">Hết hàng</div>
+                                    }
+                                </div>
+                                <div class="product-info">
+                                    <h5 class="product-name">@item.Name</h5>
+                                    <p class="product-price">@item.Price.ToString("#,##0 VNĐ")</p>
+                                    <p class="product-meta">Danh mục: @item.Category.Name</p>
+                                    <p class="product-meta">Thương hiệu: @item.Brand.Name</p>
                                     @if (item.Quantity > 0)
                                     {
-                                        <a class="btn btn-success btn-sm add-to-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
-                                            <i class="fa fa-shopping-cart"></i> Thêm vào giỏ
+                                        <a class="btn btn-add-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
+                                            <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
                                         </a>
                                     }
                                     else
                                     {
-                                        <button class="btn btn-secondary btn-sm" disabled>
-                                            <i class="fa fa-times-circle"></i> Hết hàng
+                                        <button class="btn btn-disabled" disabled>
+                                            <i class="fas fa-times-circle"></i> Hết hàng
                                         </button>
                                     }
                                 </div>
-
                                 @if (User.Identity?.IsAuthenticated ?? false)
                                 {
-                                    <div class="card-footer bg-light">
-                                        <div class="d-flex justify-content-between">
-                                            <button class="btn btn-outline-danger btn-sm add-btn-wishlist" data-product_id="@item.ProductID">
-                                                <i class="fa fa-heart"></i> Yêu thích
-                                            </button>
-                                            <button class="btn btn-outline-primary btn-sm add-btn-compare" data-product_id="@item.ProductID">
-                                                <i class="fa fa-exchange"></i> So sánh
-                                            </button>
-                                        </div>
+                                    <div class="product-actions">
+                                        <button class="btn btn-wishlist add-btn-wishlist" data-product_id="@item.ProductID">
+                                            <i class="fas fa-heart"></i>
+                                            Yêu thích
+                                        </button>
+                                        <button class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
+                                            So sánh
+                                            <i class="fas fa-exchange-alt"></i>
+                                           
+                                        </button>
                                     </div>
                                 }
                             </div>
@@ -119,18 +101,20 @@
                 </div>
             </div>
 
-            <!-- Phân trang -->
-            <div class="d-flex justify-content-center mt-4">
+            <!-- Pagination -->
+            <div class="pagination mt-5">
                 @Html.Partial("_PaginPartial", pager)
             </div>
         </div>
     </div>
 </div>
 
+
+
 @section Scripts {
-   
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
    
+
+    <script src="~/js/lazyload.js"></script>
 }

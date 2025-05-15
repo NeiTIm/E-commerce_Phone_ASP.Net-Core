@@ -4,13 +4,6 @@
 
 <section id="cart_items">
     <div class="container">
-        <div class="breadcrumbs">
-            <ol class="breadcrumb">
-                <li><a href="#">Trang chủ</a></li>
-                <li class="active">Giỏ hàng</li>
-            </ol>
-        </div>
-
         <div class="table-responsive cart_info">
             <table class="table table-condensed">
                 <thead>
@@ -39,7 +32,8 @@
                                     }
                                     else
                                     {
-                                        <h5><a href="#">@product.ProductName</a></h5> <!-- Hiển thị chỉ tên sản phẩm chính -->
+                                        <h5><a asp-controller="Product" asp-action="Details" asp-route-Id="@product.ProductId">@product.ProductName</a></h5>
+                                        <!-- Hiển thị chỉ tên sản phẩm chính -->
                                     }
                                 </td>
                                 <td class="image">
@@ -97,31 +91,6 @@
 
                                 </div>
 
-                                <!-- Shipping Options -->
-                                <div class="shipping-options mb-3">
-                                    <div class="form-group">
-                                        <label>Chọn Tỉnh Thành:</label>
-                                        <select class="form-select" id="tinh" name="tinh">
-                                            <option value="0">Chọn Tỉnh Thành</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Chọn Quận Huyện:</label>
-                                        <select class="form-select" id="quan" name="quan">
-                                            <option value="0">Chọn Quận Huyện</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Chọn Phường Xã:</label>
-                                        <select class="form-select" id="phuong" name="phuong">
-                                            <option value="0">Chọn Phường Xã</option>
-                                        </select>
-                                    </div>
-                                    <button type="button" class="btn btn-outline-primary btn-add-shipping">Tính phí vận chuyển</button>
-                                </div>
-
-
-
                                 <form method="POST" asp-action="Checkout" asp-controller="Checkout">
                                     <div class="form-group">
                                         <label for="phoneNumber">Số điện thoại</label>
@@ -137,7 +106,8 @@
                                         <a class="btn btn-danger btn-sm" asp-controller="Cart" asp-action="Clear">Xóa giỏ hàng</a>
                                         @if (User.Identity?.IsAuthenticated ?? false)
                                         {
-                                            @if (Model.ShippingCost <= 0)
+                                            <button type="submit" class="btn btn-primary btn-sm">Đặt hàng</button>
+                                           @*  @if (Model.ShippingCost <= 0)
                                             {
                                                 <a disabled="disabled" class="btn btn-primary btn-sm" onclick="return confirm('Xác nhận đặt hàng?')">Đặt hàng</a>
                                                 <span class="text-danger">Vui lòng tính phí vận chuyển trước khi đặt hàng</span>
@@ -145,7 +115,7 @@
                                             else
                                             {
                                                 <button type="submit" class="btn btn-primary btn-sm">Đặt hàng</button>
-                                            }
+                                            } *@
                                         }
                                     </div>
                                 </form>
@@ -329,102 +299,3 @@
     </script>
 }
 
-
-@*                     @using Demo_Lan_3.Models.ViewModel
-@model CartItemViewModel
-
-<section id="cart_items">
-    <div class="container">
-        <div class="breadcrumbs">
-            <ol class="breadcrumb">
-                <li><a href="#">Trang chủ</a></li>
-                <li class="active">Giỏ hàng</li>
-            </ol>
-        </div>
-
-        <div class="table-responsive cart_info">
-            <table class="table table-condensed">
-                <thead>
-                    <tr class="cart_menu">
-                        <td class="name">Tên sản phẩm</td>
-                        <td class="image">Hình ảnh</td>
-                        <td class="price">Giá</td>
-                        <td class="quantity">Số lượng</td>
-                        <td class="total">Tổng</td>
-                        <td></td>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model.CartItems.Count > 0)
-                    {
-                        @foreach (var item in Model.CartItems)
-                        {
-                            <tr>
-                                <td class="name">
-                                    @if (item.VariantId != 0)
-                                    {
-                                        <h5><a href="#">@item.ProductName - @item.VariantName</a></h5> <!-- Hiển thị tên sản phẩm và tên biến thể -->
-                                    }
-                                    else
-                                    {
-                                        <h5><a href="#">@item.ProductName</a></h5> <!-- Hiển thị chỉ tên sản phẩm chính -->
-                                    }
-                                </td>
-                                <td class="image">
-                                    <a href="#"><img src="~/media/products/@item.Image" alt="@item.ProductName" width="100px" height="100px"></a>
-                                </td>
-                                <td class="price">
-                                    <p>@item.Price.ToString("#,##0 VNĐ")</p>
-                                </td>
-                                <td class="quantity">
-                                    <div class="d-flex justify-content-start">
-                                        @if (item.VariantId != 0)
-                                        {
-                                            <!-- Tăng số lượng cho biến thể -->
-                                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Cart" asp-action="Increase" asp-route-id="@item.ProductId" asp-route-variantId="@item.VariantId"> + </a>
-                                            <input class="form-control form-control-sm mx-2" type="text" name="quantity" value="@item.Quantity" autocomplete="off" size="2">
-                                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Cart" asp-action="Decrease" asp-route-id="@item.ProductId" asp-route-variantId="@item.VariantId"> - </a>
-                                        }
-                                        else
-                                        {
-                                            <!-- Tăng số lượng cho sản phẩm chính -->
-                                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Cart" asp-action="Increase" asp-route-id="@item.ProductId"> + </a>
-                                            <input class="form-control form-control-sm mx-2" type="text" name="quantity" value="@item.Quantity" autocomplete="off" size="2">
-                                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Cart" asp-action="Decrease" asp-route-id="@item.ProductId"> - </a>
-                                        }
-                                    </div>
-
-                                    <!-- Xóa sản phẩm hoặc biến thể khỏi giỏ hàng -->
-                                    <a class="btn btn-danger btn-sm mt-2" asp-controller="Cart" asp-action="Remove" asp-route-id="@item.ProductId" asp-route-variantId="@item.VariantId">Xóa</a>
-                                </td>
-
-                                <td class="total">
-                                    <p class="cart_total_price">@Model.CartItems.Where(x => x.VariantId == item.VariantId).Sum(x => x.Quantity * x.Price).ToString("#,##0 VNĐ")</p>
-                                </td>
-                            </tr>
-                        }
-
-                        <tr>
-                            <td colspan="6">
-                                <div class="cart-summary">
-                                    <p><strong>Tổng tiền: </strong>@Model.GrandTotal.ToString("#,##0 VNĐ")</p>
-                                    <a class="btn btn-primary" asp-action="Checkout" asp-controller="Checkout">Tiến hành thanh toán</a>
-
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="6">
-                                <h4>Giỏ hàng của bạn đang trống.</h4>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
- *@

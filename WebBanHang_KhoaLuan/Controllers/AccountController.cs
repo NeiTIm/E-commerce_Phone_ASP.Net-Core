@@ -117,45 +117,103 @@ namespace WebBanHang_KhoaLuan.Controllers
             return View();
         }
 
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Login(LoginViewModel model)
+        //{
+        //    if (ModelState.IsValid)
+        //    {
+        //        // Thực hiện đăng nhập người dùng với thông tin từ model
+        //        var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, false);
+
+        //        if (result.Succeeded)
+        //        {
+
+        //            // Lấy người dùng hiện tại
+        //            var user = await _userManager.FindByEmailAsync(model.Email);
+
+        //            // Lấy các vai trò của người dùng
+        //            var roles = await _userManager.GetRolesAsync(user);
+
+        //            // Kiểm tra vai trò của người dùng
+        //            if (roles.Contains("Admin"))
+        //            {
+        //                // Nếu là Admin, điều hướng đến trang Admin (trong khu vực Admin)
+        //                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+        //            }
+        //            else if (roles.Contains("Customer"))
+        //            {
+        //                // Nếu là Customer, điều hướng đến trang Home (hoặc giữ nguyên)
+        //                return RedirectToAction("Index", "Home");
+        //            }
+        //            else
+        //            {
+        //                // Nếu không có vai trò cụ thể, quay lại trang đăng nhập
+        //                ModelState.AddModelError("", "Vai trò người dùng không xác định.");
+        //                return View(model);
+        //            }
+        //        }
+        //        else
+        //        {
+        //            // Nếu đăng nhập thất bại, thêm lỗi vào ModelState
+        //            ModelState.AddModelError("", "Email hoặc mật khẩu không đúng, đăng nhập không thành công.");
+        //            return View(model);
+        //        }
+        //    }
+
+        //    // Nếu ModelState không hợp lệ, trả về view đăng nhập
+        //    return View(model);
+        //}
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (ModelState.IsValid)
             {
-                // Thực hiện đăng nhập người dùng với thông tin từ model
-                var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, false);
+                // Lấy người dùng theo email
+                var user = await _userManager.FindByEmailAsync(model.Email);
 
-                if (result.Succeeded)
+                if (user != null)
                 {
-                    // Lấy người dùng hiện tại
-                    var user = await _userManager.FindByEmailAsync(model.Email);
+                    // Kiểm tra thông tin đăng nhập của người dùng
+                    var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, false);
 
-                    // Lấy các vai trò của người dùng
-                    var roles = await _userManager.GetRolesAsync(user);
+                    if (result.Succeeded)
+                    {
+                        
 
-                    // Kiểm tra vai trò của người dùng
-                    if (roles.Contains("Admin"))
-                    {
-                        // Nếu là Admin, điều hướng đến trang Admin (trong khu vực Admin)
-                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
-                    }
-                    else if (roles.Contains("Customer"))
-                    {
-                        // Nếu là Customer, điều hướng đến trang Home (hoặc giữ nguyên)
-                        return RedirectToAction("Index", "Home");
+                        // Lấy các vai trò của người dùng
+                        var roles = await _userManager.GetRolesAsync(user);
+
+                        // Kiểm tra vai trò của người dùng và điều hướng đến trang tương ứng
+                        if (roles.Contains("Admin"))
+                        {
+                            // Nếu là Admin, điều hướng đến trang Admin (trong khu vực Admin)
+                            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                        }
+                        else if (roles.Contains("Customer"))
+                        {
+                            // Nếu là Customer, điều hướng đến trang Home
+                            return RedirectToAction("Index", "Home");
+                        }
+                        else
+                        {
+                            // Nếu không có vai trò cụ thể, quay lại trang đăng nhập
+                            ModelState.AddModelError("", "Vai trò người dùng không xác định.");
+                            return View(model);
+                        }
                     }
                     else
                     {
-                        // Nếu không có vai trò cụ thể, quay lại trang đăng nhập
-                        ModelState.AddModelError("", "Vai trò người dùng không xác định.");
+                        // Nếu đăng nhập thất bại, thêm lỗi vào ModelState
+                        ModelState.AddModelError("", "Email hoặc mật khẩu không đúng, đăng nhập không thành công.");
                         return View(model);
                     }
                 }
                 else
                 {
-                    // Nếu đăng nhập thất bại, thêm lỗi vào ModelState
-                    ModelState.AddModelError("", "Email hoặc mật khẩu không đúng, đăng nhập không thành công.");
+                    // Nếu không tìm thấy người dùng với email đã nhập
+                    ModelState.AddModelError("", "Không tìm thấy người dùng với email này.");
                     return View(model);
                 }
             }
@@ -391,6 +449,152 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
 
             return RedirectToAction("Index", "Home");
+        }
+
+
+        // Action để xem và chỉnh sửa thông tin người dùng
+        [HttpGet]
+        public async Task<IActionResult> Profile()
+        {
+            // Lấy người dùng hiện tại
+            var user = await _userManager.GetUserAsync(User);
+            string imageUserProfile = "/images/profile-pictures/default-avatar.png";
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account"); // Nếu không có người dùng, chuyển hướng về trang đăng nhập
+            }
+            else
+            {
+                // Kiểm tra xem người dùng có ảnh đại diện cá nhân hay không
+                imageUserProfile = user.ImageUserProfile ?? "/images/default-avatar.png";
+
+                // Truyền dữ liệu vào ViewData để có thể sử dụng trong View và Layout
+                ViewData["UserImage"] = imageUserProfile;
+                ViewData["UserName"] = user.UserName; // Hoặc thông tin nào bạn muốn thêm
+            }
+
+            // Lấy các vai trò của người dùng
+            var roles = await _userManager.GetRolesAsync(user);
+
+            // Truyền thông tin người dùng và các vai trò vào view
+            ViewBag.Roles = roles; // Đưa vai trò vào ViewBag để truyền dữ liệu cho view
+            return View(user);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePhoneNumber(string phoneNumber)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account"); // Nếu không có người dùng, chuyển hướng về trang đăng nhập
+            }
+
+            user.PhoneNumber = phoneNumber;
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                TempData["success"] = "Số điện thoại đã được cập nhật thành công.";
+            }
+            else
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateAddress(string address)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account"); // Nếu không có người dùng, chuyển hướng về trang đăng nhập
+            }
+
+            user.Address = address;
+            var result = await _userManager.UpdateAsync(user);
+
+            if (result.Succeeded)
+            {
+                TempData["success"] = "Địa chỉ đã được cập nhật thành công.";
+            }
+            else
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateImage(IFormFile profileImage)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            if (profileImage != null && profileImage.Length > 0)
+            {
+                // Kiểm tra nếu người dùng có hình ảnh cũ
+                if (!string.IsNullOrEmpty(user.ImageUserProfile))
+                {
+                    // Lấy đường dẫn hình ảnh cũ
+                    var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", user.ImageUserProfile.TrimStart('/'));
+
+                    // Kiểm tra và xóa hình ảnh cũ nếu tồn tại
+                    if (System.IO.File.Exists(oldImagePath))
+                    {
+                        System.IO.File.Delete(oldImagePath);
+                    }
+                }
+
+                // Tạo tên file mới bằng cách kết hợp tên file gốc với thời gian hiện tại
+                var fileExtension = Path.GetExtension(profileImage.FileName); // Lấy phần mở rộng của file (ví dụ: .jpg, .png)
+                var newFileName = $"{Path.GetFileNameWithoutExtension(profileImage.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{fileExtension}";
+
+                // Lưu hình ảnh vào thư mục "wwwroot/images/profile-pictures"
+                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/profile-pictures", newFileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await profileImage.CopyToAsync(stream);
+                }
+
+                // Lưu đường dẫn hình ảnh vào cơ sở dữ liệu
+                user.ImageUserProfile = "/images/profile-pictures/" + newFileName;
+                var result = await _userManager.UpdateAsync(user);
+
+                if (result.Succeeded)
+                {
+                    TempData["success"] = "Hình ảnh đã được cập nhật thành công.";
+                }
+                else
+                {
+                    foreach (var error in result.Errors)
+                    {
+                        ModelState.AddModelError("", error.Description);
+                    }
+                }
+            }
+            else
+            {
+                TempData["error"] = "Vui lòng chọn một tệp hình ảnh để tải lên.";
+            }
+
+            return RedirectToAction("Profile");
         }
 
 

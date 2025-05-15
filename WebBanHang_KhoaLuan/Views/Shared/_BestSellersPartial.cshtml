@@ -2,53 +2,73 @@
     var bestSellers = ViewBag.BestSellers as List<ProductModel>;
 }
 
-<!-- Hiển thị 4 sản phẩm bán chạy nhất trong carousel (4 sản phẩm mỗi slide) -->
+    <link href="~/css/bestsellers.css" rel="stylesheet" / >
+
+<!-- Carousel sản phẩm bán chạy -->
 @if (bestSellers != null && bestSellers.Count > 0)
 {
-    <div id="bestseller-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
-        <!-- Indicators -->
-        <ol class="carousel-indicators">
-            @for (int i = 0; i < (bestSellers.Count + 3) / 4; i++) 
-            {
-                <li data-bs-target="#bestseller-carousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")"></li>
-            }
-        </ol>
+    <section class="best-sellers-section">
+     
+        <h2 class="section-title">Sản Phẩm Bán Chạy Nhất</h2>
+        <div id="bestseller-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
+            <!-- Indicators -->
+            <div class="carousel-indicators">
+                @for (int i = 0; i < (bestSellers.Count + 3) / 4; i++)
+                {
+                    <button type="button" data-bs-target="#bestseller-carousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i+1)"></button>
+                }
+            </div>
 
-        <!-- Slides -->
-        <div class="carousel-inner">
-            @for (int i = 0; i < bestSellers.Count; i += 4)
-            {
-                var itemsForSlide = bestSellers.Skip(i).Take(4).ToList(); // Lấy nhóm 4 sản phẩm cho mỗi slide
-                <div class="carousel-item @(i == 0 ? "active" : "")">
-                    <div class="row">
-                        @foreach (var item in itemsForSlide)
-                        {
-                            <div class="col-sm-3 mb-4">
-                                <div class="product">
-                                    <img src="~/media/products/@item.Image" alt="@item.Name" class="img-fluid" style="max-height: 200px;" />
-                                    <h5 class="mt-2">@item.Name</h5>
-                                    <p>Giá: @item.Price.ToString("N0") VNĐ</p>
-                                    <p>Đã bán: @item.SoldQuantity</p>
-                                    <!-- Nút Xem chi tiết -->
-                                    <a href="@Url.Action("Details", "Product", new { id = item.ProductID })" class="btn btn-primary">
-                                        Xem chi tiết
-                                    </a>
+
+
+            <!-- Slides -->
+            <div class="carousel-inner">
+                @for (int i = 0; i < bestSellers.Count; i += 4)
+                {
+                    var itemsForSlide = bestSellers.Skip(i).Take(4).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row g-4">
+                            @foreach (var item in itemsForSlide)
+                            {
+                                <div class="col-lg-3 col-md-6 col-sm-12">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img data-src="/media/products/@item.Image"
+                                                 alt="@item.Name"
+                                                 class="img-fluid lazyload"
+                                                 loading="lazy" />
+
+                                            <div class="sold-badge">Đã bán: @item.SoldQuantity</div>
+                                        </div>
+                                        <div class="product-info">
+                                            <h5 class="product-name">@item.Name</h5>
+                                            <p class="product-price">@item.Price.ToString("N0") VNĐ</p>
+                                            <a href="@Url.Action("Details", "Product", new { id = item.ProductID })" class="btn btn-primary btn-details">
+                                                Xem chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        }
+                            }
+                        </div>
                     </div>
-                </div>
-            }
-        </div>
+                }
+            </div>
 
-        <!-- Controls -->
-        <button class="carousel-control-prev" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-        </button>
-    </div>
+            <!-- Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+
+   
 }
+
+
+<script src="~/js/lazyload.js"></script>

@@ -180,6 +180,9 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<string>("FullName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ImageUserProfile")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
 
@@ -513,6 +516,44 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("ProductVariants");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.ReviewModel", b =>
+                {
+                    b.Property<int>("ReviewID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReviewID"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ReviewID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.SliderModel", b =>
                 {
                     b.Property<int>("Id")
@@ -657,6 +698,25 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.ReviewModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "Product")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.BrandModel", b =>
                 {
                     b.Navigation("Products");
@@ -670,6 +730,8 @@ namespace WebBanHang_KhoaLuan.Migrations
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.ProductModel", b =>
                 {
                     b.Navigation("ProductImages");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("Variants");
                 });

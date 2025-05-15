@@ -1,0 +1,178 @@
+﻿@model WebBanHang_KhoaLuan.Models.AppUserModel
+
+@{
+    ViewData["Title"] = "Thông tin người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    /* Tùy chỉnh giao diện profile */
+    .profile-img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border: 3px solid #f8f9fa;
+    }
+
+    .card {
+        border-radius: 10px;
+        transition: transform 0.2s;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .info-section {
+        font-size: 1.1rem;
+    }
+
+    .btn-link {
+        text-decoration: none;
+        color: #007bff;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.5em 1em;
+    }
+
+
+
+    /* Làm nổi bật thông tin cá nhân */
+    .info-section {
+        font-size: 1.1rem;
+        background-color: #f8f9fa; /* Background color to make it stand out */
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Box shadow to add depth */
+    }
+
+        .info-section h4 {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #007bff; /* Blue color to emphasize the title */
+        }
+
+        .info-section div {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .info-section .btn-link {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+            .info-section .btn-link:hover {
+                text-decoration: underline;
+            }
+
+</style>
+<div class="container my-5">
+    <h1 class="text-center mb-4">Thông tin người dùng</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Card chứa thông tin người dùng -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Hình ảnh người dùng -->
+                    <div class="text-center mb-4">
+                        <img src="@Url.Content(Model.ImageUserProfile ?? "~/images/profile-pictures/default-avatar.png")"
+                             alt="Hình ảnh người dùng"
+                             class="rounded-circle img-thumbnail profile-img" />
+                        <div class="mt-3">
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#editImage">
+                                <i class="bi bi-camera"></i> Thay đổi ảnh đại diện
+                            </button>
+                        </div>
+                        <div id="editImage" class="collapse mt-3">
+                            <form method="post" enctype="multipart/form-data" asp-action="UpdateImage">
+                                <div class="mb-3">
+                                    <input type="file" name="profileImage" class="form-control" accept="image/*" />
+                                </div>
+                                <button type="submit" class="btn btn-primary">Cập nhật ảnh</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin chi tiết -->
+                    <div class="info-section">
+                        <h4 class="mb-3">Thông tin cá nhân</h4>
+                        <div class="mb-3">
+                            <strong>Họ và tên:</strong> @Model.FullName
+                        </div>
+                        <div class="mb-3">
+                            <strong>Email:</strong> @Model.Email
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="mb-3">
+                            <strong>Số điện thoại:</strong> @Model.PhoneNumber
+                            <button type="button"
+                                    class="btn btn-link btn-sm ms-2"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#editPhoneNumber">
+                                <i class="bi bi-pencil"></i> Chỉnh sửa
+                            </button>
+                            <div id="editPhoneNumber" class="collapse mt-2">
+                                <form method="post" asp-action="UpdatePhoneNumber">
+                                    <div class="mb-3">
+                                        <input type="text"
+                                               name="phoneNumber"
+                                               value="@Model.PhoneNumber"
+                                               class="form-control"
+                                               placeholder="Nhập số điện thoại" />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Địa chỉ -->
+                        <div class="mb-3">
+                            <strong>Địa chỉ:</strong> @Model.Address
+                            <button type="button"
+                                    class="btn btn-link btn-sm ms-2"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#editAddress">
+                                <i class="bi bi-pencil"></i> Chỉnh sửa
+                            </button>
+                            <div id="editAddress" class="collapse mt-2">
+                                <form method="post" asp-action="UpdateAddress">
+                                    <div class="mb-3">
+                                        <input type="text"
+                                               name="address"
+                                               value="@Model.Address"
+                                               class="form-control"
+                                               placeholder="Nhập địa chỉ" />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+
+                      
+
+                        <!-- Vai trò -->
+                        <div class="mb-3">
+                            <strong>Vai trò:</strong>
+                            @foreach (var role in ViewBag.Roles as List<string>)
+                            {
+                                <span class="badge bg-secondary me-1">@role</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

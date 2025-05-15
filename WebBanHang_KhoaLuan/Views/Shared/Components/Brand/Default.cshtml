@@ -1,6 +1,6 @@
 ﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.BrandModel>
 
-<div class="list-group shadow-sm">
+<div class="list-group shadow-sm" id="brand-list" style="max-height: 500px; overflow-y: auto;">
     @foreach (var item in Model.Where(b => b.Status != 0))
     {
         <a asp-action="Index" asp-controller="Brand" asp-route-Slug="@item.Slug"
@@ -10,8 +10,37 @@
             <i class="bi bi-lightning-fill me-2"></i> @item.Name
         </a>
     }
+
+    
 </div>
+
+<!-- JavaScript để hiển thị và ẩn phần còn lại khi cuộn chuột -->
+<script>
+    var brandList = document.getElementById("brand-list");
+
+    // Xử lý sự kiện cuộn chuột dọc
+    brandList.addEventListener("scroll", function() {
+        var scrollTop = brandList.scrollTop; // Vị trí cuộn hiện tại
+        var scrollHeight = brandList.scrollHeight; // Chiều cao tổng cộng của phần tử
+        var clientHeight = brandList.clientHeight; // Chiều cao có thể hiển thị
+
+        // Kiểm tra khi người dùng cuộn tới dưới cùng của danh sách
+        if (scrollTop + clientHeight >= scrollHeight) {
+            var moreBrands = document.getElementById("more-brands");
+            if (moreBrands.style.display === "none") {
+                moreBrands.style.display = "block"; // Hiển thị phần còn lại khi cuộn xuống dưới cùng
+            }
+        }
+    });
+</script>
+
 <style>
+    #brand-list {
+        max-height: 300px;
+        overflow-y: auto; /* Giữ thanh cuộn dọc */
+        overflow-x: hidden; /* Ẩn thanh cuộn ngang */
+    }
+
     /* Tạo hiệu ứng hover cho các mục trong danh sách */
     .list-group-item {
         background: linear-gradient(135deg, #ff6f00, #d84315); /* Màu nền ban đầu */

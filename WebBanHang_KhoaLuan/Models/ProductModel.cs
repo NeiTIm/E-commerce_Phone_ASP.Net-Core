@@ -55,7 +55,8 @@ namespace WebBanHang_KhoaLuan.Models
         public string? VideoUrl { get; set; }  // Để lưu URL video
        
         public ICollection<ProductVariantModel>? Variants { get; set; }
-
+        // Thêm một danh sách bình luận
+        public ICollection<ReviewModel>? Reviews { get; set; }  // Liên kết với các bình luận và đánh giá của sản phẩm
 
         // Thông số kỹ thuật sản phẩm
         public string? ProductSpecifications { get; set; }

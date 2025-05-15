@@ -1,11 +1,37 @@
-﻿@using Microsoft.AspNetCore.Identity;
-@inject SignInManager<AppUserModel> signInManager;
+﻿
+@using WebBanHang_KhoaLuan.Service
 
+@inject IUserService UserService
+
+@{
+    var userInfo = await UserService.GetUserInfoAsync(User);
+    var userImage = userInfo.imageUserProfile;
+    var userName = userInfo.userName;
+    var userEmail = userInfo.userEmail;
+}
 <ul class="navbar-nav ms-auto">
     @if (User.Identity?.IsAuthenticated ?? false)
     {
-        <li class="nav-item"><a class="nav-link"><i class="fa fa-user" aria-hidden="true"></i> Xin chào, @User.Identity.Name</a></li>
-        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Logout"><i class="fa fa-lock" aria-hidden="true"></i> Đăng xuất</a></li>
+        <li class="nav-item">
+            <a class="nav-link">
+                @*   <i class="fa fa-user" aria-hidden="true"></i> Xin chào, @User.Identity.Name *@
+                <i class="fa fa-user" aria-hidden="true"></i> Xin chào, @userEmail
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account" asp-action="Profile">
+                <img src="@Url.Content(userImage)"
+                     onerror="this.src='/images/profile-pictures/default-avatar.png'"
+                     alt="Avatar"
+                     class="img-thumbnail"
+                     style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;" />
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                <i class="fa fa-lock" aria-hidden="true"></i> Đăng xuất
+            </a>
+        </li>
     }
     else
     {

@@ -92,7 +92,12 @@
 							<a href="@slider.Link" target="_blank">
 								<div class="carousel-item @( index == 0 ? "active" : "")">
 									<div class="col-sm-12">
-										<img src="~/media/slider/@slider.Image" class="d-block w-100" alt="@slider.Name" style="object-fit: cover; height: 436px;" />
+										<img src="~/media/slider/@slider.Image"
+											 loading="lazy"
+											 class="d-block w-100"
+											 alt="@slider.Name"
+											 style="object-fit: cover; height: 436px;" />
+
 									</div>
 								</div>
 							</a>
@@ -112,3 +117,4 @@
 		</div>
 	</div>
 </section><!-- /slider -->
+<script src="~/js/lazyload.js"></script>
