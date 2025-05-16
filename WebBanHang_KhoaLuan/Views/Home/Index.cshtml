@@ -8,12 +8,10 @@
         pageNo = pager.CurrentPage;
     }
 }
-<head>
 
-   
+<head>
     <link href="~/css/indexhome.css" rel="stylesheet" />
 </head>
-
 
 <div class="container mt-5 tech-store">
     <!-- Slider -->
@@ -25,15 +23,49 @@
 
     <!-- Best Sellers -->
     <div class="row mb-3">
-        <!-- Giảm margin-bottom bằng cách thay `mb-5` thành `mb-3` -->
         <div class="col-12">
             @Html.Partial("_BestSellersPartial")
         </div>
     </div>
 
+    <!-- Mega Menu -->
+    <div class="nav-item dropdown mb-3">
+        <a class="nav-link dropdown-toggle" href="#" id="productsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Sản phẩm</a>
+        <div class="mega-menu dropdown-menu" aria-labelledby="productsDropdown">
+            <div class="row">
+                <div class="col-md-3">
+                   @*  <h6>Thương hiệu</h6>
+                    <a class="dropdown-item" href="#">Apple</a>
+                    <a class="dropdown-item" href="#">Samsung</a>
+                    <a class="dropdown-item" href="#">Google</a>
+                    <a class="dropdown-item" href="#">Xiaomi</a> *@
+                     @Html.Partial("_BrandPartial") 
+                </div>
+                <div class="col-md-3">
+                    
+                    @Html.Partial("_CategoryPartial")
+                </div>
+                <div class="col-md-3">
+                    <div class="col-md-3">
+                        <h6>Khoảng giá</h6>
+                        <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "under5tr" })">Dưới 5 triệu</a>
+                        <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "5tr-10tr" })">5 triệu - 10 triệu</a>
+                        <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "above10tr" })">Trên 10 triệu</a>
+                    </div>
+
+                </div>
+                <div class="col-md-3">
+                    <h6>Ưu đãi đặc biệt</h6>
+                    <a class="dropdown-item" href="#">Sản phẩm giảm giá</a>
+                    <a class="dropdown-item" href="#">Sản phẩm mới</a>
+                    <a class="dropdown-item" href="#">Gói ưu đãi</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Main Layout -->
     <div class="row mt-3">
-        <!-- Thay đổi margin-top để giảm khoảng cách -->
         <!-- Sidebar -->
         <div class="col-lg-3 col-md-4">
             <div class="sidebar sticky-top">
@@ -52,12 +84,8 @@
                             <div class="product-card">
                                 <div class="product-image">
                                     <a asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
-                                        <!-- Sử dụng data-src thay vì src -->
                                         <img data-src="/media/products/@item.Image" alt="@item.Name" class="img-fluid lazyload" loading="lazy" />
                                     </a>
-
-
-
                                     @if (item.Quantity <= 0)
                                     {
                                         <div class="out-of-stock">Hết hàng</div>
@@ -65,9 +93,34 @@
                                 </div>
                                 <div class="product-info">
                                     <h5 class="product-name">@item.Name</h5>
-                                    <p class="product-price">@item.Price.ToString("#,##0 VNĐ")</p>
+                                    <p class="product-price">
+                                        @if (item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0)
+                                        {
+                                            <strong style="text-decoration: line-through;">
+                                                @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                        }
+                                        else
+                                        {
+                                            <strong>
+                                                @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                        }
+                                    </p>
+                                    <p class="product-price">
+                                        <small>
+                                            @(item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0
+                                                ? item.DiscountPrice.Value.ToString("#,##0 VNĐ")
+                                                : "")
+                                        </small>
+                                    </p>
+
+
                                     <p class="product-meta">Danh mục: @item.Category.Name</p>
                                     <p class="product-meta">Thương hiệu: @item.Brand.Name</p>
+
+                                   
+
                                     @if (item.Quantity > 0)
                                     {
                                         <a class="btn btn-add-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
@@ -86,12 +139,9 @@
                                     <div class="product-actions">
                                         <button class="btn btn-wishlist add-btn-wishlist" data-product_id="@item.ProductID">
                                             <i class="fas fa-heart"></i>
-                                            Yêu thích
                                         </button>
                                         <button class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
-                                            So sánh
                                             <i class="fas fa-exchange-alt"></i>
-                                           
                                         </button>
                                     </div>
                                 }
@@ -109,12 +159,8 @@
     </div>
 </div>
 
-
-
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-   
-
     <script src="~/js/lazyload.js"></script>
 }

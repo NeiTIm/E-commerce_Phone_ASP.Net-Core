@@ -1,5 +1,4 @@
 ﻿
-
 .tech-store {
     font-family: 'Segoe UI', Arial, sans-serif;
     background: #f5f7fa;
@@ -32,7 +31,18 @@
     padding: 20px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     top: 20px;
+    z-index: 1; /* Đảm bảo Sidebar có z-index thấp hơn Mega Menu */
 }
+/* Áp dụng màu đen cho nav-link chỉ trong dropdown này và thêm !important */
+#productsDropdown {
+    color: black !important;
+    text-align: center;
+}
+
+    /* Đảm bảo khi hover, màu vẫn giữ là đen */
+    #productsDropdown:hover {
+        color: black !important;
+    }
 
 .product-section {
     padding: 20px;
@@ -160,8 +170,8 @@
     background: none;
     border: 1px solid #ced4da;
     border-radius: 50%;
-    width: 80px;
-    height: 80px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -182,22 +192,93 @@
 .pagination {
     display: flex;
     justify-content: center;
+    margin-top: 30px;
 }
 
-    .pagination a {
+    .pagination .page-item .page-link {
         color: #007bff;
         padding: 8px 12px;
         margin: 0 5px;
         border-radius: 5px;
-        transition: background 0.3s ease;
+        border: 1px solid #dee2e6;
+        transition: background 0.3s ease, color 0.3s ease;
     }
 
-        .pagination a:hover {
-            background: #007bff;
-            color: #fff;
-        }
+    .pagination .page-item.active .page-link {
+        background: #007bff;
+        color: #fff;
+        border-color: #007bff;
+    }
 
+    .pagination .page-item .page-link:hover {
+        background: #007bff;
+        color: #fff;
+        border-color: #007bff;
+    }
 
+    .pagination .page-item.disabled .page-link {
+        color: #6c757d;
+        cursor: not-allowed;
+    }
+
+/* Mega Menu Styles */
+.nav-item.dropdown {
+    position: relative;
+}
+
+.mega-menu.dropdown-menu {
+    width: 100%;
+    max-width: 1200px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    padding: 20px;
+    z-index: 1000; /* Đảm bảo Mega Menu hiển thị trên Sidebar */
+    display: none; /* Ẩn mặc định, hiển thị khi hover */
+}
+
+.nav-item.dropdown:hover .mega-menu.dropdown-menu {
+    display: block; /* Hiển thị khi hover */
+}
+
+.mega-menu .row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.mega-menu .col-md-3 {
+    padding: 10px;
+}
+
+.mega-menu h6 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #007bff;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 5px;
+}
+
+.mega-menu .dropdown-item {
+    font-size: 0.95rem;
+    color: #333;
+    padding: 8px 10px;
+    border-radius: 5px;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+    .mega-menu .dropdown-item:hover {
+        background: #007bff;
+        color: #fff;
+    }
+
+/* Đảm bảo Sidebar không che Mega Menu */
+.sidebar.sticky-top {
+    z-index: 1;
+}
 
 @media (max-width: 768px) {
     .section-title {
@@ -216,5 +297,23 @@
         width: 100%;
         font-size: 0.9rem;
     }
+
+    .pagination .page-link {
+        padding: 6px 10px;
+        font-size: 0.9rem;
+    }
+
+    .mega-menu.dropdown-menu {
+        width: 100%;
+        max-width: 100%;
+        transform: none;
+        left: 0;
+    }
+
+    .mega-menu .col-md-3 {
+        width: 100%;
+        padding: 5px;
+    }
 }
+
 

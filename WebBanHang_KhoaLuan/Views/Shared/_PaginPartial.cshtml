@@ -1,37 +1,37 @@
 ﻿@model WebBanHang_KhoaLuan.Models.Paginate
 <div class="container">
-    @if (Model.TotalPages > 0) // If there are pages to display
+    @if (Model.TotalPages > 0) // Nếu có trang để hiển thị
     {
         <ul class="pagination justify-content-end">
 
-            @if (Model.CurrentPage > 1) // Display "First" and "Previous" buttons if not on the first page
+            @if (Model.CurrentPage > 1) // Hiển thị nút "Đầu tiên" và "Trước" nếu không phải trang đầu tiên
             {
                 <li class="page-item">
                     <a class="page-link" asp-action="Index"
-                       asp-route-pg="1">First</a>
+                       asp-route-pg="1">Đầu tiên</a>
                 </li>
                 <li class="page-item">
                     <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.CurrentPage - 1)">Previous</a>
+                       asp-route-pg="@(Model.CurrentPage - 1)">Trước</a>
                 </li>
             }
 
-            @for (var pge = Model.StartPage; pge <= Model.EndPage; pge++) // Loop to display page numbers within range
+            @for (var pge = Model.StartPage; pge <= Model.EndPage; pge++) // Vòng lặp hiển thị các số trang trong phạm vi
             {
                 <li class="page-item @(pge==Model.CurrentPage ? "active" : "")">
                     <a class="page-link" asp-action="Index" asp-route-pg="@pge">@pge</a>
                 </li>
             }
 
-            @if (Model.CurrentPage < Model.TotalPages) // Display "Next" and "Last" buttons if not on the last page
+            @if (Model.CurrentPage < Model.TotalPages) // Hiển thị nút "Tiếp theo" và "Cuối cùng" nếu không phải trang cuối cùng
             {
                 <li class="page-item">
                     <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.CurrentPage+1)">Next</a>
+                       asp-route-pg="@(Model.CurrentPage+1)">Tiếp theo</a>
                 </li>
                 <li class="page-item">
                     <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.TotalPages)">Last</a>
+                       asp-route-pg="@(Model.TotalPages)">Cuối cùng</a>
                 </li>
             }
         </ul>

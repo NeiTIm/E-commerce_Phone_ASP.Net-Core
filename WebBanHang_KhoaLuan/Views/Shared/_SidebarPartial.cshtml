@@ -8,6 +8,10 @@
 	<h2>Thương hiệu</h2>
 	<div id="accordian">
 		<!-- Lấy danh sách thương hiệu từ BrandViewComponent -->
-		@await Component.InvokeAsync("Brand")
+		
+			<!-- Gọi phương thức GetBrandsForDefaultView từ BrandViewComponent -->
+			@await Component.InvokeAsync("Brand", new { method = "GetBrandsForDefaultView" })
+	
+
 	</div>
 </div>

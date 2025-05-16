@@ -11,7 +11,18 @@ namespace WebBanHang_KhoaLuan.Models.Repository.Component
 		{
 			_dataContext = context;
 		}
-		public async Task<IViewComponentResult> InvokeAsync() => View(await _dataContext.Categories.ToListAsync());
-		
-	}
+        // Phương thức trả về dữ liệu cho view "Default"
+        public async Task<IViewComponentResult> InvokeAsync(string method = "Default")
+        {
+            if (method == "DefaultCategoryProductDropdown")
+            {
+                var allCategories = await _dataContext.Categories.ToListAsync();
+                return View("DefaultCategoryProductDropdown", allCategories); // Gọi view DefaultCategoryProductDropdown
+            }
+
+            var categories = await _dataContext.Categories.ToListAsync();
+            return View("Default", categories); // Gọi view Default
+        }
+
+    }
 }

@@ -28,7 +28,7 @@
                                 <td class="name">
                                     @if (product.VariantId != 0)
                                     {
-                                        <h5><a href="#">@product.ProductName - @product.VariantName</a></h5> <!-- Hiển thị tên sản phẩm và tên biến thể -->
+                                        <h5><a asp-controller="Product" asp-action="Details" asp-route-Id="@product.ProductId">@product.ProductName - @product.VariantName</a></h5> <!-- Hiển thị tên sản phẩm và tên biến thể -->
                                     }
                                     else
                                     {
@@ -36,9 +36,21 @@
                                         <!-- Hiển thị chỉ tên sản phẩm chính -->
                                     }
                                 </td>
+
                                 <td class="image">
-                                    <a href="#"><img src="~/media/products/@product.Image" alt="@product.ProductName" width="100px" height="100px"></a>
+                                    @if (product.VariantId != 0)
+                                    {
+                                        <!-- Hiển thị hình ảnh của biến thể -->
+                                        <a href="#"><img src="~/media/product-variants/@product.VariantImage" alt="@product.ProductName" width="100px" height="100px"></a>
+                                    }
+                                    else
+                                    {
+                                        <!-- Hiển thị hình ảnh của sản phẩm chính -->
+                                        <a href="#"><img src="~/media/products/@product.Image" alt="@product.ProductName" width="100px" height="100px"></a>
+                                    }
                                 </td>
+
+                               
                                 <td class="price">
                                     <p>@product.Price.ToString("#,##0 VNĐ")</p>
                                 </td>

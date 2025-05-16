@@ -11,6 +11,7 @@ namespace WebBanHang_KhoaLuan.Models
         public int Quantity { get; set; }
         public decimal Price { get; set; }
         public string Image { get; set; }
+        public string VariantImage { get; set; } // Hình ảnh của biến thể
         public decimal Total
         {
             get { return Quantity * Price; }
@@ -29,16 +30,21 @@ namespace WebBanHang_KhoaLuan.Models
             ProductId = product.ProductID;
             ProductName = product.Name;
 
-            // Kiểm tra nếu Price và CapitalPrice bằng nhau
-            if (product.Price == product.CapitalPrice)
+            decimal price;
+
+            if (product.Price == product.DiscountPrice)
             {
-                Price = product.Price;  // Nếu Price và CapitalPrice bằng nhau, lấy Price
+                // Nếu Price và DiscountPrice bằng nhau, lấy Price
+                price = product.Price;
             }
             else
             {
-                Price = product.CapitalPrice ?? 0;  // Nếu CapitalPrice là null, sử dụng giá trị mặc định là 0
-
+                // Nếu DiscountPrice có giá trị, lấy DiscountPrice, nếu không thì lấy 0
+                price = product.DiscountPrice.HasValue && product.DiscountPrice.Value > 0
+                    ? product.DiscountPrice.Value
+                    : product.Price;  // Nếu DiscountPrice không hợp lệ (null hoặc 0), lấy Price
             }
+            Price = price;
 
             Quantity = 1;  // Mặc định số lượng là 1 khi thêm vào giỏ
             Image = product.Image;  // Lấy hình ảnh sản phẩm chính
@@ -63,7 +69,7 @@ namespace WebBanHang_KhoaLuan.Models
             Price = variant.VariantPrice;
 
             Quantity = 1;  // Mặc định số lượng là 1 khi thêm vào giỏ
-            Image = variant.ImageURL; // Lấy hình ảnh biến thể
+            VariantImage = variant.ImageURL; // Lấy hình ảnh biến thể
 
             VariantId = variant.VariantID; // Lưu ID biến thể vào giỏ hàng
         }

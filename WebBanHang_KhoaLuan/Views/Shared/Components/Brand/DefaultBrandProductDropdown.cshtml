@@ -1,0 +1,8 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.BrandModel>
+
+
+<h6>Thương hiệu</h6>
+@foreach (var item in Model)
+{
+    <a class="dropdown-item" asp-action="Index" asp-controller="Brand" asp-route-Slug="@item.Slug">@item.Name</a>
+}

@@ -1,0 +1,239 @@
+﻿
+:root {
+    --primary-color: #3366FF; /* Màu xanh tươi */
+    --accent-color: #CCCC00; /* Màu vàng */
+    --text-color: #212529; /* Màu chữ tối */
+    --bg-color: #ffffff; /* Nền trắng sáng */
+    --secondary-bg: #f8f9fa; /* Màu nền phụ nhẹ */
+    --light-text: #ffffff; /* Màu chữ sáng */
+}
+
+[data-theme="dark"] {
+    --primary-color: #330033; /* Tím đậm cho giao diện tối */
+    --accent-color: #CCFF66; /* Xanh lá sáng */
+    --text-color: #e9ecef; /* Màu chữ sáng */
+    --bg-color: #212529; /* Nền tối */
+    --secondary-bg: #343a40; /* Nền xám tối */
+    --light-text: #adb5bd; /* Màu chữ sáng cho giao diện tối */
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.navbar {
+    background-color: var(--primary-color);
+    padding: 1rem 2rem;
+    position: fixed; /* Changed from sticky to fixed */
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--light-text) !important;
+    transition: transform 0.3s;
+}
+
+    .navbar-brand:hover {
+        transform: scale(1.05);
+        color: var(--accent-color);
+    }
+
+.nav-link {
+    color: var(--light-text) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: color 0.3s, background 0.3s;
+}
+
+    .nav-link:hover {
+        color: var(--accent-color) !important;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+    }
+
+.search-bar {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+    .search-bar input {
+        border-radius: 20px 0 0 20px;
+        border: none;
+    }
+
+    .search-bar button {
+        border-radius: 0 20px 20px 0;
+        background: var(--accent-color);
+        border: none;
+    }
+
+.mega-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: var(--bg-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 2rem;
+    display: none;
+    z-index: 1000;
+    border-radius: 8px;
+}
+
+.nav-item.dropdown:hover .mega-menu {
+    display: block;
+}
+
+.mega-menu h6 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.mega-menu .dropdown-item:hover {
+    background: var(--secondary-bg);
+    color: var(--accent-color);
+}
+
+.promo-banner {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    color: var(--light-text);
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    border-radius: 10px;
+    animation: fadeIn 1s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.main-content {
+    min-height: calc(100vh - 400px);
+    padding-top: 80px; /* Added to prevent content from hiding under fixed navbar */
+}
+
+.footer {
+    background-color: var(--primary-color);
+    color: var(--light-text);
+    padding: 4rem 0;
+}
+
+    .footer a {
+        color: var(--accent-color);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+        .footer a:hover {
+            color: var(--light-text);
+        }
+
+.social-icons a {
+    color: var(--light-text);
+    margin: 0 0.75rem;
+    font-size: 1.5rem;
+    transition: color 0.3s;
+}
+
+    .social-icons a:hover {
+        color: var(--accent-color);
+    }
+
+.newsletter-form input {
+    border-radius: 20px 0 0 20px;
+    border: none;
+}
+
+.newsletter-form button {
+    border-radius: 0 20px 20px 0;
+    background: var(--accent-color);
+    border: none;
+}
+
+.theme-toggle {
+    cursor: pointer;
+    color: var(--light-text);
+    font-size: 1.2rem;
+}
+
+.back-to-top {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--accent-color);
+    color: var(--light-text);
+    padding: 0.75rem;
+    border-radius: 50%;
+    display: none;
+    z-index: 1000;
+    transition: opacity 0.3s;
+}
+
+    .back-to-top.show {
+        display: block;
+    }
+
+.live-chat {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: var(--primary-color);
+    color: var(--light-text);
+    padding: 0.75rem 1rem;
+    border-radius: 20px;
+    z-index: 1000;
+    cursor: pointer;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .search-bar {
+        max-width: 100%;
+        margin: 1rem 0;
+    }
+
+    .navbar-nav {
+        text-align: center;
+    }
+
+    .mega-menu {
+        position: static;
+        padding: 1rem;
+        border-radius: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .promo-banner h2 {
+        font-size: 1.5rem;
+    }
+
+    .footer {
+        text-align: center;
+    }
+
+        .footer .col-md-4 {
+            margin-bottom: 2rem;
+        }
+
+    .main-content {
+        padding-top: 100px; /* Increased padding for smaller screens */
+    }
+}
+

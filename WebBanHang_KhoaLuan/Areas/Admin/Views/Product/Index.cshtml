@@ -1,4 +1,14 @@
 ﻿@model IEnumerable<ProductModel>
+@{
+    ViewData["title"] = "Danh sách sản phẩm";
+    Paginate pager = new Paginate();
+    int pageNo = 0;
+    if (ViewBag.Pager != null)
+    {
+        pager = ViewBag.Pager;
+        pageNo = pager.CurrentPage;
+    }
+}
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -101,3 +111,4 @@
         </table>
     </div>
 </div>
+<partial name="_PaginPartial" model="@pager" />
