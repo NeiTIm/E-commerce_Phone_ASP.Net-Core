@@ -1,4 +1,5 @@
-﻿@model IEnumerable<ProductModel>
+﻿@using System.Security.Claims
+@model IEnumerable<ProductModel>
 @{
     Paginate pager = new Paginate();
     int pageNo = 0;
@@ -26,19 +27,18 @@
         <div class="col-12">
             @Html.Partial("_BestSellersPartial")
         </div>
+        <div id="discounted-products">
+            @Html.Partial("_DiscountProductPartial")
+        </div>
     </div>
-
+  
     <!-- Mega Menu -->
     <div class="nav-item dropdown mb-3">
         <a class="nav-link dropdown-toggle" href="#" id="productsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Sản phẩm</a>
         <div class="mega-menu dropdown-menu" aria-labelledby="productsDropdown">
             <div class="row">
                 <div class="col-md-3">
-                   @*  <h6>Thương hiệu</h6>
-                    <a class="dropdown-item" href="#">Apple</a>
-                    <a class="dropdown-item" href="#">Samsung</a>
-                    <a class="dropdown-item" href="#">Google</a>
-                    <a class="dropdown-item" href="#">Xiaomi</a> *@
+                  
                      @Html.Partial("_BrandPartial") 
                 </div>
                 <div class="col-md-3">
@@ -83,7 +83,7 @@
                         <div class="col-lg-4 col-md-6 col-sm-12">
                             <div class="product-card">
                                 <div class="product-image">
-                                    <a asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                    <a href="javascript:void(0);" class="view-product" data-productid="@item.ProductID">
                                         <img data-src="/media/products/@item.Image" alt="@item.Name" class="img-fluid lazyload" loading="lazy" />
                                     </a>
                                     @if (item.Quantity <= 0)
@@ -137,9 +137,13 @@
                                 @if (User.Identity?.IsAuthenticated ?? false)
                                 {
                                     <div class="product-actions">
-                                        <button class="btn btn-wishlist add-btn-wishlist" data-product_id="@item.ProductID">
-                                            <i class="fas fa-heart"></i>
-                                        </button>
+                                        <form asp-action="AddToFavorites" asp-controller="Favorite" method="post">
+                                            <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
+                                            <input type="hidden" name="productId" value="@item.ProductID" />
+                                            <button type="submit" class="btn btn-wishlist add-btn-wishlist" data-product_id="@item.ProductID">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </form>
                                         <button class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
                                             <i class="fas fa-exchange-alt"></i>
                                         </button>
@@ -156,6 +160,7 @@
                 @Html.Partial("_PaginPartial", pager)
             </div>
         </div>
+       
     </div>
 </div>
 
@@ -163,4 +168,35 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/lazyload.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Khi nhấn vào liên kết "Xem Chi Tiết"
+            $(".view-product").click(function () {
+                var productId = $(this).data("productid");
+
+                // Gửi yêu cầu Ajax đến phương thức AddToViewHistory
+                $.ajax({
+                    url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',  // Địa chỉ API
+                    type: 'POST',
+                    data: { productId: productId },
+                    success: function (response) {
+                        // Kiểm tra kết quả trả về từ Ajax
+                        if (response.success) {
+                            // Hiển thị thông báo thành công
+                            alert(response.message);
+                        }
+
+                        // Sau khi đã gửi yêu cầu Ajax thành công, chuyển hướng đến trang chi tiết sản phẩm
+                        window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
+                    },
+                    error: function () {
+                        // Xử lý lỗi nếu có
+                        alert("Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.");
+                    }
+                });
+            });
+            });
+    </script>
+   
+
 }

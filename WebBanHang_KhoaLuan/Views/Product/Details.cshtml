@@ -4,6 +4,9 @@
     ViewData["Title"] = Model.Name;
 }
 <link href="~/css/detailproduct.css" rel="stylesheet" />
+<head>
+   
+</head>
 <div class="tech-store product-details">
     <div class="container">
         <div class="row">
@@ -93,30 +96,22 @@
                                         </button>
                                     }
                                 </div>
-                                <div class="product-details mt-4">
-                                    <h4 class="section-title">Thông tin chi tiết</h4>
-                                    <div class="detail-item">
-                                        <strong>Mô tả:</strong> @Html.Raw(Model.Description)
+                                <!-- Product Specifications -->
+                                <section class="container mb-5">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <ul class="nav nav-tabs card-header-tabs" id="specsTabs" role="tablist">
+                                                <!-- Tabs sẽ được tạo động bởi JavaScript -->
+                                            </ul>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="tab-content" id="specsContent">
+                                                <!-- Nội dung tab sẽ được tạo động bởi JavaScript -->
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="detail-item">
-                                        <strong>Thông số kỹ thuật:</strong> @Model.ProductSpecifications
-                                    </div>
-                                    <div class="detail-item">
-                                        <strong>Hiệu năng:</strong> @Model.ProductPerformance
-                                    </div>
-                                    <div class="detail-item">
-                                        <strong>Camera:</strong> @Model.ProductCamera
-                                    </div>
-                                    <div class="detail-item">
-                                        <strong>Pin và Sạc:</strong> @Model.ProductBattery
-                                    </div>
-                                    <div class="detail-item">
-                                        <strong>Tính năng nổi bật:</strong> @Model.SpecialFeatures
-                                    </div>
-                                    <div class="detail-item">
-                                        <strong>Khác:</strong> @Model.OtherFeatures
-                                    </div>
-                                </div>
+                                </section>
+                               
                                 <!-- Variants -->
                                 @if (Model.Variants.Any())
                                 {
@@ -166,6 +161,8 @@
                                                 <span class="review-rating">@review.Rating sao</span>
                                             </li>
                                         </ul>
+                                       
+
                                         <p class="review-comment">@review.Comment</p>
                                     </div>
                                 }
@@ -204,6 +201,17 @@
                             <p class="login-prompt">Để thêm đánh giá, vui lòng <a href="@Url.Action("Login", "Account")">đăng nhập</a>.</p>
                         }
                     </div>
+
+
+                        <!-- Kiểm tra xem người dùng đã đăng nhập hay chưa -->
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <!-- Nếu người dùng đã đăng nhập, hiển thị Partial View -->
+                            <div>
+                                @Html.Partial("_ProductViewHistoryPartial")
+                            </div>
+                        }
+                      
                 </section>
             </div>
         </div>
@@ -253,6 +261,8 @@
 
 
 @section Scripts {
+   
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
@@ -318,4 +328,123 @@
             });
         });
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Truyền dữ liệu từ Model sang JavaScript bằng JSON
+            const product = @Json.Serialize(new
+            {
+                productSpecifications = Model.ProductSpecifications ?? "",
+                productPerformance = Model.ProductPerformance ?? "",
+                productCamera = Model.ProductCamera ?? "",
+                productBattery = Model.ProductBattery ?? "",
+                specialFeatures = Model.SpecialFeatures ?? "",
+                otherFeatures = Model.OtherFeatures ?? ""
+            });
+
+            const elements = {
+                specsTabs: document.getElementById('specsTabs'),
+                specsContent: document.getElementById('specsContent')
+            };
+
+            // Product specifications
+            if (elements.specsTabs && elements.specsContent) {
+                const specs = [
+                    { id: 'specifications', title: 'Thông số kỹ thuật', content: product.productSpecifications },
+                    { id: 'performance', title: 'Hiệu năng', content: product.productPerformance },
+                    { id: 'camera', title: 'Camera', content: product.productCamera },
+                    { id: 'battery', title: 'Pin & Sạc', content: product.productBattery },
+                    { id: 'features', title: 'Tính năng nổi bật', content: product.specialFeatures },
+                    { id: 'other-features', title: 'Chức năng khác', content: product.otherFeatures }
+                ].filter(spec => spec.content); // Chỉ giữ các tab có nội dung
+
+                if (specs.length > 0) {
+                    // Tạo các tab
+                    elements.specsTabs.innerHTML = specs.map((spec, index) => `
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link ${index === 0 ? 'active' : ''}"
+                                    id="${spec.id}-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#${spec.id}"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="${spec.id}"
+                                    aria-selected="${index === 0 ? 'true' : 'false'}">
+                                ${spec.title}
+                            </button>
+                        </li>
+                    `).join('');
+
+                    // Tạo nội dung tab
+                    elements.specsContent.innerHTML = specs.map((spec, index) => `
+                        <div class="tab-pane fade ${index === 0 ? 'show active' : ''}"
+                             id="${spec.id}"
+                             role="tabpanel"
+                             aria-labelledby="${spec.id}-tab">
+                            <p>${spec.content}</p>
+                        </div>
+                    `).join('');
+
+                    // Thêm hiệu ứng chuyển đổi tab
+                    const tabs = elements.specsTabs.querySelectorAll('.nav-link');
+                    const tabPanes = elements.specsContent.querySelectorAll('.tab-pane');
+
+                    tabs.forEach(tab => {
+                        tab.addEventListener('click', (e) => {
+                            e.preventDefault(); // Ngăn hành vi mặc định của Bootstrap
+
+                            // Ẩn tất cả các tab-pane
+                            tabPanes.forEach(pane => {
+                                pane.classList.remove('show', 'active');
+                                pane.style.opacity = '0';
+                                pane.style.transform = 'translateY(20px)';
+                            });
+
+                            // Xóa lớp active khỏi tất cả các tab
+                            tabs.forEach(t => t.classList.remove('active'));
+
+                            // Thêm lớp active cho tab được nhấp
+                            tab.classList.add('active');
+
+                            // Hiển thị tab-pane tương ứng
+                            const targetPane = document.querySelector(tab.getAttribute('data-bs-target'));
+                            setTimeout(() => {
+                                targetPane.classList.add('show', 'active');
+                                // Hiệu ứng sẽ được kích hoạt bởi CSS
+                            }, 50); // Độ trễ nhỏ để đảm bảo hiệu ứng CSS hoạt động
+                        });
+                    });
+                } else {
+                    console.error('No valid specs found');
+                    elements.specsTabs.innerHTML = '<li class="nav-item"><span>Không có thông số</span></li>';
+                    elements.specsContent.innerHTML = '<p>Không có thông tin chi tiết.</p>';
+                }
+            } else {
+                console.error('specsTabs or specsContent not found');
+            }
+
+            // Initialize swiper after content is loaded (giả sử bạn có hàm này)
+            // initSwipers();
+
+            // Add to cart event listener
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    console.log('Sản phẩm đã được thêm vào giỏ hàng');
+                });
+            });
+        });
+    </script>
+
+    @*  lưu ý là phải đặt  <script>
+        var deleteViewHistoryUrl = '@Url.Action("DeleteViewHistory", "Product")';
+        var deleteAllViewHistoryUrl = '@Url.Action("DeleteAllViewHistory", "Product")';
+    </script>
+    trước file deletehistoryview.js thì mới được
+    *@
+    <script>
+        var deleteViewHistoryUrl = '@Url.Action("DeleteViewHistory", "Product")';
+        var deleteAllViewHistoryUrl = '@Url.Action("DeleteAllViewHistory", "Product")';
+    </script>
+    <script src="~/js/deletehistoryview.js"></script>
+   
+
 }

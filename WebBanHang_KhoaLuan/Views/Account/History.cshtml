@@ -1,0 +1,186 @@
+﻿
+@using WebBanHang_KhoaLuan.Models.WebBanHang_KhoaLuan.Models
+@model IEnumerable<OrderModel>
+
+@{
+    ViewData["title"] = "Lịch sử đơn hàng của " + ViewBag.UserName;
+}
+
+<head>
+    <link href="~/css/orderhistory.css" rel="stylesheet" />
+</head>
+
+<div class="container order-history-container py-4">
+    <h2 class="text-center mb-4 text-primary fw-bold">Lịch sử đơn hàng của <span class="text-secondary">@ViewBag.UserName</span></h2>
+
+    <!-- Filter and Controls -->
+    <div class="card p-3 mb-4 shadow-sm">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="input-group w-50">
+                <input type="text" class="form-control search-input" placeholder="Tìm kiếm theo mã đơn hàng..." value="@ViewBag.SearchTerm" />
+                <button class="btn btn-primary search-btn">Tìm</button>
+            </div>
+            <select class="form-select status-filter w-25" asp-items="@ViewBag.StatusList" aria-label="Filter by status"></select>
+            <button class="btn btn-secondary refresh-btn">Làm mới</button>
+        </div>
+    </div>
+
+    <!-- Order Table -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th data-sort="OrderCode">Mã đơn hàng <i class="fas fa-sort @(ViewBag.SortColumn == "OrderCode" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="VoucherCode">Mã voucher <i class="fas fa-sort @(ViewBag.SortColumn == "VoucherCode" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="UserName">Tên người dùng <i class="fas fa-sort @(ViewBag.SortColumn == "UserName" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="UserEmail">Email <i class="fas fa-sort @(ViewBag.SortColumn == "UserEmail" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="PhoneNumber">SĐT <i class="fas fa-sort @(ViewBag.SortColumn == "PhoneNumber" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="Address">Địa chỉ <i class="fas fa-sort @(ViewBag.SortColumn == "Address" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="CreatedDate">Ngày tạo <i class="fas fa-sort @(ViewBag.SortColumn == "CreatedDate" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th>Trạng thái</th>
+                        <th>Phương thức thanh toán</th>
+                        <th>Hành động</th>
+                        <th>Xem chi tiết</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.OrderCode</td>
+                            <td>@item.VoucherCode</td>
+                            <td>@item.UserName</td>
+                            <td><a href="mailto:@item.UserEmail">@item.UserEmail</a></td>
+                            <td><a href="tel:@item.PhoneNumber">@item.PhoneNumber</a></td>
+                            <td>@item.Address</td>
+                            <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @switch (item.Status)
+                                {
+                                    case 1:
+                                        <span class="badge bg-success text-white">Đơn hàng mới</span>
+                                        break;
+                                    case 2:
+                                        <span class="badge bg-info text-white">Đang xử lý</span>
+                                        break;
+                                    case 3:
+                                        <span class="badge bg-warning text-white">Đang giao</span>
+                                        break;
+                                    case 4:
+                                        <span class="badge bg-primary text-white">Hoàn thành</span>
+                                        break;
+                                    case 5:
+                                        <span class="badge bg-danger text-white">Đã hủy</span>
+                                        break;
+                                    case 6:
+                                        <span class="badge bg-dark text-white">Bị từ chối</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary text-white">Không xác định</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                @if (item.PaymentMethod == "COD" || item.PaymentMethod == null)
+                                {
+                                    <span class="text-primary">@item.PaymentMethod</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Qua MOMO @item.PaymentMethod</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Status != 4 && item.Status != 5 && item.Status != 6)
+                                {
+                                    <a class="btn btn-danger btn-sm" onclick="return confirm('Xác nhận hủy đơn hàng?')"
+                                       asp-action="CancelOrder" asp-controller="Account"
+                                       asp-route-ordercode="@item.OrderCode">
+                                        Hủy
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Không thể hủy</span>
+                                }
+                            </td>
+                            <td>
+                                <a class="btn btn-info btn-sm"
+                                   asp-action="OrderDetails"
+                                   asp-controller="Account"
+                                   asp-route-ordercode="@item.OrderCode">
+                                    Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center mt-3">
+            <li class="page-item @(ViewBag.Page == 1 ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("History", new { searchTerm = ViewBag.SearchTerm, statusFilter = ViewBag.StatusFilter, sortColumn = ViewBag.SortColumn, sortDirection = ViewBag.SortDirection, page = ViewBag.Page - 1 })">Trước</a>
+            </li>
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(ViewBag.Page == i ? "active" : "")">
+                    <a class="page-link" href="@Url.Action("History", new { searchTerm = ViewBag.SearchTerm, statusFilter = ViewBag.StatusFilter, sortColumn = ViewBag.SortColumn, sortDirection = ViewBag.SortDirection, page = i })">@i</a>
+                </li>
+            }
+            <li class="page-item @(ViewBag.Page == ViewBag.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("History", new { searchTerm = ViewBag.SearchTerm, statusFilter = ViewBag.StatusFilter, sortColumn = ViewBag.SortColumn, sortDirection = ViewBag.SortDirection, page = ViewBag.Page + 1 })">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/js/all.min.js" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+    function updateQueryString(params) {
+        const url = new URL(window.location);
+        Object.keys(params).forEach(key => url.searchParams.set(key, params[key]));
+        window.history.pushState({}, '', url);
+        fetch(url.toString())
+            .then(response => response.text())
+            .then(html => {
+                document.body.innerHTML = html;
+                // Reinitialize scripts
+                document.querySelectorAll('script').forEach(oldScript => {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+            const column = th.getAttribute('data-sort');
+            const currentSortColumn = '@ViewBag.SortColumn';
+            const currentSortDirection = '@ViewBag.SortDirection';
+            const sortDirection = (currentSortColumn === column && currentSortDirection === 'asc') ? 'desc' : 'asc';
+            updateQueryString({ sortColumn: column, sortDirection: sortDirection, page: 1 });
+        });
+    });
+
+    document.querySelector('.search-btn').addEventListener('click', () => {
+        const searchTerm = document.querySelector('.search-input').value;
+        updateQueryString({ searchTerm: searchTerm, page: 1 });
+    });
+
+    document.querySelector('.status-filter').addEventListener('change', (e) => {
+        const status = e.target.value;
+        updateQueryString({ statusFilter: status, page: 1 });
+    });
+
+    document.querySelector('.refresh-btn').addEventListener('click', () => {
+        updateQueryString({ searchTerm: '', statusFilter: '', sortColumn: 'CreatedDate', sortDirection: 'desc', page: 1 });
+    });
+</script>

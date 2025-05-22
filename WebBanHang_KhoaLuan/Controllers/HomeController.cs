@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,8 @@ using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
+
+using WebBanHang_KhoaLuan.Service.Users;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace WebBanHang_KhoaLuan.Controllers
@@ -18,13 +21,15 @@ namespace WebBanHang_KhoaLuan.Controllers
         private readonly ILogger<HomeController> _logger;
 
         private readonly UserManager<AppUserModel> _userManager;
+    
         public HomeController(ILogger<HomeController> logger, AppDbContext context, UserManager<AppUserModel> userManager)
         {
             _logger = logger;
             _dataContext = context;
             _userManager = userManager;
+           
         }
-        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers)> GetPaginatedData(
+        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers, List<ProductModel> TopDiscountedProducts)> GetPaginatedData(
       IQueryable<ProductModel> query, int pg = 1, int pageSize = 6)
         {
             // Đảm bảo số trang không nhỏ hơn 1
@@ -59,136 +64,50 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .OrderByDescending(p => p.SoldQuantity)
                 .Take(12)
                 .ToListAsync();
+            // Lấy tất cả sản phẩm, bao gồm cả những sản phẩm có DiscountPrice null hoặc bằng 0
+            var allDiscountedProducts = await _dataContext.Products
+               .Where(p => (p.DiscountPrice.HasValue && p.DiscountPrice.Value > p.Price) || !p.DiscountPrice.HasValue || p.DiscountPrice.Value != 0) // Lấy các sản phẩm có DiscountPrice > Price hoặc DiscountPrice = null hoặc lớn 0
+                .Select(p => new
+                {
+                    Product = p,  // Lưu lại thông tin sản phẩm
+                    DiscountDifference = p.DiscountPrice.HasValue ? p.DiscountPrice.Value - p.Price : 0  // Nếu DiscountPrice có giá trị, tính chênh lệch, nếu không thì chênh lệch = 0
+                })
+                .OrderByDescending(p => p.DiscountDifference)  // Sắp xếp giảm dần theo mức giảm giá
+                .ToListAsync();
 
-            return (products, pager, sliders, bestSellers);
+            // Lấy ALL sản phẩm có mức giảm giá lớn nhất
+            var topDiscountedProducts = allDiscountedProducts
+                .Take(Range.All) // Lấy 12 sản phẩm có mức giảm giá lớn nhất
+                .Select(p => p.Product) // Lấy lại thông tin sản phẩm
+                .ToList();
+
+
+
+
+            return (products, pager, sliders, bestSellers, topDiscountedProducts);
         }
-        //public async Task<IActionResult> Index( int pg = 1)
-        //{
-        //    var user = await _userManager.GetUserAsync(User);
-
-        //    if (user != null)
-        //    {
-
-        //        ViewData["UserName"] = user.UserName;
-        //        ViewData["UserEmail"] = user.Email;
-        //    }
-
-        //    const int pageSize = 6; // 6 sản phẩm mỗi trang
-
-        //    // Đảm bảo số trang không nhỏ hơn 1
-        //    if (pg < 1)
-        //    {
-        //        pg = 1;
-        //    }
-
-        //    // Truy vấn tổng số bản ghi trong cơ sở dữ liệu
-        //    int recsCount = _dataContext.Products.Count();
-
-        //    // Tạo một instance mới của Paginate dựa trên tổng số bản ghi và trang hiện tại
-        //    var pager = new Paginate(recsCount, pg, pageSize);
-
-        //    // Tính số bản ghi cần bỏ qua
-        //    int recSkip = (pg - 1) * pageSize;
-
-        //    // Lấy các sản phẩm cần thiết với phân trang và bao gồm các thực thể liên quan
-        //    var data = _dataContext.Products
-        //                           .Include(p => p.Category)
-        //                           .Include(p => p.Brand)
-        //                           .Skip(recSkip)
-        //                           .Take(pager.PageSize)
-        //                           .ToList();
-
-        //    // Lấy các slider với trạng thái == 1
-        //    var sliders = _dataContext.Sliders.Where(s => s.Status == 1).ToList();
-
-        //    // Lấy 5 sản phẩm bán chạy nhất
-        //    var bestSellers = _dataContext.Products
-        //        .Where(p => p.SoldQuantity > 0)
-        //        .OrderByDescending(p => p.SoldQuantity)
-        //        .Take(12)// Lấy 10 sản phẩm
-        //        .ToList();
-
-        //    ViewBag.BestSellers = bestSellers;
-
-
-        //    // Truyền pager và sliders đến view qua ViewBag
-        //    ViewBag.Pager = pager;
-        //    ViewBag.Sliders = sliders;
-
-        //    // Truyền dữ liệu sản phẩm đã phân trang đến view
-        //    return View(data);
-        //}
-        //public async Task<IActionResult> Search(int pg = 1, string searchTerm = "")
-        //{
-        //    var user = await _userManager.GetUserAsync(User);
-        //    if (user != null)
-        //    {
-        //        ViewData["UserName"] = user.UserName;
-        //        ViewData["UserEmail"] = user.Email;
-        //    }
-
-        //    const int pageSize = 6; // 6 sản phẩm mỗi trang
-
-        //    // Đảm bảo số trang không nhỏ hơn 1
-        //    if (pg < 1)
-        //    {
-        //        pg = 1;
-        //    }
-
-        //    // Truy vấn tổng số bản ghi trong cơ sở dữ liệu với điều kiện tìm kiếm
-        //    var query = _dataContext.Products.AsQueryable();
-
-        //    // Tìm kiếm theo tên sản phẩm, danh mục, và thương hiệu
-        //    if (!string.IsNullOrEmpty(searchTerm))
-        //    {
-        //        query = query.Where(p => p.Name.Contains(searchTerm) ||
-        //                                 p.Category.Name.Contains(searchTerm) ||   // Tìm kiếm theo tên danh mục
-        //                                 p.Brand.Name.Contains(searchTerm));       // Tìm kiếm theo tên thương hiệu
-        //    }
-
-        //    int recsCount = query.Count();
-
-        //    // Tạo một instance mới của Paginate dựa trên tổng số bản ghi và trang hiện tại
-        //    var pager = new Paginate(recsCount, pg, pageSize);
-
-        //    // Tính số bản ghi cần bỏ qua
-        //    int recSkip = (pg - 1) * pageSize;
-
-        //    // Lấy các sản phẩm cần thiết với phân trang và bao gồm các thực thể liên quan
-        //    var data = query
-        //        .Include(p => p.Category)
-        //        .Include(p => p.Brand)
-        //        .Skip(recSkip)
-        //        .Take(pager.PageSize)
-        //        .ToList();
-
-        //    // Lấy các slider với trạng thái == 1
-        //    var sliders = _dataContext.Sliders.Where(s => s.Status == 1).ToList();
-
-        //    // Lấy 5 sản phẩm bán chạy nhất
-        //    var bestSellers = _dataContext.Products
-        //        .Where(p => p.SoldQuantity > 0)
-        //        .OrderByDescending(p => p.SoldQuantity)
-        //        .Take(12) // Lấy 12 sản phẩm bán chạy
-        //        .ToList();
-
-        //    // Truyền thông tin tìm kiếm và các dữ liệu khác vào ViewData
-        //    ViewData["SearchTerm"] = searchTerm;
-        //    ViewBag.BestSellers = bestSellers;
-        //    ViewBag.Pager = pager;
-        //    ViewBag.Sliders = sliders;
-
-        //    // Truyền dữ liệu sản phẩm đã phân trang đến view
-        //    return View("Search", data); // Đảm bảo trả về view "Search" với dữ liệu tìm kiếm
-        //}
+ 
 
         public async Task<IActionResult> Index(int pg = 1, string sort = "")
         {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+            // Tính tổng số lượng sản phẩm trong giỏ hàng
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+
+            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+            ViewBag.CartItemCount = cartItemCount;
+
+            // Lấy thông tin người dùng đã đăng nhập
             var user = await _userManager.GetUserAsync(User);
             if (user != null)
             {
                 ViewData["UserName"] = user.UserName;
                 ViewData["UserEmail"] = user.Email;
+                // Lấy gợi ý tìm kiếm cá nhân hóa
+                var searchSuggestions = await GetSearchSuggestions(user);
+                ViewBag.SearchSuggestions = searchSuggestions;
             }
 
             // Truy vấn sản phẩm
@@ -214,19 +133,28 @@ namespace WebBanHang_KhoaLuan.Controllers
                 }
             }
 
-            var (products, pager, sliders, bestSellers) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
 
             return View(products);
         }
 
         public async Task<IActionResult> Sort(int pg = 1, string sort = "", string priceFilter = "")
         {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+            // Tính tổng số lượng sản phẩm trong giỏ hàng
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+
+            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+            ViewBag.CartItemCount = cartItemCount;
             var user = await _userManager.GetUserAsync(User);
             if (user != null)
             {
@@ -278,25 +206,44 @@ namespace WebBanHang_KhoaLuan.Controllers
                 }
             }
 
-            // Lấy dữ liệu phân trang
-            var (products, pager, sliders, bestSellers) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
 
             return View("Sort", products);
         }
 
+       
+
         public async Task<IActionResult> Search(int pg = 1, string searchTerm = "")
         {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+            // Tính tổng số lượng sản phẩm trong giỏ hàng
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+
+            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+            ViewBag.CartItemCount = cartItemCount;
+
+
             var user = await _userManager.GetUserAsync(User);
             if (user != null)
             {
                 ViewData["UserName"] = user.UserName;
                 ViewData["UserEmail"] = user.Email;
+
+                // Lưu lịch sử tìm kiếm
+                await RecordSearchHistory(user, searchTerm);
+
+                // Lấy gợi ý tìm kiếm cá nhân hóa
+                var searchSuggestions = await GetSearchSuggestions(user);
+                ViewBag.SearchSuggestions = searchSuggestions;
             }
 
             const int pageSize = 6; // 6 sản phẩm mỗi trang
@@ -315,21 +262,105 @@ namespace WebBanHang_KhoaLuan.Controllers
             {
                 searchTerm = Uri.UnescapeDataString(searchTerm.Trim()).ToLower();
                 query = query.Where(p => p.Name.ToLower().Contains(searchTerm) ||
-                                         p.Category.Name.ToLower().Contains(searchTerm) ||
-                                         p.Brand.Name.ToLower().Contains(searchTerm));
+                                          p.Category.Name.ToLower().Contains(searchTerm) ||
+                                          p.Brand.Name.ToLower().Contains(searchTerm));
             }
 
-            var (products, pager, sliders, bestSellers) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["SearchTerm"] = searchTerm; // Đảm bảo giá trị này khớp với tham số đầu vào
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
-
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
             return View("Search", products);
         }
+        private async Task RecordSearchHistory(IdentityUser user, string searchTerm)
+        {
+            if (user == null || string.IsNullOrEmpty(searchTerm))
+            {
+                return;
+            }
 
+            var deviceInfo = "Web Browser"; // Bạn có thể lấy thông tin thiết bị từ request headers hoặc cookies
+            var searchResultsCount = await _dataContext.Products
+                .Where(p => p.Name.ToLower().Contains(searchTerm.ToLower()) ||
+                           p.Category.Name.ToLower().Contains(searchTerm.ToLower()) ||
+                           p.Brand.Name.ToLower().Contains(searchTerm.ToLower()))
+                .CountAsync();
+
+            var location = "Hồ Chí Minh"; // Ví dụ, lấy vị trí người dùng từ IP hoặc dịch vụ khác
+
+            // Kiểm tra xem đã có tìm kiếm nào với UserId và SearchQuery giống nhau chưa
+            var existingSearchHistory = await _dataContext.SearchHistories
+                .Where(sh => sh.UserId == user.Id && sh.SearchQuery == searchTerm)
+                .OrderByDescending(sh => sh.SearchDate) // Sắp xếp theo SearchDate từ mới đến cũ
+                .ToListAsync();
+
+            // Nếu đã có 3 lịch sử tìm kiếm, xóa mục cũ nhất (là mục cuối cùng trong danh sách)
+            if (existingSearchHistory.Count >= 3)
+            {
+                var oldestSearch = existingSearchHistory.Last(); // Mục cũ nhất là phần tử cuối cùng
+                _dataContext.SearchHistories.Remove(oldestSearch);
+            }
+
+            // Lưu thông tin lịch sử tìm kiếm mới
+            var searchHistory = new SearchHistoryModel
+            {
+                UserId = user.Id,
+                SearchQuery = searchTerm,
+                SearchDate = DateTime.UtcNow,
+                DeviceInfo = deviceInfo,
+                SearchResultsCount = searchResultsCount,
+                Location = location
+            };
+
+            // Thêm vào cơ sở dữ liệu
+            _dataContext.SearchHistories.Add(searchHistory);
+            await _dataContext.SaveChangesAsync();
+        }
+
+        private async Task<List<string>> GetSearchSuggestions(IdentityUser user)
+        {
+            var searchHistory = await _dataContext.SearchHistories
+                .Where(sh => sh.UserId == user.Id)
+                .OrderByDescending(sh => sh.SearchDate)  // Sắp xếp theo thời gian tạo (tìm kiếm gần nhất lên đầu)
+                .Select(sh => sh.SearchQuery)
+                .ToListAsync();
+
+            if (searchHistory == null || !searchHistory.Any())
+            {
+                return new List<string>();
+            }
+
+            var suggestions = searchHistory
+                .Where(sh => !string.IsNullOrEmpty(sh))
+                .Distinct()
+                .Take(Range.All) 
+                .ToList();
+         
+            return suggestions;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ClearSearchHistory()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user != null)
+            {
+                // Xóa tất cả lịch sử tìm kiếm của người dùng
+                var searchHistory = await _dataContext.SearchHistories
+                    .Where(sh => sh.UserId == user.Id)
+                    .ToListAsync();
+
+                _dataContext.SearchHistories.RemoveRange(searchHistory);
+                await _dataContext.SaveChangesAsync();
+            }
+
+            // Trả về phản hồi thành công
+            return RedirectToAction("Index", "Home"); // Hoặc trả về một view khác nếu cần
+        }
 
 
         public IActionResult Privacy()

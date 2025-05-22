@@ -29,6 +29,10 @@ namespace WebBanHang_KhoaLuan.Models
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal? DiscountPrice { get; set; }
+        // Thêm các trường giảm giá
+        public DateTime? DiscountStartDate { get; set; }  // Ngày bắt đầu giảm giá
+        public DateTime? DiscountEndDate { get; set; }    // Ngày kết thúc giảm giá
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal? CapitalPrice { get; set; }
         [Required(ErrorMessage = "Yêu cầu nhập mô tả sản phẩm")]
@@ -57,7 +61,8 @@ namespace WebBanHang_KhoaLuan.Models
         public ICollection<ProductVariantModel>? Variants { get; set; }
         // Thêm một danh sách bình luận
         public ICollection<ReviewModel>? Reviews { get; set; }  // Liên kết với các bình luận và đánh giá của sản phẩm
-
+                                                                // Thêm thuộc tính ProductViewHistories để lưu lịch sử xem sản phẩm
+        public ICollection<ProductViewHistoryModel> ProductViewHistories { get; set; } = new List<ProductViewHistoryModel>();
         // Thông số kỹ thuật sản phẩm
         public string? ProductSpecifications { get; set; }
         // Ví dụ: "6.1 inch Super Retina XDR OLED, Độ phân giải: 2532 x 1170 px, Mật độ điểm ảnh: 460 ppi, Độ sáng tối đa: 800 nits"

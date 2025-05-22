@@ -1,0 +1,118 @@
+﻿@{
+    var topDiscountedProducts = ViewBag.TopDiscountedProducts as List<WebBanHang_KhoaLuan.Models.ProductModel>;
+}
+
+<link href="~/css/bestsellers.css" rel="stylesheet" />
+
+<!-- Carousel sản phẩm có giá giảm -->
+@if (topDiscountedProducts != null && topDiscountedProducts.Count > 0)
+{
+    <section class="best-sellers-section">
+        <h2 class="section-title">Sản Phẩm Có Giá Giảm</h2>
+
+        <div id="discounted-products-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
+            <!-- Indicators -->
+            <div class="carousel-indicators">
+                @for (int i = 0; i < (topDiscountedProducts.Count + 3) / 4; i++)
+                {
+                    <button type="button" data-bs-target="#discounted-products-carousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i+1)"></button>
+                }
+            </div>
+
+            <!-- Slides -->
+            <div class="carousel-inner">
+                @for (int i = 0; i < topDiscountedProducts.Count; i += 4)
+                {
+                    var itemsForSlide = topDiscountedProducts.Skip(i).Take(4).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <div class="row g-4">
+                            @foreach (var item in itemsForSlide)
+                            {
+                                <div class="col-lg-3 col-md-6 col-sm-12">
+                                    <a href="javascript:void(0);" class="view-product" data-productid="@item.ProductID">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img data-src="/media/products/@item.Image"
+                                                 alt="@item.Name"
+                                                 class="img-fluid lazyload"
+                                                 loading="lazy" />
+
+                                            <div class="sold-badge">Đang giảm còn: @item.DiscountPrice?.ToString("#,##0 VNĐ")</div>
+                                        </div>
+                                        <div class="product-info">
+                                            <h5 class="product-name">@item.Name</h5>
+
+                                            <!-- Hiển thị giá gốc và giá giảm -->
+                                            <p class="product-price">
+                                                <strong style="text-decoration: line-through;">
+                                                    @item.Price.ToString("#,##0 VNĐ")
+                                                </strong>
+                                            </p>
+
+                                            <p class="product-price">
+                                                <small>
+                                                    @item.DiscountPrice.Value.ToString("#,##0 VNĐ")
+                                                </small>
+                                            </p>
+
+                                           
+                                        </div>
+                                    </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#discounted-products-carousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#discounted-products-carousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+}
+else
+{
+    <h2 class="section-title">Không có sản phẩm nào có giá giảm</h2>
+}
+
+<script src="~/js/lazyload.js"></script>
+
+    <script>
+      $(document).ready(function () {
+          // Khi nhấn vào bất kỳ liên kết "Xem Chi Tiết"
+        $(".view-product").click(function (event) {
+              event.preventDefault();  // Ngừng hành động mặc định (Chuyển hướng ngay lập tức)
+
+              var productId = $(this).data("productid");  // Lấy productId từ data-productid
+
+              // Gửi yêu cầu Ajax đến phương thức AddToViewHistory
+              $.ajax({
+                  url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',  // Địa chỉ API
+                  type: 'POST',
+                  data: { productId: productId },
+                  success: function (response) {
+                      // Kiểm tra kết quả trả về từ Ajax
+                      if (response.success) {
+                          // Hiển thị thông báo thành công
+                          alert(response.message);
+                      }
+
+                      // Sau khi đã gửi yêu cầu Ajax thành công, chuyển hướng đến trang chi tiết sản phẩm
+                      window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
+                  },
+                  error: function () {
+                      // Xử lý lỗi nếu có
+                      alert("Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.");
+                  }
+              });
+          });
+      });
+</script>

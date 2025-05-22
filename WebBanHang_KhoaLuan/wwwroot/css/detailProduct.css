@@ -113,6 +113,48 @@
     flex-wrap: wrap;
 }
 
+/*chỉnh chi tiết sản phẩm*/
+/* Đảm bảo tab-content có vị trí tương đối để chứa các tab */
+.tab-content {
+    position: relative;
+    min-height: 100px; /* Đảm bảo không gian cho hiệu ứng */
+    background-color: white; /* Màu nền của phần nội dung tab */
+}
+
+/* Hiệu ứng cho tab-pane */
+.tab-pane {
+    opacity: 0;
+    transform: translateY(20px); /* Bắt đầu từ dưới lên */
+    transition: opacity 0.3s ease, transform 0.3s ease; /* Hiệu ứng mượt mà */
+    color: black; /* Màu chữ của tab */
+}
+
+    /* Khi tab được hiển thị */
+    .tab-pane.show {
+        opacity: 1;
+        transform: translateY(0); /* Trượt lên vị trí ban đầu */
+    }
+
+    /* Đảm bảo tab active hiển thị ngay lập tức */
+    .tab-pane.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+/* Tùy chỉnh giao diện nav-tabs */
+.nav-tabs .nav-link {
+    background-color: #333; /* Màu nền của tab khi không được chọn */
+    color: #18181b; /* Màu chữ của tab khi không được chọn */
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+    /* Khi tab được chọn (active) */
+    .nav-tabs .nav-link.active {
+        background-color: #007bff; /* Màu nền của tab khi được chọn */
+        color: white; /* Màu chữ của tab khi được chọn */
+        border-bottom: 2px solid #007bff; /* Màu viền dưới */
+    }
+
 .btn-add-cart, .btn-checkout, .btn-disabled {
     padding: 12px 24px;
     font-size: 1rem;

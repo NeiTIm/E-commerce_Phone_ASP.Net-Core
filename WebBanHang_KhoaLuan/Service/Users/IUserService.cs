@@ -2,7 +2,7 @@
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
 
-namespace WebBanHang_KhoaLuan.Service
+namespace WebBanHang_KhoaLuan.Service.Users
 {
     public interface IUserService
     {

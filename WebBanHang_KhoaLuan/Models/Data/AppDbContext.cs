@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using WebBanHang_KhoaLuan.Models.WebBanHang_KhoaLuan.Models;
 
 
 namespace WebBanHang_KhoaLuan.Models.Repository
@@ -21,5 +22,12 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<ProductQuantityModel> ProductQuantities { get; set; }
         public DbSet<SliderModel> Sliders { get; set; }
         public DbSet<ReviewModel> Reviews { get; set; }
+        public DbSet<OrderDetailModel> OrderDetails { get; set; }
+        public DbSet<OrderModel> Orders { get; set; }
+        public DbSet<VoucherModel> Vouchers { get; set; }
+        public DbSet<SearchHistoryModel> SearchHistories { get; set; } // DbSet cho SearchHistory
+        public DbSet<ProductViewHistoryModel> ProductViewHistories { get; set; }
+        public DbSet<FavoriteModel> Favorites { get; set; } 
+       
     }
 }

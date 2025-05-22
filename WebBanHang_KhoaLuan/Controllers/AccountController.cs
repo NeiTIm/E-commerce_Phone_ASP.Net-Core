@@ -4,10 +4,13 @@ using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
+using WebBanHang_KhoaLuan.Models.ViewModel.OrderViewModel;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
@@ -15,11 +18,14 @@ namespace WebBanHang_KhoaLuan.Controllers
     {
         private readonly UserManager<AppUserModel> _userManager;
         private readonly SignInManager<AppUserModel> _signInManager;
+        private readonly AppDbContext _dataContext;
 
-        public AccountController(UserManager<AppUserModel> userManager, SignInManager<AppUserModel> signInManager)
+        public AccountController(UserManager<AppUserModel> userManager, SignInManager<AppUserModel> signInManager, AppDbContext dataContext)
         {
+            // Khởi tạo các dịch vụ cần thiết
             _userManager = userManager;
             _signInManager = signInManager;
+            _dataContext = dataContext;
         }
 
         // Đăng ký người dùng mới
@@ -451,11 +457,131 @@ namespace WebBanHang_KhoaLuan.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> History(string searchTerm = "", int statusFilter = 0, string sortColumn = "CreatedDate", string sortDirection = "desc", int page = 1, int pageSize = 10)
+        {
+            if (!User.Identity?.IsAuthenticated ?? true)
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+
+            var ordersQuery = _dataContext.Orders
+                .Where(od => od.UserName == userName)
+                .AsQueryable();
+
+            // Search by OrderCode
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                ordersQuery = ordersQuery.Where(o => o.OrderCode.Contains(searchTerm));
+            }
+
+            // Filter by status
+            if (statusFilter > 0)
+            {
+                ordersQuery = ordersQuery.Where(o => o.Status == statusFilter);
+            }
+
+            // Sorting
+            switch (sortColumn)
+            {
+                case "OrderCode":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.OrderCode) : ordersQuery.OrderByDescending(o => o.OrderCode);
+                    break;
+                case "VoucherCode":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.VoucherCode) : ordersQuery.OrderByDescending(o => o.VoucherCode);
+                    break;
+                case "UserName":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.UserName) : ordersQuery.OrderByDescending(o => o.UserName);
+                    break;
+                case "UserEmail":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.UserEmail) : ordersQuery.OrderByDescending(o => o.UserEmail);
+                    break;
+                case "PhoneNumber":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.PhoneNumber) : ordersQuery.OrderByDescending(o => o.PhoneNumber);
+                    break;
+                case "Address":
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.Address) : ordersQuery.OrderByDescending(o => o.Address);
+                    break;
+                case "CreatedDate":
+                default:
+                    ordersQuery = sortDirection == "asc" ? ordersQuery.OrderBy(o => o.CreatedDate) : ordersQuery.OrderByDescending(o => o.CreatedDate);
+                    break;
+            }
+
+            // Pagination
+            var totalItems = await ordersQuery.CountAsync();
+            var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+            var orders = await ordersQuery.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+            // Status Filter Dropdown
+            var statusList = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "", Text = "Tất cả trạng thái" },
+        new SelectListItem { Value = "1", Text = "Đơn hàng mới" },
+        new SelectListItem { Value = "2", Text = "Đang xử lý" },
+        new SelectListItem { Value = "3", Text = "Đang giao hàng" },
+        new SelectListItem { Value = "4", Text = "Hoàn thành" },
+        new SelectListItem { Value = "5", Text = "Đã hủy" },
+        new SelectListItem { Value = "6", Text = "Bị từ chối" }
+    };
+            ViewBag.StatusList = new SelectList(statusList, "Value", "Text", statusFilter);
+
+            ViewBag.UserName = userName;
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.StatusFilter = statusFilter;
+            ViewBag.SortColumn = sortColumn;
+            ViewBag.SortDirection = sortDirection;
+            ViewBag.Page = page;
+            ViewBag.PageSize = pageSize;
+            ViewBag.TotalPages = totalPages;
+
+            return View(orders);
+        }
+        // Action hiển thị chi tiết đơn hàng
+        public IActionResult OrderDetails(string ordercode)
+        {
+            // Lấy thông tin đơn hàng theo OrderCode
+            var order = _dataContext.Orders
+                .Where(o => o.OrderCode == ordercode)
+                .FirstOrDefault();
+
+            if (order == null)
+            {
+                return NotFound(); // Nếu không tìm thấy đơn hàng
+            }
+
+            // Lấy chi tiết đơn hàng
+            var orderDetails = _dataContext.OrderDetails
+                .Where(od => od.OrderCode == ordercode)
+                .Include(od => od.Product)
+                .Include(od => od.ProductVariant)
+                .ToList();
+
+            // Tạo model cho view
+            var model = new OrderDetailsViewModel
+            {
+                Order = order,
+                OrderDetails = orderDetails
+            };
+
+            return View(model); // Trả về view cùng với model
+        }
         // Action để xem và chỉnh sửa thông tin người dùng
         [HttpGet]
         public async Task<IActionResult> Profile()
         {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+            // Tính tổng số lượng sản phẩm trong giỏ hàng
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+
+            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+            ViewBag.CartItemCount = cartItemCount;
+
             // Lấy người dùng hiện tại
             var user = await _userManager.GetUserAsync(User);
             string imageUserProfile = "/images/profile-pictures/default-avatar.png";

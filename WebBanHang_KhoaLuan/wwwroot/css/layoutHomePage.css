@@ -6,6 +6,12 @@
     --bg-color: #ffffff; /* Nền trắng sáng */
     --secondary-bg: #f8f9fa; /* Màu nền phụ nhẹ */
     --light-text: #ffffff; /* Màu chữ sáng */
+    --border-radius: 8px;
+    --transition: all 0.3s ease;
+    --badge-bg: #dc3545;
+    --badge-text: #000000;
+    --navbar-height: 60px; /* Default height of navbar */
+    --navbar-scroll-height: 50px; /* Reduced height on scroll */
 }
 
 [data-theme="dark"] {
@@ -26,6 +32,7 @@ body {
 }
 
 .navbar {
+    position: fixed; /*luôn ở trên cuộn xuống cùng */
     background-color: var(--primary-color);
     padding: 1rem 2rem;
     position: fixed; /* Changed from sticky to fixed */
@@ -125,7 +132,7 @@ body {
 
 .main-content {
     min-height: calc(100vh - 400px);
-    padding-top: 80px; /* Added to prevent content from hiding under fixed navbar */
+   
 }
 
 .footer {
@@ -237,3 +244,39 @@ body {
     }
 }
 
+.nav-item .nav-link:has(.fa-shopping-cart) {
+    display: flex; /* Hiển thị các phần tử bên trong liên kết giỏ hàng theo dạng flexbox */
+    align-items: center; /* Căn giữa các phần tử dọc theo trục chính (trục y) */
+    gap: 0.5rem; /* Khoảng cách giữa các phần tử (icon, văn bản và badge) */
+    position: relative; /* Đặt vị trí của liên kết giỏ hàng ở chế độ relative để badge có thể được định vị chính xác */
+    padding: 0.5rem 1rem; /* Khoảng cách giữa nội dung bên trong liên kết và các cạnh của nó */
+    transition: var(--transition); /* Thêm hiệu ứng chuyển đổi mượt mà cho các thay đổi (ví dụ: khi hover) */
+}
+.nav-item .fa-shopping-cart {
+    font-size: 1.2rem; /* Kích thước biểu tượng giỏ hàng */
+    transition: var(--transition); /* Hiệu ứng chuyển đổi cho biểu tượng giỏ hàng */
+}
+.nav-item .badge {
+    background-color: var(--badge-bg); /* Màu nền của badge (được xác định trong biến --badge-bg) */
+    color: var(--badge-text); /* Màu chữ của badge (được xác định trong biến --badge-text) */
+
+    font-size: 0.75rem; /* Kích thước chữ của badge */
+    font-weight: 600; /* Độ đậm của chữ */
+    padding: 0.25rem 0.5rem; /* Khoảng cách bên trong badge (từ viền đến nội dung) */
+    border-radius: 12px; /* Bo góc badge tạo thành hình tròn nhẹ */
+    position: absolute; /* Đặt vị trí của badge tuyệt đối trong mối quan hệ với .nav-item */
+    top: -4px; /* Đưa badge lên một chút so với vị trí ban đầu */
+    right: -8px; /* Đưa badge ra ngoài một chút ở bên phải */
+    min-width: 20px; /* Đảm bảo badge không bị co lại quá nhỏ */
+    text-align: center; /* Căn giữa nội dung trong badge */
+    transition: var(--transition); /* Thêm hiệu ứng chuyển đổi cho badge */
+}
+
+.nav-item .nav-link:has(.fa-shopping-cart) .badge {
+    background-color: #afbfa1; /* Màu nền của badge  */
+  
+}
+.nav-item .nav-link:has(.fa-shopping-cart):hover .badge {
+    background-color: #f8f9fa; /* Màu nền của badge khi hover */
+    transform: scale(1.1); /* Phóng to nhẹ badge khi hover */
+}

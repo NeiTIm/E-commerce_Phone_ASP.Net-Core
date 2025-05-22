@@ -39,7 +39,11 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
 
             List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            // Tính tổng số lượng sản phẩm trong giỏ hàng
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
 
+            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+            ViewBag.CartItemCount = cartItemCount;
             // Nhận giá trị phí vận chuyển từ cookie
             var shippingPriceCookie = Request.Cookies["ShippingPrice"];
             decimal shippingPrice = 0;

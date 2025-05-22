@@ -1,0 +1,389 @@
+﻿@model List<ProductModel>
+
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích của bạn";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/favorites.css" />
+<style>
+    /* Cấu hình khung sản phẩm */
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-radius: 12px;
+        overflow: hidden;
+        background-color: #fff;
+        height: 400px; /* Đảm bảo chiều cao khung sản phẩm đồng đều */
+    }
+
+    .product-image {
+        position: relative;
+        overflow: hidden;
+        display: flex; /* Thêm display: flex để căn giữa hình ảnh */
+        justify-content: center; /* Căn giữa theo chiều ngang */
+        align-items: center; /* Căn giữa theo chiều dọc */
+    }
+
+        .product-image img {
+           
+            object-fit: cover; /* Đảm bảo hình ảnh bao phủ hết không gian mà không bị méo */
+            object-position: center center; /* Căn giữa hình ảnh trong khung */
+            transition: transform 0.3s ease;
+        }
+
+    /* Cấu hình ảnh sản phẩm trong card */
+    .card-img-top {
+        width: 100%; /* Đảm bảo hình ảnh chiếm toàn bộ chiều rộng của khung */
+        height: 150px; /* Cố định chiều cao của hình ảnh */
+        object-fit: cover; /* Đảm bảo hình ảnh bao phủ hết không gian mà không bị méo */
+        display: block; /* Giúp cho ảnh không bị tràn ngoài khung */
+        object-position: center; /* Căn giữa hình ảnh trong khung */
+    }
+
+
+    
+
+    /* Đảm bảo tên và mô tả sản phẩm không bị tràn */
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Cấu hình cảnh báo khi không có sản phẩm yêu thích */
+    .alert-info {
+        border-radius: 12px;
+        background-color: #f0f8ff;
+        border: 1px solid #b0d8f1;
+    }
+
+
+    /* Đảm bảo các phần tử trong card-body căn chỉnh đều và ngang hàng */
+    .card-body {
+        display: flex;
+       
+      
+        justify-content: space-between; /* Phân bổ đều các nút */
+    }
+
+  
+
+    /* Các nút hover styles */
+    .btn-outline-primary {
+        border-color: #007bff;
+        color: #007bff;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: white;
+        }
+
+    .btn-outline-danger {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: white;
+        }
+
+    .btn-outline-info {
+        border-color: #17a2b8;
+        color: #17a2b8;
+    }
+
+        .btn-outline-info:hover {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+    /* Cấu hình tiêu đề sản phẩm */
+    .card-body .card-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #333;
+    }
+
+    /* Cấu hình mô tả sản phẩm */
+    .card-body .card-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+
+    /* Cấu hình phần tiêu đề và nút trong header */
+    .d-flex {
+        gap: 10px;
+    }
+
+        .d-flex select,
+        .d-flex button {
+            border-radius: 8px;
+        }
+
+        .d-flex select {
+            font-size: 1rem;
+        }
+
+    h2.fw-bold.text-dark {
+   
+        font-size: 2rem; /* Tăng kích thước chữ */
+        color: #343a40; /* Màu chữ tối */
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); /* Bóng đổ nhẹ cho chữ */
+        font-weight: bold; /* Đảm bảo chữ đậm */
+        padding-bottom: 10px; /* Khoảng cách dưới tiêu đề */
+        border-bottom: 2px solid #007bff; /* Đường kẻ dưới tiêu đề */
+        transition: all 0.3s ease; /* Thêm hiệu ứng chuyển động */
+    }
+
+        h2.fw-bold.text-dark:hover {
+            color: #007bff; /* Đổi màu khi hover */
+            text-shadow: 2px 2px 10px rgba(0, 123, 255, 0.3); /* Làm bóng đổ nổi bật khi hover */
+            transform: scale(1.05); /* Phóng to tiêu đề khi hover */
+        }
+
+</style>
+
+
+<div class="container py-5">
+    <!-- Header with Filters and Sorting -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">Sản phẩm yêu thích của bạn</h2>
+        <div class="d-flex gap-3">
+            <select id="sortOptions" class="form-select w-auto" onchange="sortProducts()">
+                <option value="">Sắp xếp theo</option>
+                <option value="price-asc">Giá: Thấp đến cao</option>
+                <option value="price-desc">Giá: Cao đến thấp</option>
+                <option value="name-asc">Tên: A-Z</option>
+                <option value="name-desc">Tên: Z-A</option>
+            </select>
+            <button class="btn btn-outline-primary" onclick="clearFavorites()">
+                <i class="fas fa-trash-alt"></i> Xóa tất cả
+            </button>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-heart-broken fa-2x mb-3"></i>
+            <p>Bạn chưa có sản phẩm yêu thích nào. <a href="@Url.Action("Index", "Home")" class="text-primary">Khám phá ngay!</a></p>
+        </div>
+    }
+    else
+    {
+        <!-- Product Grid -->
+        <div class="row g-4" id="productList">
+            @foreach (var product in Model)
+            {
+                bool isDiscountValid = product.DiscountStartDate.HasValue && product.DiscountEndDate.HasValue &&
+                                      DateTime.Now >= product.DiscountStartDate && DateTime.Now <= product.DiscountEndDate;
+                string timeRemaining = isDiscountValid
+                    ? $"Còn {Math.Max(0, (product.DiscountEndDate.Value - DateTime.Now).Days)} ngày {(product.DiscountEndDate.Value - DateTime.Now).Hours} giờ"
+                    : "";
+
+                <div class="col-md-4 col-sm-6">
+                    <div class="card product-card shadow-sm border-0">
+                        <!-- Product Image -->
+                        <div class="product-image">
+                            <a href="@Url.Action("Details", "Product", new { id = product.ProductID })">
+                                <img data-src="/media/products/@product.Image" alt="@product.Name" class="card-img-top lazyload" loading="lazy" />
+                            </a>
+                            @if (isDiscountValid)
+                            {
+                                <span class="badge bg-danger position-absolute top-0 start-0 m-2">Giảm giá</span>
+                            }
+                            @if (product.Quantity <= 0)
+                            {
+                                <span class="badge bg-secondary position-absolute top-0 end-0 m-2">Hết hàng</span>
+                            }
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">@product.Name</h5>
+                            <p class="card-text text-muted small text-truncate">@product.Description</p>
+
+                            <!-- Price -->
+                            <div class="mb-2">
+                                @if (isDiscountValid)
+                                {
+                                    <span class="text-danger fw-bold">@product.DiscountPrice.Value.ToString("#,##0 VNĐ")</span>
+                                    <del class="text-muted ms-2 small">@product.Price.ToString("#,##0 VNĐ")</del>
+                                    <p class="text-warning small mt-1">@timeRemaining</p>
+                                }
+                                else
+                                {
+                                    <span class="text-dark fw-bold">@product.Price.ToString("#,##0 VNĐ")</span>
+                                }
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="@Url.Action("Details", "Product", new { id = product.ProductID })" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> Xem chi tiết
+                                </a>
+                                @if (product.Quantity > 0)
+                                {
+                                    <a href="@Url.Action("Add", "Cart", new { id = product.ProductID })" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary btn-sm" disabled>
+                                        <i class="fas fa-times-circle"></i> Hết hàng
+                                    </button>
+                                }
+                                <button class="btn btn-outline-danger btn-sm" onclick="removeFromFavorites(@product.ProductID, '@product.Name')">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </button>
+                                <button class="btn btn-outline-info btn-sm" onclick="shareProduct(@product.ProductID, '@product.Name')">
+                                    <i class="fas fa-share-alt"></i> Chia sẻ
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/lazyload.js"></script>
+    <script>
+        // Remove from Favorites
+        function removeFromFavorites(productId, productName) {
+            Swal.fire({
+                title: 'Xóa sản phẩm?',
+                text: `Bạn có muốn xóa "${productName}" khỏi danh sách yêu thích?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("RemoveFromFavorites", "Favorite")',
+                        type: 'POST',
+                        data: { productId: productId },
+                        success: function () {
+                            Swal.fire({
+                                icon: 'success',
+                                text: 'Đã xóa sản phẩm khỏi danh sách yêu thích!',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                text: 'Lỗi khi xóa sản phẩm. Vui lòng thử lại.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+        // Clear All Favorites
+        function clearFavorites() {
+            Swal.fire({
+                title: 'Xóa tất cả?',
+                text: 'Bạn có muốn xóa toàn bộ sản phẩm yêu thích?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Xóa tất cả',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("ClearFavorites", "Favorite")', // Giả sử bạn có action này
+                        type: 'POST',
+                        success: function () {
+                            Swal.fire({
+                                icon: 'success',
+                                text: 'Đã xóa toàn bộ danh sách yêu thích!',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        },
+                        error: function () {
+                            Swal.fire({
+                                icon: 'error',
+                                text: 'Lỗi khi xóa danh sách. Vui lòng thử lại.',
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+               function shareProduct(productId, productName) {
+            // Tạo URL động cho sản phẩm
+            const shareUrl = `@Url.Action("Details", "Product", new { id = "__productId__" })`.replace("__productId__", productId);
+
+            const shareData = {
+                title: productName,
+                text: `Xem sản phẩm "${productName}" tại cửa hàng của chúng tôi!`,
+                url: shareUrl
+            };
+
+            if (navigator.share) {
+                // Nếu trình duyệt hỗ trợ Web Share API
+                navigator.share(shareData).catch((error) => {
+                    console.error('Lỗi khi chia sẻ:', error);
+                });
+            } else {
+                // Nếu không, sử dụng clipboard để sao chép liên kết
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    Swal.fire({
+                        icon: 'success',
+                        text: 'Đã sao chép liên kết sản phẩm!',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                });
+            }
+        }
+
+      
+        // Sort Products
+        function sortProducts() {
+            const sortOption = document.getElementById('sortOptions').value;
+            const productList = document.getElementById('productList');
+            const products = Array.from(productList.getElementsByClassName('col-md-4'));
+
+            products.sort((a, b) => {
+                const priceA = parseFloat(a.querySelector('.text-dark, .text-danger').textContent.replace(/[^0-9]/g, ''));
+                const priceB = parseFloat(b.querySelector('.text-dark, .text-danger').textContent.replace(/[^0-9]/g, ''));
+                const nameA = a.querySelector('.card-title').textContent.toLowerCase();
+                const nameB = b.querySelector('.card-title').textContent.toLowerCase();
+
+                if (sortOption === 'price-asc') return priceA - priceB;
+                if (sortOption === 'price-desc') return priceB - priceA;
+                if (sortOption === 'name-asc') return nameA.localeCompare(nameB);
+                if (sortOption === 'name-desc') return nameB.localeCompare(nameA);
+                return 0;
+            });
+
+            productList.innerHTML = '';
+            products.forEach(product => productList.appendChild(product));
+        }
+    </script>
+}

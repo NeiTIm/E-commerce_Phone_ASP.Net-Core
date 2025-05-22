@@ -1,158 +1,197 @@
 ﻿@model IEnumerable<ProductModel>
+@{
+    Paginate pager = new Paginate();
+    int pageNo = 0;
+    if (ViewBag.Pager != null)
+    {
+        pager = ViewBag.Pager;
+        pageNo = pager.CurrentPage;
+    }
+}
 
-<div class="col-sm-3">
-	@Html.Partial("_SidebarPartial")
+<head>
+    <link href="~/css/indexhome.css" rel="stylesheet" />
+</head>
+
+
+<div class="container mt-5 tech-store">
+    <!-- Slider -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <partial name="_SliderPartial" />
+        </div>
+    </div>
+
+    <!-- Best Sellers -->
+    <div class="row mb-3">
+        <div class="col-12">
+            @Html.Partial("_BestSellersPartial")
+        </div>
+        <div id="discounted-products">
+            @Html.Partial("_DiscountProductPartial")
+        </div>
+    </div>
+
+    <!-- Mega Menu -->
+    <div class="nav-item dropdown mb-3">
+        <a class="nav-link dropdown-toggle" href="#" id="productsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Sản phẩm</a>
+        <div class="mega-menu dropdown-menu" aria-labelledby="productsDropdown">
+            <div class="row">
+                <div class="col-md-3">
+
+                    @Html.Partial("_BrandPartial")
+                </div>
+                <div class="col-md-3">
+
+                    @Html.Partial("_CategoryPartial")
+                </div>
+
+                <div class="col-md-3">
+                    <h6>Khoảng giá</h6>
+                    <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "under5tr" })">Dưới 5 triệu</a>
+                    <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "5tr-10tr" })">5 triệu - 10 triệu</a>
+                    <a class="dropdown-item" href="@Url.Action("Sort", "Home", new { priceFilter = "above10tr" })">Trên 10 triệu</a>
+                </div>
+
+
+                <div class="col-md-3">
+                    <h6>Ưu đãi đặc biệt</h6>
+                    <a class="dropdown-item" href="#">Sản phẩm giảm giá</a>
+                    <a class="dropdown-item" href="#">Sản phẩm mới</a>
+                    <a class="dropdown-item" href="#">Gói ưu đãi</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="row mt-3">
+        <!-- Sidebar -->
+        <div class="col-lg-3 col-md-4">
+            <div class="sidebar sticky-top">
+                @Html.Partial("_SidebarPartial")
+            </div>
+        </div>
+
+        <!-- Product List -->
+        <div class="col-lg-9 col-md-8">
+            <div class="product-section">
+                <h2 class="title text-center mb-4">@ViewBag.Slug</h2>
+                <div class="row g-4">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 col-sm-12">
+                            <div class="product-card">
+                                <div class="product-image">
+                                    <a href="javascript:void(0);" class="view-product" data-productid="@item.ProductID">
+                                        <img data-src="/media/products/@item.Image" alt="@item.Name" class="img-fluid lazyload" loading="lazy" />
+                                    </a>
+                                    @if (item.Quantity <= 0)
+                                    {
+                                        <div class="out-of-stock">Hết hàng</div>
+                                    }
+                                </div>
+                                <div class="product-info">
+                                    <h5 class="product-name">@item.Name</h5>
+                                    <p class="product-price">
+                                        @if (item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0)
+                                        {
+                                            <strong style="text-decoration: line-through;">
+                                                @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                        }
+                                        else
+                                        {
+                                            <strong>
+                                                @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                        }
+                                    </p>
+                                    <p class="product-price">
+                                        <small>
+                                            @(item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0
+                                                ? item.DiscountPrice.Value.ToString("#,##0 VNĐ")
+                                                : "")
+                                        </small>
+                                    </p>
+
+
+                                    <p class="product-meta">Danh mục: @item.Category.Name</p>
+                                    <p class="product-meta">Thương hiệu: @item.Brand.Name</p>
+
+
+
+                                    @if (item.Quantity > 0)
+                                    {
+                                        <a class="btn btn-add-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
+                                            <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-disabled" disabled>
+                                            <i class="fas fa-times-circle"></i> Hết hàng
+                                        </button>
+                                    }
+                                </div>
+                                @if (User.Identity?.IsAuthenticated ?? false)
+                                {
+                                    <div class="product-actions">
+                                        <button class="btn btn-wishlist add-btn-wishlist" data-product_id="@item.ProductID">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                        <button class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination mt-5">
+                @Html.Partial("_PaginBrandPartial", pager)
+            </div>
+        </div>
+
+    </div>
 </div>
-<style>
-	.product-image-wrapper {
-		height: 450px
-	}
-</style>
-<div class="col-sm-9 padding-right">
-	<partial name="_FilterProductsPartial">
-		<div class="features_items">
-			<h2 class="title text-center mb-4">@ViewBag.Slug</h2>
-
-			<!-- Product Grid -->
-			<div class="row g-4">
-				@foreach (var item in Model)
-				{
-					<div class="col-md-4 col-sm-6">
-						<div class="card product-card shadow-sm border-0">
-							<a asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
-								<img src="~/media/products/@item.Image" alt="@item.Name" class="card-img-top img-fluid" />
-							</a>
-							<div class="card-body text-center">
-								<h5 class="card-title text-danger fw-bold">@item.Price.ToString("#,##0 VNĐ")</h5>
-								<p class="card-text fw-semibold">@item.Name</p>
-								<p class="text-muted small">Danh mục: @item.Category.Name</p>
-								<p class="text-muted small">Thương hiệu: @item.Brand.Name</p>
-
-								@if (item.Quantity > 0)
-								{
-									<a class="btn btn-outline-success add-to-cart w-100" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
-										<i class="fa fa-shopping-cart"></i> Thêm vào giỏ hàng
-									</a>
-								}
-								else
-								{
-									<button class="btn btn-secondary w-100" disabled>
-										<i class="fa fa-times-circle"></i> Hết hàng
-									</button>
-								}
-							</div>
-
-							<!-- Wishlist and Compare Options -->
-							@if (User.Identity?.IsAuthenticated ?? false)
-							{
-								<div class="card-footer bg-light border-0">
-									<div class="d-flex justify-content-between">
-										<button class="btn btn-outline-danger add-btn-wishlist" data-product_id="@item.ProductID">
-											<i class="fa fa-heart"></i> Yêu thích
-										</button>
-										<button class="btn btn-outline-primary add-btn-compare" data-product_id="@item.ProductID">
-											<i class="fa fa-exchange-alt"></i> So sánh
-										</button>
-									</div>
-								</div>
-							}
-						</div>
-					</div>
-				}
-			</div>
-		</div>
-</div>
-
 
 @section Scripts {
-	<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
-	<script src="https://code.jquery.com/ui/1.14.0/jquery-ui.js"></script>
-	<script>
-		$(document).ready(function () {
-			$(function () {
-				$("#slider-range").slider({
-					range: true,
-					step: 100000,
-					min: 1000000,
-					max: 50000000,
-					values: [1000000, 3000000],
-					slide: function (event, ui) {
-						$("#amount").val(
-							new Intl.NumberFormat('vn-VN', { style: 'currency', currency: 'VND' })
-								.format(ui.values[0])
-							+ " - " + new Intl.NumberFormat('vn-VN', { style: 'currency', currency: 'VND' })
-								.format(ui.values[1]))
-					}
-				});
-				$("#amount").val(
-					new Intl.NumberFormat('vn-VN', { style: 'currency', currency: 'VND' })
-						.format($("#slider-range").slider("values", 0)) +
-					" - " + new Intl.NumberFormat('vn-VN', { style: 'currency', currency: 'VND' })
-						.format($("#slider-range").slider("values", 1)));
-			});
-			//btn lọc giá
-			$('.btn-locgia').on('click', function () {
-				var url = $(this).data("current_url");
-				if (url) {
-					window.location = url + "?startprice=" + $("#slider-range").slider("values", 0)
-						+ "&endprice=" + $("#slider-range").slider("values", 1)
-				}
-				return false;
-			});
-		});
-	</script>
-	<script type="text/javascript">
-		$(document).ready(function () {
-			$('#sort_by').on('change', function () {
-				var url = $(this).val();
-				if (url) {
-					window.location = url;
-				}
-				return false;
-			});
-		});
-	</script>
-	<script>
-		$(document).ready(function () {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/lazyload.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Khi nhấn vào liên kết "Xem Chi Tiết"
+            $(".view-product").click(function () {
+                var productId = $(this).data("productid");
 
-			$('.add-btn-wishlist').click(function () {
-				var Id = $(this).data("product_id");
+                // Gửi yêu cầu Ajax đến phương thức AddToViewHistory
+                $.ajax({
+                    url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',  // Địa chỉ API
+                    type: 'POST',
+                    data: { productId: productId },
+                    success: function (response) {
+                        // Kiểm tra kết quả trả về từ Ajax
+                        if (response.success) {
+                            // Hiển thị thông báo thành công
+                            alert(response.message);
+                        }
 
-				$.ajax({
-					type: "POST",
-					url: "@Url.Action("AddWishList", "Home")",
-					data: { Id: Id },
-					success: function (result) {
-						if (result.success) {
-							Swal.fire("Thêm vào sản phẩm yêu thích thành công");
-						} else {
-							Swal.fire("Đã xảy ra lỗi khi thêm vào yêu thích");
-						}
-					},
-					error: function () {
-						Swal.fire("Đã xảy ra lỗi khi thêm vào yêu thích");
-					}
-				});
-			});
-		});
-	</script>
+                        // Sau khi đã gửi yêu cầu Ajax thành công, chuyển hướng đến trang chi tiết sản phẩm
+                        window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
+                    },
+                    error: function () {
+                        // Xử lý lỗi nếu có
+                        alert("Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.");
+                    }
+                });
+            });
+            });
+    </script>
 
-	<!--so sánh -->
-	<script>
-		$('.add-btn-compare').click(function () {
-			var Id = $(this).data("product_id");
-
-			$.ajax({
-				type: "POST",
-				url: "@Url.Action("AddCompare", "Home")",
-				data: { Id: Id }, //gửi data về ht
-				success: function (result) {
-					if (result) {
-						Swal.fire("Thêm vào so sánh sản phẩm thành công");
-					}
-				}
-			});
-		});
-
-	</script>
 }

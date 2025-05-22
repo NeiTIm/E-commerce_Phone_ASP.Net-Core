@@ -2,7 +2,7 @@
 
 @model CartItemViewModel
 
-<section id="cart_items">
+@* <section id="cart_items">
     <div class="container">
         <div class="table-responsive cart_info">
             <table class="table table-condensed">
@@ -96,11 +96,7 @@
                         <tr>
                             <td colspan="6">
                                 <div class="cart-summary">
-                                    <p><strong>Tổng tiền: </strong>@Model.GrandTotal.ToString("#,##0 VNĐ")</p>
-
-
-
-
+                                    <p><strong>Tổng tiền: </strong>@Model.GrandTotal.ToString("#,##0 VNĐ")</p
                                 </div>
 
                                 <form method="POST" asp-action="Checkout" asp-controller="Checkout">
@@ -127,7 +123,8 @@
                                             else
                                             {
                                                 <button type="submit" class="btn btn-primary btn-sm">Đặt hàng</button>
-                                            } *@
+                                            } 
+
                                         }
                                     </div>
                                 </form>
@@ -174,8 +171,141 @@
             </table>
         </div>
     </div>
-</section>
+</section> *@
+<head>
+    <link href="~/css/cart.css" rel="stylesheet" />
+</head>
+<section id="cart_items" class="cart-section">
+    <div class="container">
+        <h2 class="cart-title">Giỏ Hàng Của Bạn</h2>
+        <div class="cart-info">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Sản Phẩm</th>
+                        <th>Hình Ảnh</th>
+                        <th>Giá</th>
+                        <th>Số Lượng</th>
+                        <th>Tổng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CartItems.Count > 0)
+                    {
+                        @foreach (var item in Model.CartItems.GroupBy(x => new { x.ProductId, x.VariantId }))
+                        {
+                            var product = item.First();
+                            var totalPrice = item.Sum(x => x.Quantity * x.Price);
 
+                            <tr>
+                                <td class="product-name">
+                                    @if (product.VariantId != 0)
+                                    {
+                                        <h5><a asp-controller="Product" asp-action="Details" asp-route-Id="@product.ProductId">@product.ProductName - @product.VariantName</a></h5>
+                                    }
+                                    else
+                                    {
+                                        <h5><a asp-controller="Product" asp-action="Details" asp-route-Id="@product.ProductId">@product.ProductName</a></h5>
+                                    }
+                                </td>
+                                <td class="product-image">
+                                    @if (product.VariantId != 0)
+                                    {
+                                        <a href="#"><img src="~/media/product-variants/@product.VariantImage" alt="@product.ProductName"></a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#"><img src="~/media/products/@product.Image" alt="@product.ProductName"></a>
+                                    }
+                                </td>
+                                <td class="product-price">
+                                    <p>@product.Price.ToString("#,##0 VNĐ")</p>
+                                </td>
+                                <td class="product-quantity">
+                                    <div class="quantity-control">
+                                        @if (product.VariantId != 0)
+                                        {
+                                            <a class="btn btn-quantity" asp-controller="Cart" asp-action="Increase" asp-route-id="@product.ProductId" asp-route-variantId="@product.VariantId">+</a>
+                                            <input type="text" class="quantity-input" value="@item.Sum(x => x.Quantity)" readonly>
+                                            <a class="btn btn-quantity" asp-controller="Cart" asp-action="Decrease" asp-route-id="@product.ProductId" asp-route-variantId="@product.VariantId">-</a>
+                                        }
+                                        else
+                                        {
+                                            <a class="btn btn-quantity" asp-controller="Cart" asp-action="Increase" asp-route-id="@product.ProductId">+</a>
+                                            <input type="text" class="quantity-input" value="@item.Sum(x => x.Quantity)" readonly>
+                                            <a class="btn btn-quantity" asp-controller="Cart" asp-action="Decrease" asp-route-id="@product.ProductId">-</a>
+                                        }
+                                    </div>
+                                    <a class="btn btn-remove" asp-controller="Cart" asp-action="Remove" asp-route-id="@product.ProductId" asp-route-variantId="@product.VariantId">Xóa</a>
+                                </td>
+                                <td class="product-total">
+                                    <p>@totalPrice.ToString("#,##0 VNĐ")</p>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5">
+                                <h4 class="empty-cart">Giỏ hàng của bạn đang trống.</h4>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (Model.CartItems.Count > 0)
+            {
+                <div class="cart-summary">
+                    <h3>Tổng Tiền: <span>@Model.GrandTotal.ToString("#,##0 VNĐ")</span></h3>
+
+                    <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="checkout-form">
+                        <div class="form-group">
+                            <label for="phoneNumber">Số Điện Thoại</label>
+                            <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Địa Chỉ Giao Hàng</label>
+                            <input type="text" id="address" name="address" class="form-control" value="@Model.Address" required />
+                        </div>
+                        <div class="cart-actions">
+                            <a class="btn btn-clear" asp-controller="Cart" asp-action="Clear">Xóa Giỏ Hàng</a>
+                            @if (User.Identity?.IsAuthenticated ?? false)
+                            {
+                                <button type="submit" class="btn btn-checkout">Đặt Hàng</button>
+                            }
+                        </div>
+                    </form>
+
+                    <div class="payment-options">
+                        <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
+                            <input type="hidden" name="Amount" value="@Model.GrandTotal" />
+                            <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
+                            <input type="hidden" name="OrderInfo" value="Thanh toán MoMo cho đơn hàng tại TTD Shop" />
+                            <input type="hidden" name="FullName" value="TTDShop" />
+                            <button class="btn btn-payment btn-momo" type="submit">
+                                <img src="/media/logo/momo.jpg" alt="MoMo Logo" class="payment-logo" />
+                                Thanh Toán MoMo
+                            </button>
+                        </form>
+                        <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">
+                            <input type="hidden" name="Amount" value="@Model.GrandTotal" />
+                            <input type="hidden" name="OrderDescription" value="Thanh toán VNPay cho đơn hàng tại TTD Shop" />
+                            <input type="hidden" name="OrderType" value="other" />
+                            <input type="hidden" name="Name" value="@User.Identity.Name" />
+                            <button class="btn btn-payment btn-vnpay" type="submit">
+                                <img src="~/media/logo/vnpay.jpg" alt="VNPay Logo" class="payment-logo" />
+                                Thanh Toán VNPay
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
 
 @section Scripts {
 

@@ -1,0 +1,89 @@
+﻿/* Brand Partial Specific Styles */
+.brand-list-container {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+    /* Brand List Items */
+    .brand-list-container .list-group-item {
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #ff8c00, #e64a19);
+        color: #fff;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        padding: 12px 15px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        .brand-list-container .list-group-item:hover {
+            background: linear-gradient(135deg, #e64a19, #ff8c00);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .brand-list-container .list-group-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .brand-list-container .list-group-item:hover i {
+            transform: scale(1.1);
+        }
+
+    /* Scrollbar Styling */
+    .brand-list-container::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .brand-list-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    .brand-list-container::-webkit-scrollbar-thumb {
+        background: #ff8c00;
+        border-radius: 4px;
+    }
+
+        .brand-list-container::-webkit-scrollbar-thumb:hover {
+            background: #e64a19;
+        }
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .brand-list-container {
+        max-height: 250px;
+        padding: 8px;
+    }
+
+        .brand-list-container .list-group-item {
+            padding: 10px 12px;
+            font-size: 0.95rem;
+        }
+
+            .brand-list-container .list-group-item i {
+                font-size: 1rem;
+            }
+}
+
+@media (max-width: 576px) {
+    .brand-list-container {
+        max-height: 200px;
+    }
+
+        .brand-list-container .list-group-item {
+            font-size: 0.9rem;
+            padding: 8px 10px;
+        }
+}

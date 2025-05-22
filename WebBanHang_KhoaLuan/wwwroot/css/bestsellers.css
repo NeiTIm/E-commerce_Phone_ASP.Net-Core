@@ -1,7 +1,14 @@
 ﻿
 .best-sellers-section {
-    padding: 40px 0;
+  
     background-color: #f8f9fa;
+}
+.carousel-inner {
+    padding: 60px;
+}
+/* Loại bỏ gạch chân cho thẻ <a> có class .view-product */
+.view-product {
+    text-decoration: none; /* Tắt gạch chân */
 }
 
 .section-title {
@@ -55,6 +62,7 @@
     }
 
 .product-card {
+
     background: #fff;
     border-radius: 10px;
     overflow: hidden;

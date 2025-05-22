@@ -1,0 +1,93 @@
+﻿@{
+    var viewHistory = ViewBag.HistoryView as List<WebBanHang_KhoaLuan.Models.ProductModel>;
+}
+
+<head>
+    <link href="~/css/historyviewpartial.css" rel="stylesheet" />
+</head>
+
+@if (viewHistory != null && viewHistory.Any())
+{
+    <section class="best-sellers-section">
+        <h2>Các sản phẩm xem gần đây</h2>
+
+        <!-- Nút xóa tất cả lịch sử (chỉ xuất hiện 1 lần) -->
+        <a href="javascript:void(0);" class="btn btn-danger delete-all-history">
+            Xóa tất cả lịch sử
+        </a>
+
+        <div id="bestseller-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
+            <!-- Indicators -->
+            <div class="carousel-indicators">
+                @for (int i = 0; i < (viewHistory.Count() + 3) / 4; i++)
+                {
+                    <button type="button" data-bs-target="#bestseller-carousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i + 1)"></button>
+                }
+            </div>
+
+            <!-- Slides -->
+            <div class="carousel-inner">
+                @for (int i = 0; i < viewHistory.Count(); i += 4)
+                {
+                    var itemsForSlide = viewHistory.Skip(i).Take(4).ToList();
+                    <div class="carousel-item @(i == 0 ? "active" : "")" data-slide-index="@(i / 4)">
+                        <div class="row g-4">
+                            @foreach (var item in itemsForSlide)
+                            {
+                                <div class="col-lg-3 col-md-6 col-sm-12 product-card-wrapper" data-product-id="@item.ProductID">
+                                    <div class="product-card">
+                                        <div class="product-image">
+                                            <img src="/media/products/@item.Image" alt="@item.Name" class="img-fluid lazyload" loading="lazy" />
+                                            <div class="sold-badge">Đã bán: @item.SoldQuantity</div>
+                                        </div>
+                                        <div class="product-info">
+                                            <h5 class="product-name">@item.Name</h5>
+                                            <p class="product-price">
+                                                @if (item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0)
+                                                {
+                                                    <strong style="text-decoration: line-through;">
+                                                        @item.Price.ToString("#,##0 VNĐ")
+                                                    </strong>
+                                                }
+                                                else
+                                                {
+                                                    <strong>
+                                                        @item.Price.ToString("#,##0 VNĐ")
+                                                    </strong>
+                                                }
+                                            </p>
+                                            <p class="product-price">
+                                                <small>
+                                                    @(item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0
+                                                        ? item.DiscountPrice.Value.ToString("#,##0 VNĐ")
+                                                        : "")
+                                                </small>
+                                            </p>
+                                            <a href="@Url.Action("Details", "Product", new { id = item.ProductID })" class="btn btn-primary btn-sm btn-details" data-bs-toggle="tooltip" title="Xem chi tiết sản phẩm">
+                                                <i class="fas fa-eye"></i> Xem
+                                            </a>
+                                            <!-- Nút Xóa khỏi lịch sử, làm tròn -->
+                                            <a href="javascript:void(0);" class="btn btn-danger delete-history" data-product-id="@item.ProductID">
+                                                <i class="fas fa-trash"></i> <!-- Thêm icon vào nút -->
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+}
