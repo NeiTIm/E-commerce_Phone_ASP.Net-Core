@@ -19,6 +19,67 @@ namespace WebBanHang_KhoaLuan.Controllers
             _userManager = userManager;
         }
 
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> AddReview(int productId, int rating, string comment)
+        //{
+        //    // Lấy UserID (GUID) của người dùng đã đăng nhập
+        //    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // Lấy Id từ ClaimsPrincipal
+
+        //    // Kiểm tra xem người dùng có đăng nhập hay không
+        //    if (string.IsNullOrEmpty(userId))
+        //    {
+        //        TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
+        //        return RedirectToAction("Login", "Account");
+        //    }
+
+        //    // Kiểm tra xem người dùng có tồn tại trong AspNetUsers không
+        //    var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
+        //    if (!userExists)
+        //    {
+        //        TempData["error"] = "Người dùng không hợp lệ.";
+        //        return RedirectToAction("Index", "Home");
+        //    }
+
+        //    var review = new ReviewModel
+        //    {
+        //        ProductID = productId,
+        //        UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
+        //        Rating = rating,
+        //        Comment = comment,
+        //        CreatedDate = DateTime.Now
+        //    };
+
+        //    _dataContext.Reviews.Add(review);
+        //    await _dataContext.SaveChangesAsync();
+        //    TempData["success"] = "Đánh giá sản phẩm thành công.";
+        //    // Chuyển hướng về chi tiết sản phẩm sau khi bình luận thành công
+        //    return RedirectToAction("Details", new { id = productId });
+        //}
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteReview(int reviewId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var review = await _dataContext.Reviews
+                .FirstOrDefaultAsync(r => r.ReviewID == reviewId && r.UserID == userId);
+
+            if (review == null)
+            {
+                TempData["error"] = "Không tìm thấy đánh giá của bạn.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            _dataContext.Reviews.Remove(review);
+            await _dataContext.SaveChangesAsync();
+
+            TempData["success"] = "Đánh giá của bạn đã được xóa.";
+            return RedirectToAction("Details", new { id = review.ProductID });
+        }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddReview(int productId, int rating, string comment)
@@ -33,26 +94,37 @@ namespace WebBanHang_KhoaLuan.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            // Kiểm tra xem người dùng có tồn tại trong AspNetUsers không
-            var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
-            if (!userExists)
+            // Kiểm tra xem người dùng đã có đánh giá cho sản phẩm chưa
+            var existingReview = await _dataContext.Reviews
+                .FirstOrDefaultAsync(r => r.ProductID == productId && r.UserID == userId);
+
+            if (existingReview != null)
             {
-                TempData["error"] = "Người dùng không hợp lệ.";
-                return RedirectToAction("Index", "Home");
+                // Nếu người dùng đã đánh giá, sửa đánh giá thay vì thêm mới
+                existingReview.Rating = rating;
+                existingReview.Comment = comment;
+                existingReview.UpdatedDate = DateTime.Now; // Tùy chọn: Bạn có thể cập nhật ngày tạo nếu muốn
+
+                _dataContext.Reviews.Update(existingReview);
+                TempData["success"] = "Cập nhật đánh giá sản phẩm thành công.";
+            }
+            else
+            {
+                // Nếu chưa có đánh giá, tạo mới
+                var review = new ReviewModel
+                {
+                    ProductID = productId,
+                    UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
+                    Rating = rating,
+                    Comment = comment,
+                    CreatedDate = DateTime.Now
+                };
+
+                _dataContext.Reviews.Add(review);
+                TempData["success"] = "Đánh giá sản phẩm thành công.";
             }
 
-            var review = new ReviewModel
-            {
-                ProductID = productId,
-                UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
-                Rating = rating,
-                Comment = comment,
-                CreatedDate = DateTime.Now
-            };
-
-            _dataContext.Reviews.Add(review);
             await _dataContext.SaveChangesAsync();
-            TempData["success"] = "Đánh giá sản phẩm thành công.";
             // Chuyển hướng về chi tiết sản phẩm sau khi bình luận thành công
             return RedirectToAction("Details", new { id = productId });
         }

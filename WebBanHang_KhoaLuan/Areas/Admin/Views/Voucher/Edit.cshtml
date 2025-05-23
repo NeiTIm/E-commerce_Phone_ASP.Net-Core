@@ -1,0 +1,104 @@
+﻿@model WebBanHang_KhoaLuan.Areas.Admin.Models.ViewModel.VoucherEditViewModel
+
+@{
+    ViewData["Title"] = "Sửa Voucher";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Voucher.VoucherID" />
+
+    <div class="form-group">
+        <label asp-for="Voucher.Code"></label>
+        <input asp-for="Voucher.Code" class="form-control" />
+        <span asp-validation-for="Voucher.Code" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.Description"></label>
+        <textarea asp-for="Voucher.Description" class="form-control"></textarea>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.DiscountType"></label>
+        <select asp-for="Voucher.DiscountType" class="form-control">
+            <option value="percentage" selected="@(Model.Voucher.DiscountType == "percentage" ? "selected" : null)">Phần trăm</option>
+            <option value="fixed" selected="@(Model.Voucher.DiscountType == "fixed" ? "selected" : null)">Giảm cố định</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.DiscountValue"></label>
+        <input asp-for="Voucher.DiscountValue" class="form-control" />
+        <span asp-validation-for="Voucher.DiscountValue" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.MinOrderValue"></label>
+        <input asp-for="Voucher.MinOrderValue" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.StartDate"></label>
+        <input asp-for="Voucher.StartDate" type="date" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.EndDate"></label>
+        <input asp-for="Voucher.EndDate" type="date" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.Quantity"></label>
+        <input asp-for="Voucher.Quantity" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.MaxUsagePerUser"></label>
+        <input asp-for="Voucher.MaxUsagePerUser" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.Status"></label>
+        <select asp-for="Voucher.Status" class="form-control">
+            <option value="true" selected="@(Model.Voucher.Status ? "selected" : null)">Hoạt động</option>
+            <option value="false" selected="@(Model.Voucher.Status == false ? "selected" : null)">Không hoạt động</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.ApplyScope"></label>
+        <select asp-for="Voucher.ApplyScope" class="form-control">
+            <option value="Product" selected="@(Model.Voucher.ApplyScope == "Product" ? "selected" : null)">Sản phẩm</option>
+            <option value="ProductList" selected="@(Model.Voucher.ApplyScope == "ProductList" ? "selected" : null)">Danh sách sản phẩm</option>
+            <option value="All" selected="@(Model.Voucher.ApplyScope == "All" ? "selected" : null)">Tất cả</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Voucher.RequiredPoints"></label>
+        <input asp-for="Voucher.RequiredPoints" class="form-control" />
+    </div>
+
+    <hr />
+    <h4>Chọn sản phẩm áp dụng Voucher</h4>
+    <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px;">
+        @foreach (var product in Model.AllProducts)
+        {
+            <div>
+                <input type="checkbox" name="SelectedProductIds" value="@product.ProductID"
+                @(Model.SelectedProductIds != null && Model.SelectedProductIds.Contains(product.ProductID) ? "checked" : "") />
+                <label>@product.Name</label>
+            </div>
+        }
+    </div>
+
+    <br />
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

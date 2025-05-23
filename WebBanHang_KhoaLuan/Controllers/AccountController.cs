@@ -41,21 +41,18 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Kiểm tra xem tên người dùng đã tồn tại hay chưa
                 var existingUserByName = await _userManager.FindByNameAsync(model.Name);
                 if (existingUserByName != null)
                 {
                     ModelState.AddModelError("Name", "Tên người dùng đã tồn tại.");
                 }
 
-                // Kiểm tra xem email đã tồn tại hay chưa
                 var existingUserByEmail = await _userManager.FindByEmailAsync(model.Email);
                 if (existingUserByEmail != null)
                 {
                     ModelState.AddModelError("Email", "Email đã được sử dụng.");
                 }
 
-                // Kiểm tra số điện thoại đã tồn tại hay chưa (nếu sử dụng tính năng xác thực qua số điện thoại)
                 var existingUserByPhone = await _userManager.Users
                     .FirstOrDefaultAsync(u => u.PhoneNumber == model.PhoneNumber);
                 if (existingUserByPhone != null)
@@ -63,7 +60,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                     ModelState.AddModelError("PhoneNumber", "Số điện thoại đã được sử dụng.");
                 }
 
-                // Nếu có lỗi, trả lại view đăng ký với thông báo lỗi
                 if (!ModelState.IsValid)
                 {
                     return View(model);
@@ -75,19 +71,15 @@ namespace WebBanHang_KhoaLuan.Controllers
                     Email = model.Email,
                     UserName = model.Email,
                     PhoneNumber = model.PhoneNumber,
-                    // Các trường khác như địa chỉ, v.v. nếu cần
                 };
 
-                // Tạo người dùng trong Identity với mật khẩu
                 var result = await _userManager.CreateAsync(users, model.Password);
 
                 if (result.Succeeded)
                 {
-                    // Gán vai trò "Customer" cho người dùng mới
                     var roleResult = await _userManager.AddToRoleAsync(users, "Customer");
                     if (!roleResult.Succeeded)
                     {
-                        // Xử lý khi không thể gán vai trò
                         foreach (var error in roleResult.Errors)
                         {
                             ModelState.AddModelError(string.Empty, error.Description);
@@ -95,14 +87,20 @@ namespace WebBanHang_KhoaLuan.Controllers
                         return View(model);
                     }
 
+                    // Tạo UserSpinTicket với 1 lượt quay ban đầu
+                    var spinTicket = new UserSpinTicketModel
+                    {
+                        UserID = users.Id,
+                        Tickets = 1,
+                        LastLoginDate = DateTime.Now
+                    };
+                    _dataContext.UserSpinTickets.Add(spinTicket);
+                    await _dataContext.SaveChangesAsync();
+
                     return RedirectToAction("Login", "Account");
-                    // Nếu muốn tự động đăng nhập người dùng sau khi đăng ký, bỏ comment phần này
-                    // await _signInManager.SignInAsync(users, isPersistent: false);
-                    // return RedirectToAction("Index", "Home");
                 }
                 else
                 {
-                    // Nếu có lỗi khi tạo người dùng, thêm lỗi vào ModelState để hiển thị
                     foreach (var error in result.Errors)
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
@@ -111,9 +109,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                 }
             }
 
-            // Nếu ModelState không hợp lệ hoặc có lỗi trong quá trình tạo tài khoản, trả về view đăng ký
             return View(model);
         }
+
 
 
 
@@ -176,57 +174,75 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Lấy người dùng theo email
                 var user = await _userManager.FindByEmailAsync(model.Email);
 
                 if (user != null)
                 {
-                    // Kiểm tra thông tin đăng nhập của người dùng
                     var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, false);
 
                     if (result.Succeeded)
                     {
-                        
+                        // Cập nhật lượt quay
+                        var spinTicket = await _dataContext.UserSpinTickets
+                            .FirstOrDefaultAsync(u => u.UserID == user.Id);
 
-                        // Lấy các vai trò của người dùng
+                        if (spinTicket != null)
+                        {
+                            var lastLoginDate = spinTicket.LastLoginDate.Date;
+                            var today = DateTime.Now.Date;
+                            if (today > lastLoginDate)
+                            {
+                                spinTicket.Tickets += 1;
+                                spinTicket.LastLoginDate = DateTime.Now;
+                                _dataContext.UserSpinTickets.Update(spinTicket);
+                                await _dataContext.SaveChangesAsync();
+                            }
+                        }
+                        else
+                        {
+                            // Nếu chưa có record, tạo mới với 1 lượt quay
+                            spinTicket = new UserSpinTicketModel
+                            {
+                                UserID = user.Id,
+                                Tickets = 1,
+                                LastLoginDate = DateTime.Now
+                            };
+                            _dataContext.UserSpinTickets.Add(spinTicket);
+                            await _dataContext.SaveChangesAsync();
+                        }
+
                         var roles = await _userManager.GetRolesAsync(user);
 
-                        // Kiểm tra vai trò của người dùng và điều hướng đến trang tương ứng
                         if (roles.Contains("Admin"))
                         {
-                            // Nếu là Admin, điều hướng đến trang Admin (trong khu vực Admin)
                             return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
                         }
                         else if (roles.Contains("Customer"))
                         {
-                            // Nếu là Customer, điều hướng đến trang Home
                             return RedirectToAction("Index", "Home");
                         }
                         else
                         {
-                            // Nếu không có vai trò cụ thể, quay lại trang đăng nhập
                             ModelState.AddModelError("", "Vai trò người dùng không xác định.");
                             return View(model);
                         }
                     }
                     else
                     {
-                        // Nếu đăng nhập thất bại, thêm lỗi vào ModelState
                         ModelState.AddModelError("", "Email hoặc mật khẩu không đúng, đăng nhập không thành công.");
                         return View(model);
                     }
                 }
                 else
                 {
-                    // Nếu không tìm thấy người dùng với email đã nhập
                     ModelState.AddModelError("", "Không tìm thấy người dùng với email này.");
                     return View(model);
                 }
             }
 
-            // Nếu ModelState không hợp lệ, trả về view đăng nhập
             return View(model);
         }
+
 
 
         public async Task<IActionResult> Logout(string returnUlr = "/")

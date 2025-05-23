@@ -1,0 +1,195 @@
+﻿@using System.Web
+@model WebBanHang_KhoaLuan.Models.ViewModel.VoucherViewModel.UserInfoViewModel
+
+@{
+    ViewData["Title"] = "Thông Tin Phần Thưởng";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="min-h-screen bg-gray-100 flex items-center justify-center py-8">
+    <div class="container max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Phần Thưởng Của Bạn</h1>
+
+        <!-- Points Section -->
+        <div class="mb-8 p-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg shadow-md flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold">Ví Điểm</h2>
+                <p class="text-lg mt-2">Tên Người Dùng: @Model.UserName</p>
+                <p class="text-3xl font-bold mt-2">Số Điểm: @(Model.PointWallet?.Points ?? 0)</p>
+            </div>
+            <a asp-action="Index" asp-controller="Voucher" class="px-4 py-2 bg-white text-indigo-600 rounded-lg shadow-md hover:bg-indigo-200 hover:text-indigo-800 hover:scale-105 hover:shadow-lg font-medium transition-all duration-300 ease-in-out" aria-label="Đổi thưởng bằng điểm">Đổi Thưởng</a>
+        </div>
+
+        <!-- Vouchers Section -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Danh Sách Voucher</h2>
+            @if (Model.Vouchers != null && Model.Vouchers.Any())
+            {
+                <!-- Filter Dropdown -->
+                <div class="mb-4">
+                    <label for="statusFilter" class="text-gray-700 font-medium">Lọc Theo Trạng Thái:</label>
+                    <select id="statusFilter" class="ml-2 p-2 border rounded-md">
+                        <option value="all">Tất Cả</option>
+                        <option value="Available">Còn Hiệu Lực</option>
+                        <option value="Used">Đã Sử Dụng</option>
+                        <option value="Expired">Hết Hạn</option>
+                    </select>
+                </div>
+
+                <!-- Vouchers Table -->
+                <div class="overflow-x-auto">
+                    <table id="vouchersTable" class="min-w-full bg-white border rounded-lg">
+                        <thead class="bg-gray-200">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(0)">ID</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(1)">Mã Voucher</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(2)">Ngày Nhận</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(3)">Trạng Thái</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var voucher in Model.Vouchers)
+                            {
+                                <tr class="voucher-row" data-status="@voucher.Status">
+                                    <td class="px-4 py-2 border-t">@voucher.ID</td>
+                                    <td class="px-4 py-2 border-t">@(voucher.Voucher?.Code ?? voucher.VoucherID.ToString())</td>
+                                    <td class="px-4 py-2 border-t">@voucher.ReceivedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="px-4 py-2 border-t">@voucher.Status</td>
+                                    <td class="px-4 py-2 border-t">
+                                        <button class="view-details text-blue-500 hover:underline"
+                                                data-id="@voucher.ID"
+                                                data-code="@(voucher.Voucher?.Code ?? voucher.VoucherID.ToString())"
+                                                data-description="@(voucher.Voucher?.Description ?? "N/A")"
+                                                data-discount-type="@(voucher.Voucher?.DiscountType ?? "N/A")"
+                                                data-discount-value="@(voucher.Voucher != null ? voucher.Voucher.DiscountValue.ToString("N0") : "0")"
+                                                data-min-order-value="@(voucher.Voucher != null ? voucher.Voucher.MinOrderValue.ToString("N0") : "0")"
+                                                data-start-date="@(voucher.Voucher != null ? voucher.Voucher.StartDate.ToString("dd/MM/yyyy") : "N/A")"
+                                                data-end-date="@(voucher.Voucher != null ? voucher.Voucher.EndDate.ToString("dd/MM/yyyy") : "N/A")"
+                                                data-quantity="@(voucher.Voucher?.Quantity ?? 0)"
+                                                data-max-usage="@(voucher.Voucher?.MaxUsagePerUser ?? 0)"
+                                                data-voucher-status="@(voucher.Voucher != null ? voucher.Voucher.Status.ToString() : "N/A")"
+                                                data-apply-scope="@(voucher.Voucher?.ApplyScope ?? "N/A")"
+                                                data-received-date="@voucher.ReceivedDate.ToString("dd/MM/yyyy HH:mm")"
+                                                data-status="@voucher.Status">
+                                            Xem Chi Tiết
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-gray-600 text-center">Bạn chưa có voucher nào.</p>
+            }
+        </div>
+
+        <!-- Modal for Voucher Details -->
+        <div id="voucherModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Chi Tiết Voucher</h3>
+                <p><strong>ID:</strong> <span id="modalVoucherID"></span></p>
+                <p><strong>Mã Voucher:</strong> <span id="modalVoucherCode"></span></p>
+                <p><strong>Mô Tả:</strong> <span id="modalDescription"></span></p>
+                <p><strong>Loại Giảm Giá:</strong> <span id="modalDiscountType"></span></p>
+                <p><strong>Giá Trị Giảm:</strong> <span id="modalDiscountValue"></span> VND</p>
+                <p><strong>Đơn Hàng Tối Thiểu:</strong> <span id="modalMinOrderValue"></span> VND</p>
+                <p><strong>Ngày Bắt Đầu:</strong> <span id="modalStartDate"></span></p>
+                <p><strong>Ngày Kết Thúc:</strong> <span id="modalEndDate"></span></p>
+                <p><strong>Số Lượng Có Sẵn:</strong> <span id="modalQuantity"></span></p>
+                <p><strong>Số Lần Sử Dụng Tối Đa:</strong> <span id="modalMaxUsage"></span></p>
+                <p><strong>Trạng Thái Voucher:</strong> <span id="modalVoucherStatus"></span></p>
+                <p><strong>Phạm Vi Áp Dụng:</strong> <span id="modalApplyScope"></span></p>
+                <p><strong>Ngày Nhận:</strong> <span id="modalReceivedDate"></span></p>
+                <p><strong>Trạng Thái:</strong> <span id="modalStatus"></span></p>
+                <button id="closeModal" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Filter Vouchers
+        document.getElementById('statusFilter').addEventListener('change', function () {
+            const filter = this.value;
+            const rows = document.querySelectorAll('.voucher-row');
+            rows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                if (filter === 'all' || status === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Sort Table
+        let sortDirection = 1;
+        function sortTable(columnIndex) {
+            const table = document.getElementById('vouchersTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const isDate = columnIndex === 2; // ReceivedDate column
+
+            rows.sort((a, b) => {
+                let aValue = a.children[columnIndex].textContent;
+                let bValue = b.children[columnIndex].textContent;
+
+                if (isDate) {
+                    aValue = new Date(aValue.split('/').reverse().join('-') + ' ' + aValue.split(' ')[1]);
+                    bValue = new Date(bValue.split('/').reverse().join('-') + ' ' + bValue.split(' ')[1]);
+                } else if (!isNaN(aValue) && !isNaN(bValue)) {
+                    aValue = parseInt(aValue);
+                    bValue = parseInt(bValue);
+                }
+
+                return aValue > bValue ? sortDirection : aValue < bValue ? -sortDirection : 0;
+            });
+
+            sortDirection = -sortDirection;
+            tbody.innerHTML = '';
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Modal for Voucher Details
+        const modal = document.getElementById('voucherModal');
+        const closeModal = document.getElementById('closeModal');
+        const viewButtons = document.querySelectorAll('.view-details');
+
+        viewButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('modalVoucherID').textContent = button.getAttribute('data-id');
+                document.getElementById('modalVoucherCode').textContent = button.getAttribute('data-code');
+                document.getElementById('modalDescription').textContent = button.getAttribute('data-description');
+                document.getElementById('modalDiscountType').textContent = button.getAttribute('data-discount-type') === 'percentage' ? 'Phần trăm' : 'Cố định';
+                document.getElementById('modalDiscountValue').textContent = button.getAttribute('data-discount-value');
+                document.getElementById('modalMinOrderValue').textContent = button.getAttribute('data-min-order-value');
+                document.getElementById('modalStartDate').textContent = button.getAttribute('data-start-date');
+                document.getElementById('modalEndDate').textContent = button.getAttribute('data-end-date');
+                document.getElementById('modalQuantity').textContent = button.getAttribute('data-quantity');
+                document.getElementById('modalMaxUsage').textContent = button.getAttribute('data-max-usage');
+                document.getElementById('modalVoucherStatus').textContent = button.getAttribute('data-voucher-status') === 'true' ? 'Hoạt động' : 'Không hoạt động';
+                document.getElementById('modalApplyScope').textContent = button.getAttribute('data-apply-scope') === 'Product' ? 'Sản phẩm cụ thể' : button.getAttribute('data-apply-scope') === 'ProductList' ? 'Danh sách sản phẩm' : 'Tất cả';
+                document.getElementById('modalReceivedDate').textContent = button.getAttribute('data-received-date');
+                document.getElementById('modalStatus').textContent = button.getAttribute('data-status') === 'Available' ? 'Còn hiệu lực' : button.getAttribute('data-status') === 'Used' ? 'Đã sử dụng' : 'Hết hạn';
+                modal.classList.remove('hidden');
+            });
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    </script>
+}

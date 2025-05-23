@@ -1,0 +1,20 @@
+﻿@model WebBanHang_KhoaLuan.Models.VoucherModel
+
+@{
+    ViewData["Title"] = "Xóa Voucher";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<h3>Bạn có chắc muốn xóa Voucher này?</h3>
+
+<div>
+    <h4>@Model.Code</h4>
+    <p>@Model.Description</p>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="VoucherID" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

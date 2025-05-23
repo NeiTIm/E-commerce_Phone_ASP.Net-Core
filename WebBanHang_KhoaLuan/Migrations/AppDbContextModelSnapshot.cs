@@ -155,6 +155,182 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("PointToVoucherExchangeModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTime>("ExchangeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PointsSpent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VoucherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("VoucherID");
+
+                    b.ToTable("PointToVoucherExchanges");
+                });
+
+            modelBuilder.Entity("SpinRewardModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Probability")
+                        .HasColumnType("float");
+
+                    b.Property<string>("RewardType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Value")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VoucherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("VoucherID");
+
+                    b.ToTable("SpinRewards");
+                });
+
+            modelBuilder.Entity("UserPointWalletModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("UserPointWallets");
+                });
+
+            modelBuilder.Entity("UserSpinLogModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int?>("PointValue")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RewardID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SpinDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SpinTicketChange")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("VoucherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("RewardID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("VoucherID");
+
+                    b.ToTable("UserSpinLogs");
+                });
+
+            modelBuilder.Entity("UserVoucherModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTime>("ReceivedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("VoucherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("VoucherID");
+
+                    b.ToTable("UserVouchers");
+                });
+
+            modelBuilder.Entity("VoucherProductModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VoucherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("VoucherID");
+
+                    b.ToTable("VoucherProducts");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.AppUserModel", b =>
                 {
                     b.Property<string>("Id")
@@ -298,35 +474,6 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasKey("CategoryID");
 
                     b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteHistoryModel", b =>
-                {
-                    b.Property<int>("HistoryID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistoryID"));
-
-                    b.Property<DateTime?>("ChangedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FavoriteID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("NewStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OldStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("HistoryID");
-
-                    b.HasIndex("FavoriteID");
-
-                    b.ToTable("FavoriteHistories");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteModel", b =>
@@ -786,6 +933,30 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("Sliders");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.UserSpinTicketModel", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<DateTime>("LastLoginDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Tickets")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("UserSpinTickets");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.VoucherModel", b =>
                 {
                     b.Property<int>("VoucherID")
@@ -793,6 +964,10 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VoucherID"));
+
+                    b.Property<string>("ApplyScope")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -819,6 +994,9 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RequiredPoints")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("StartDate")
@@ -886,6 +1064,9 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UserID")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -894,6 +1075,8 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("OrderId");
+
+                    b.HasIndex("UserID");
 
                     b.ToTable("Orders");
                 });
@@ -949,15 +1132,104 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteHistoryModel", b =>
+            modelBuilder.Entity("PointToVoucherExchangeModel", b =>
                 {
-                    b.HasOne("WebBanHang_KhoaLuan.Models.FavoriteModel", "Favorite")
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
                         .WithMany()
-                        .HasForeignKey("FavoriteID")
+                        .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Favorite");
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("SpinRewardModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherID");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("UserPointWalletModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UserSpinLogModel", b =>
+                {
+                    b.HasOne("SpinRewardModel", "SpinReward")
+                        .WithMany()
+                        .HasForeignKey("RewardID");
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherID");
+
+                    b.Navigation("SpinReward");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("UserVoucherModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("VoucherProductModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteModel", b =>
@@ -1093,6 +1365,24 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.UserSpinTicketModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.WebBanHang_KhoaLuan.Models.OrderModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID");
 
                     b.Navigation("User");
                 });

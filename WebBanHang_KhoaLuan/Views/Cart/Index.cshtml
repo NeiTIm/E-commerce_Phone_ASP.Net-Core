@@ -248,9 +248,18 @@
                     else
                     {
                         <tr>
-                            <td colspan="5">
-                                <h4 class="empty-cart">Giỏ hàng của bạn đang trống.</h4>
+                            <td colspan="5" style="text-align: center; padding: 40px 20px;">
+                                <i class="fas fa-box-open fa-2x mb-3" style="color:#f39c12;"></i>
+                                <p style="font-family: 'Poppins', sans-serif; font-size: 18px; color: #555555; margin: 0; line-height: 1.5;">
+                                    Giỏ hàng của bạn đang trống.
+                                    <a href="@Url.Action("Index", "Home")" style="color: #f39c12; font-weight: 600; text-decoration: none; transition: color 0.3s ease;"
+                                       onmouseover="this.style.color='#d17e0e'; this.style.textDecoration='underline';"
+                                       onmouseout="this.style.color='#f39c12'; this.style.textDecoration='none';">Mua ngay nào!</a>
+                                </p>
                             </td>
+
+
+
                         </tr>
                     }
                 </tbody>

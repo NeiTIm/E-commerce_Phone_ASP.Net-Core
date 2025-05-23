@@ -13,6 +13,8 @@ namespace WebBanHang_KhoaLuan.Models.Repository
 		{
 		
 		}
+
+
         public DbSet<BrandModel> Brands { get; set; }
         public DbSet<CategoryModel> Categories { get; set; }
         public DbSet<ProductModel> Products { get; set; }
@@ -27,7 +29,13 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<VoucherModel> Vouchers { get; set; }
         public DbSet<SearchHistoryModel> SearchHistories { get; set; } // DbSet cho SearchHistory
         public DbSet<ProductViewHistoryModel> ProductViewHistories { get; set; }
-        public DbSet<FavoriteModel> Favorites { get; set; } 
-       
+        public DbSet<FavoriteModel> Favorites { get; set; }
+        public DbSet<SpinRewardModel> SpinRewards { get; set; }
+        public DbSet<UserSpinLogModel> UserSpinLogs { get; set; }
+        public DbSet<UserVoucherModel> UserVouchers { get; set; }
+        public DbSet<UserPointWalletModel> UserPointWallets { get; set; }
+        public DbSet<PointToVoucherExchangeModel> PointToVoucherExchanges { get; set; }
+        public DbSet<VoucherProductModel> VoucherProducts { get; set; }
+        public DbSet<UserSpinTicketModel> UserSpinTickets { get; set; }
     }
 }

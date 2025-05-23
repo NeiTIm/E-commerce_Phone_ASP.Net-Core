@@ -58,6 +58,11 @@ namespace WebBanHang_KhoaLuan.Models
 
             // Tổng số tiền giảm giá
             public decimal? DiscountAmount { get; set; }
+
+            //
+            public string? UserID { get; set; }
+            [ForeignKey("UserID")]
+            public virtual AppUserModel? User { get; set; } // Tham chiếu đến người dùng trong bảng AppUserModel
         }
     }
 

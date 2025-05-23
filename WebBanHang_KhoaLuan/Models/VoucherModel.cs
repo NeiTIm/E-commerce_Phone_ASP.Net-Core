@@ -40,6 +40,11 @@ namespace WebBanHang_KhoaLuan.Models
 
         // Trạng thái của voucher: Đang hoạt động (true) hoặc đã hết hạn/khóa (false)
         public bool Status { get; set; }
+        //
+        public string ApplyScope { get; set; } // "Product", "ProductList", "All"
+
+        public int? RequiredPoints { get; set; } // Số điểm cần để đổi voucher
+
     }
 
 }

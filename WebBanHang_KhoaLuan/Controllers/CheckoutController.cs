@@ -130,7 +130,28 @@ namespace WebBanHang_KhoaLuan.Controllers
             _dataContext.Add(orderItem);
             await _dataContext.SaveChangesAsync();
 
-          
+            // --- Bổ sung: cộng 3 lượt quay cho user ---
+            var spinTicket = await _dataContext.UserSpinTickets
+                .FirstOrDefaultAsync(u => u.UserID == user.Id);
+
+            if (spinTicket != null)
+            {
+                spinTicket.Tickets += 3;
+                _dataContext.UserSpinTickets.Update(spinTicket);
+            }
+            else
+            {
+                spinTicket = new UserSpinTicketModel
+                {
+                    UserID = user.Id,
+                    Tickets = 3,
+                    LastLoginDate = DateTime.Now
+                };
+                await _dataContext.UserSpinTickets.AddAsync(spinTicket);
+            }
+
+            await _dataContext.SaveChangesAsync();
+            // --- Hết bổ sung ---
 
             foreach (var cart in cartItems)
             {

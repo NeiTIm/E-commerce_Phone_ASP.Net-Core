@@ -1,0 +1,215 @@
+﻿@using System.Web
+@using WebBanHang_KhoaLuan.Models.ViewModel.VoucherViewModel
+@model RewardsViewModel
+
+@{
+    ViewData["Title"] = "Đổi Phần Thưởng";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="min-h-screen bg-gray-100 flex items-center justify-center py-8">
+    <div class="container max-w-5xl mx-auto bg-white shadow-lg rounded-lg p-6">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Đổi Phần Thưởng Bằng Điểm</h1>
+
+        <!-- Points Section -->
+        <div class="mb-8 p-4 bg-gradient-to-r from-green-500 to-teal-600 text-white rounded-lg shadow-md flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold">Ví Điểm Của Bạn</h2>
+                <p class="text-3xl font-bold mt-2">Số Điểm: @Model.UserPoints điểm</p>
+            </div>
+            <a href="@Url.Action("UserInfo", "Voucher")" class="px-4 py-2 bg-white text-green-600 rounded hover:bg-gray-100 font-medium">Xem Voucher Đã Đổi</a>
+        </div>
+
+        <!-- Vouchers Section -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">Danh Sách Voucher Có Sẵn</h2>
+            @if (Model.AvailableVouchers != null && Model.AvailableVouchers.Any())
+            {
+                <!-- Filter Dropdowns -->
+                <div class="mb-4 flex space-x-4">
+                    <div>
+                        <label for="typeFilter" class="text-gray-700 font-medium">Lọc Theo Loại Giảm Giá:</label>
+                        <select id="typeFilter" class="ml-2 p-2 border rounded-md">
+                            <option value="all">Tất Cả</option>
+                            <option value="percentage">Phần Trăm</option>
+                            <option value="fixed">Cố Định</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="scopeFilter" class="text-gray-700 font-medium">Lọc Theo Phạm Vi:</label>
+                        <select id="scopeFilter" class="ml-2 p-2 border rounded-md">
+                            <option value="all">Tất Cả</option>
+                            <option value="Product">Sản Phẩm Cụ Thể</option>
+                            <option value="ProductList">Danh Sách Sản Phẩm</option>
+                            <option value="All">Tất Cả</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vouchers Table -->
+                <div class="overflow-x-auto">
+                    <table id="vouchersTable" class="min-w-full bg-white border rounded-lg">
+                        <thead class="bg-gray-200">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(0)">Mã Voucher</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(1)">Mô Tả</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(2)">Giá Trị</th>
+                                <th class="px-4 py-2 text-left text-gray-700 cursor-pointer" onclick="sortTable(3)">Điểm Cần Đổi</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var voucher in Model.AvailableVouchers)
+                            {
+                                <tr class="voucher-row" data-type="@voucher.DiscountType" data-scope="@voucher.ApplyScope">
+                                    <td class="px-4 py-2 border-t">@voucher.Code</td>
+                                    <td class="px-4 py-2 border-t">@voucher.Description</td>
+                                    <td class="px-4 py-2 border-t">
+                                        @(voucher.DiscountType == "percentage" ? $"{voucher.DiscountValue:N0}%" : $"{voucher.DiscountValue:N0} VND")
+                                    </td>
+                                    <td class="px-4 py-2 border-t">@voucher.RequiredPoints điểm</td>
+                                    <td class="px-4 py-2 border-t flex space-x-2">
+                                        @if (Model.UserPoints >= voucher.RequiredPoints)
+                                        {
+                                            <form method="post" asp-action="Redeem" asp-controller="Voucher">
+                                                <input type="hidden" name="voucherId" value="@voucher.VoucherID" />
+                                                <button type="submit" class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">Đổi</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-red-500">Không đủ điểm</span>
+                                        }
+                                        <button class="view-details px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                                data-code="@voucher.Code"
+                                                data-description="@voucher.Description"
+                                                data-discount-type="@voucher.DiscountType"
+                                                data-discount-value="@voucher.DiscountValue.ToString("N0")"
+                                                data-min-order-value="@voucher.MinOrderValue.ToString("N0")"
+                                                data-start-date="@voucher.StartDate.ToString("dd/MM/yyyy")"
+                                                data-end-date="@voucher.EndDate.ToString("dd/MM/yyyy")"
+                                                data-quantity="@voucher.Quantity"
+                                                data-max-usage="@voucher.MaxUsagePerUser"
+                                                data-status="@voucher.Status.ToString()"
+                                                data-apply-scope="@voucher.ApplyScope"
+                                                data-required-points="@voucher.RequiredPoints">
+                                            Xem Chi Tiết
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-gray-600 text-center">Hiện không có voucher nào khả dụng.</p>
+            }
+        </div>
+
+        <!-- Modal for Voucher Details -->
+        <div id="voucherModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+            <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Chi Tiết Voucher</h3>
+                <p><strong>Mã Voucher:</strong> <span id="modalVoucherCode"></span></p>
+                <p><strong>Mô Tả:</strong> <span id="modalDescription"></span></p>
+                <p><strong>Loại Giảm Giá:</strong> <span id="modalDiscountType"></span></p>
+                <p><strong>Giá Trị Giảm:</strong> <span id="modalDiscountValue"></span></p>
+                <p><strong>Đơn Hàng Tối Thiểu:</strong> <span id="modalMinOrderValue"></span> VND</p>
+                <p><strong>Ngày Bắt Đầu:</strong> <span id="modalStartDate"></span></p>
+                <p><strong>Ngày Kết Thúc:</strong> <span id="modalEndDate"></span></p>
+                <p><strong>Số Lượng Có Sẵn:</strong> <span id="modalQuantity"></span></p>
+                <p><strong>Số Lần Sử Dụng Tối Đa:</strong> <span id="modalMaxUsage"></span></p>
+                <p><strong>Trạng Thái:</strong> <span id="modalStatus"></span></p>
+                <p><strong>Phạm Vi Áp Dụng:</strong> <span id="modalApplyScope"></span></p>
+                <p><strong>Điểm Cần Đổi:</strong> <span id="modalRequiredPoints"></span> điểm</p>
+                <button id="closeModal" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Filter Vouchers
+        function applyFilters() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const scopeFilter = document.getElementById('scopeFilter').value;
+            const rows = document.querySelectorAll('.voucher-row');
+
+            rows.forEach(row => {
+                const type = row.getAttribute('data-type');
+                const scope = row.getAttribute('data-scope');
+                const typeMatch = typeFilter === 'all' || type === typeFilter;
+                const scopeMatch = scopeFilter === 'all' || scope === scopeFilter;
+                row.style.display = typeMatch && scopeMatch ? '' : 'none';
+            });
+        }
+
+        document.getElementById('typeFilter').addEventListener('change', applyFilters);
+        document.getElementById('scopeFilter').addEventListener('change', applyFilters);
+
+        // Sort Table
+        let sortDirection = 1;
+        function sortTable(columnIndex) {
+            const table = document.getElementById('vouchersTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            rows.sort((a, b) => {
+                let aValue = a.children[columnIndex].textContent;
+                let bValue = b.children[columnIndex].textContent;
+
+                if (columnIndex === 2) { // Giá Trị
+                    aValue = parseFloat(aValue.replace(/[^0-9.-]+/g, ''));
+                    bValue = parseFloat(bValue.replace(/[^0-9.-]+/g, ''));
+                } else if (columnIndex === 3) { // Điểm Cần Đổi
+                    aValue = parseInt(aValue);
+                    bValue = parseInt(bValue);
+                }
+
+                return aValue > bValue ? sortDirection : aValue < bValue ? -sortDirection : 0;
+            });
+
+            sortDirection = -sortDirection;
+            tbody.innerHTML = '';
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        // Modal for Voucher Details
+        const modal = document.getElementById('voucherModal');
+        const closeModal = document.getElementById('closeModal');
+        const viewButtons = document.querySelectorAll('.view-details');
+
+        viewButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('modalVoucherCode').textContent = button.getAttribute('data-code');
+                document.getElementById('modalDescription').textContent = button.getAttribute('data-description');
+                document.getElementById('modalDiscountType').textContent = button.getAttribute('data-discount-type') === 'percentage' ? 'Phần trăm' : 'Cố định';
+                document.getElementById('modalDiscountValue').textContent = button.getAttribute('data-discount-type') === 'percentage' ? `${button.getAttribute('data-discount-value')}%` : `${button.getAttribute('data-discount-value')} VND`;
+                document.getElementById('modalMinOrderValue').textContent = button.getAttribute('data-min-order-value');
+                document.getElementById('modalStartDate').textContent = button.getAttribute('data-start-date');
+                document.getElementById('modalEndDate').textContent = button.getAttribute('data-end-date');
+                document.getElementById('modalQuantity').textContent = button.getAttribute('data-quantity');
+                document.getElementById('modalMaxUsage').textContent = button.getAttribute('data-max-usage');
+                document.getElementById('modalStatus').textContent = button.getAttribute('data-status') === 'true' ? 'Hoạt động' : 'Không hoạt động';
+                document.getElementById('modalApplyScope').textContent = button.getAttribute('data-apply-scope') === 'Product' ? 'Sản phẩm cụ thể' : button.getAttribute('data-apply-scope') === 'ProductList' ? 'Danh sách sản phẩm' : 'Tất cả';
+                document.getElementById('modalRequiredPoints').textContent = button.getAttribute('data-required-points');
+                modal.classList.remove('hidden');
+            });
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    </script>
+}

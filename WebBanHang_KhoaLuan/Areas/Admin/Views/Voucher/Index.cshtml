@@ -1,0 +1,54 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.VoucherModel>
+
+@{
+    ViewData["Title"] = "Danh sách Voucher";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<p>
+    <a asp-action="Create">Tạo mới Voucher</a>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Mã Voucher</th>
+            <th>Mô tả</th>
+            <th>Loại giảm giá</th>
+            <th>Giá trị giảm</th>
+            <th>Giá trị đơn tối thiểu</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Số lượng</th>
+            <th>Số lần sử dụng tối đa</th>
+            <th>Trạng thái</th>
+            <th>Phạm vi áp dụng</th>
+            <th>Điểm đổi</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Code</td>
+                <td>@item.Description</td>
+                <td>@item.DiscountType</td>
+                <td>@item.DiscountValue.ToString("N2")</td>
+                <td>@item.MinOrderValue.ToString("N2")</td>
+                <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.EndDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.Quantity</td>
+                <td>@item.MaxUsagePerUser</td>
+                <td>@(item.Status ? "Hoạt động" : "Không hoạt động")</td>
+                <td>@item.ApplyScope</td>
+                <td>@item.RequiredPoints</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.VoucherID">Sửa</a> |
+                    <a asp-action="Delete" asp-route-id="@item.VoucherID">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

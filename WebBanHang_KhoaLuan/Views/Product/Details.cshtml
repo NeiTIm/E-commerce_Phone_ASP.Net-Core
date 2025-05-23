@@ -1,4 +1,5 @@
-﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+﻿@using System.Security.Claims
+@model WebBanHang_KhoaLuan.Models.ProductModel
 
 @{
     ViewData["Title"] = Model.Name;
@@ -154,8 +155,11 @@
                                             </li>
                                             <li>
                                                 <i class="fas fa-calendar"></i>
-                                                <span class="review-date">@review.CreatedDate.ToString("dd/MM/yyyy")</span>
+                                                <span class="review-date">
+                                                    @(review.UpdatedDate.HasValue ? review.UpdatedDate.Value.ToString("dd/MM/yyyy") : review.CreatedDate.ToString("dd/MM/yyyy"))
+                                                </span>
                                             </li>
+
                                             <li>
                                                 <i class="fas fa-star"></i>
                                                 <span class="review-rating">@review.Rating sao</span>
@@ -164,6 +168,15 @@
                                        
 
                                         <p class="review-comment">@review.Comment</p>
+
+                                        <!-- Nút Xóa chỉ hiển thị khi người dùng đã đăng nhập và là người đã đánh giá sản phẩm -->
+                                        @if (User.Identity.IsAuthenticated && review.UserID == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                                        {
+                                            <form asp-action="DeleteReview" method="post" class="d-inline-block">
+                                                <input type="hidden" name="reviewId" value="@review.ReviewID" />
+                                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                                            </form>
+                                        }
                                     </div>
                                 }
                             }
