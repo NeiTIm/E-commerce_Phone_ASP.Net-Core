@@ -1,0 +1,23 @@
+﻿@model WarrantyModel
+
+<h2>Xử lý yêu cầu bảo hành</h2>
+<form asp-action="ProcessClaim" method="post">
+    <input type="hidden" asp-for="WarrantyID" />
+    <div class="form-group">
+        <label>Chi tiết yêu cầu</label>
+        <textarea asp-for="ClaimDetails" class="form-control" rows="5" readonly></textarea>
+    </div>
+    <div class="form-group">
+        <label>Trạng thái yêu cầu</label>
+        <select asp-for="ClaimStatus" class="form-control">
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Nhân viên xử lý</label>
+        <input asp-for="ClaimedBy" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu</button>
+</form>

@@ -1,0 +1,62 @@
+﻿@model IEnumerable<WarrantyModel>
+
+<h2>Quản lý bảo hành</h2>
+<form asp-action="Index" method="get">
+    <input type="text" name="searchString" placeholder="Tìm kiếm sản phẩm..." />
+    <select name="status">
+        <option value="">Tất cả trạng thái</option>
+        <option value="0">Active</option>
+        <option value="1">Expired</option>
+        <option value="2">Claimed</option>
+    </select>
+    <button type="submit">Tìm kiếm</button>
+</form>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Khách hàng</th>
+            <th>Ngày bắt đầu</th>
+            <th>Ngày kết thúc</th>
+            <th>Trạng thái</th>
+            <th>Yêu cầu</th>
+            <th>Trạng thái yêu cầu</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var warranty in Model)
+        {
+            <tr>
+                <td>@(warranty.Product?.Name ?? warranty.ProductVariant?.VariantName)</td>
+                <td>@warranty.User.UserName</td>
+                <td>@warranty.WarrantyStartDate.ToString("dd/MM/yyyy")</td>
+                <td>@warranty.WarrantyEndDate.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @switch (warranty.WarrantyStatus)
+                    {
+                        case 0:
+                            <span>Active</span>
+                            ; break;
+                        case 1:
+                            <span>Expired</span>
+                            ; break;
+                        case 2:
+                            <span>Claimed</span>
+                            ; break;
+                    }
+                </td>
+                <td>@warranty.ClaimDetails</td>
+                <td>@warranty.ClaimStatus</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@warranty.WarrantyID" class="btn btn-primary">Chỉnh sửa</a>
+                    @if (warranty.ClaimStatus != null)
+                    {
+                        <a asp-action="ProcessClaim" asp-route-id="@warranty.WarrantyID" class="btn btn-warning">Xử lý yêu cầu</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,11 @@
+﻿@model WarrantyModel
+
+<h2>Yêu cầu bảo hành</h2>
+<form asp-action="CreateClaim" method="post">
+    <input type="hidden" asp-for="WarrantyID" />
+    <div class="form-group">
+        <label>Chi tiết yêu cầu</label>
+        <textarea asp-for="ClaimDetails" class="form-control" rows="5" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+</form>

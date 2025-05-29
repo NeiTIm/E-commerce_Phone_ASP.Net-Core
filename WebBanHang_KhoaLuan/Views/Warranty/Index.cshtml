@@ -1,0 +1,52 @@
+﻿    @model IEnumerable<WarrantyModel>
+
+    <h2>Danh sách bảo hành của tôi</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Ngày bắt đầu</th>
+                <th>Ngày kết thúc</th>
+                <th>Trạng thái</th>
+                <th>Yêu cầu bảo hành</th>
+                <th>Trạng thái yêu cầu</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var warranty in Model)
+            {
+                <tr>
+                    <td>@(warranty.Product?.Name ?? warranty.ProductVariant?.VariantName)</td>
+                    <td>@warranty.WarrantyStartDate.ToString("dd/MM/yyyy")</td>
+                    <td>@warranty.WarrantyEndDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @switch (warranty.WarrantyStatus)
+                        {
+                            case 0:
+                                <span>Active</span>
+                                ; break;
+                            case 1:
+                                <span>Expired</span>
+                                ; break;
+                            case 2:
+                                <span>Claimed</span>
+                                ; break;
+                        }
+                    </td>
+                    <td>@warranty.ClaimDetails</td>
+                    <td>@warranty.ClaimStatus</td>
+                    <td>
+                        @if (warranty.WarrantyStatus == 0 && warranty.ClaimStatus == null)
+                        {
+                            <a asp-action="CreateClaim" asp-controller="CustomerWarranty" asp-route-id="@warranty.WarrantyID" class="btn btn-primary">Yêu cầu bảo hành</a>
+                        }else
+                        {
+                            <p>Không có</p>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+

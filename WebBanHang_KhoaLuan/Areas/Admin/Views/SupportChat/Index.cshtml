@@ -1,0 +1,131 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.MessageModel>
+<h2>Quản Lý Chat Hỗ Trợ</h2>
+
+<div style="display: flex;">
+    <div style="width: 30%; border-right: 1px solid #ccc; padding: 10px;">
+        <h3>Danh Sách Khách Hàng</h3>
+        <ul id="customerList" style="max-height: 400px; overflow-y: auto;">
+            @foreach (var customer in ViewBag.Customers)
+            {
+                <li data-customer-id="@customer.Id" onclick="selectCustomer('@customer.Id', '@customer.UserName')">
+                    @customer.UserName
+                    @if (ViewBag.UnreadMessages.ContainsKey(customer.Id) && ViewBag.UnreadMessages[customer.Id] > 0)
+                    {
+                        <span style="color: red;">(@ViewBag.UnreadMessages[customer.Id] tin nhắn mới)</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+    <div style="width: 70%; padding: 10px;">
+        <h3>Cuộc Trò Chuyện <span id="selectedCustomer"></span></h3>
+        @if (ViewBag.IsAdmin)
+        {
+            <div style="margin-bottom: 10px;">
+                <select id="supportUsers" onchange="assignConversation()">
+                    <option value="">Chọn nhân viên hỗ trợ</option>
+                    @foreach (var support in ViewBag.SupportUsers)
+                    {
+                        <option value="@support.Id">@support.UserName</option>
+                    }
+                </select>
+            </div>
+        }
+        <div id="chatMessages" style="height: 400px; overflow-y: auto; border: 1px solid #ccc; padding: 10px;"></div>
+        <div style="padding: 10px;">
+            <input type="text" id="chatInput" style="width: 80%;" placeholder="Nhập tin nhắn..." />
+            <button onclick="sendMessage()">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<audio id="notificationSound" src="/sounds/notification.mp3" preload="auto"></audio>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+    let selectedCustomerId = null;
+    const notificationSound = document.getElementById("notificationSound");
+    const currentUserId = "@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value";
+    const isAdmin = '@User.IsInRole("Admin").ToString().ToLower()' === 'true';
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .withAutomaticReconnect()
+        .build();
+
+    connection.start().then(() => {
+        if (isAdmin || '@User.IsInRole("Support").ToString().ToLower()' === 'true') {
+            connection.invoke("JoinAdminGroup").catch(err => toastr.error(err.message, "Lỗi"));
+        }
+    }).catch(err => toastr.error(err.message, "Lỗi kết nối"));
+
+    connection.on("ReceiveMessage", (senderId, senderName, content, messageId, timestamp) => {
+        if (selectedCustomerId === senderId || currentUserId === senderId) {
+            const messageDiv = `<div><strong>${senderName}</strong> (${new Date(timestamp).toLocaleTimeString('vi-VN')}): ${content}</div>`;
+            $("#chatMessages").append(messageDiv);
+            $("#chatMessages").scrollTop($("#chatMessages")[0].scrollHeight);
+        }
+        if (selectedCustomerId !== senderId) {
+            $(`li[data-customer-id='${senderId}']`).append(`<span style="color: red;">(1 tin nhắn mới)</span>`);
+            notificationSound.play();
+        }
+    });
+
+    connection.on("ConversationAssigned", (customerId, supportId) => {
+        if (supportId !== currentUserId && !isAdmin) {
+            $(`li[data-customer-id='${customerId}']`).remove();
+            toastr.info("Cuộc trò chuyện đã được phân công cho nhân viên khác.");
+        }
+    });
+
+    connection.on("Error", (message) => {
+        toastr.error(message, "Lỗi");
+    });
+
+    function selectCustomer(customerId, customerName) {
+        selectedCustomerId = customerId;
+        $("#selectedCustomer").text(customerName);
+        $("#chatMessages").empty();
+        $.get(`/Admin/SupportChat/GetMessages?customerId=${customerId}`, (data) => {
+            if (data.messages) {
+                data.messages.forEach(msg => {
+                    const messageDiv = `<div><strong>${msg.senderName}</strong> (${new Date(msg.timestamp).toLocaleTimeString('vi-VN')}): ${msg.content}</div>`;
+                    $("#chatMessages").append(messageDiv);
+                });
+                $("#chatMessages").scrollTop($("#chatMessages")[0].scrollHeight);
+            } else {
+                toastr.error("Không thể tải tin nhắn.", "Lỗi");
+            }
+        }).fail(() => toastr.error("Lỗi khi tải tin nhắn.", "Lỗi"));
+    }
+
+    function sendMessage() {
+        const content = $("#chatInput").val().trim();
+        if (!content || !selectedCustomerId) {
+            toastr.warning("Vui lòng chọn khách hàng và nhập tin nhắn.", "Cảnh báo");
+            return;
+        }
+        connection.invoke("SendMessageToCustomer", currentUserId, selectedCustomerId, content)
+            .catch(err => toastr.error(err.message, "Lỗi"));
+        $("#chatInput").val("");
+    }
+
+    function assignConversation() {
+        const supportId = $("#supportUsers").val();
+        if (!selectedCustomerId || !supportId) {
+            toastr.warning("Vui lòng chọn khách hàng và nhân viên hỗ trợ.", "Cảnh báo");
+            return;
+        }
+        $.post("/Admin/SupportChat/AssignConversation", { customerId: selectedCustomerId, supportId }, () => {
+            connection.invoke("AssignConversation", selectedCustomerId, supportId)
+                .catch(err => toastr.error(err.message, "Lỗi"));
+            toastr.success("Phân công thành công.", "Thành công");
+        }).fail(() => toastr.error("Lỗi khi phân công.", "Lỗi"));
+    }
+
+    $("#chatInput").on("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
