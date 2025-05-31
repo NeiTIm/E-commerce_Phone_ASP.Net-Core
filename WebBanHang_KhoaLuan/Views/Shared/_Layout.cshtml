@@ -1,18 +1,85 @@
-﻿@using Newtonsoft.Json
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" id="theme" data-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TTShop-Shop điện thoại uy tín</title>
-  
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link href="~/css/layouthomepage.css" rel="stylesheet" />
+   
+    <style>
+        #chatPopup {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 300px;
+            max-height: 500px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
 
+            #chatPopup .header {
+                background: #007bff;
+                color: white;
+                padding: 10px;
+                border-radius: 8px 8px 0 0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+        #chatMessages {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        #chatInputContainer {
+            padding: 10px;
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+        #chatInput {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .message {
+            margin: 5px 0;
+        }
+
+            .message.sent {
+                text-align: right;
+            }
+
+            .message.received {
+                text-align: left;
+            }
+
+        .message-header {
+            font-size: 0.8em;
+            color: #555;
+        }
+
+        .message-content {
+            background: #f1f1f1;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .message.sent .message-content {
+            background: #007bff;
+            color: white;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -21,78 +88,45 @@
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TTShop</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
-
                 </button>
                 <div class="collapse navbar-collapse" id="navbarContent">
-                   
                     <form class="d-flex search-bar mx-auto my-2 position-relative" method="get" action="@Url.Action("Search", "Home")" id="searchForm">
-                        <input class="form-control me-2"
-                               type="search"
-                               name="searchTerm"
-                               placeholder="Tìm kiếm điện thoại..."
-                               aria-label="Search"
-                               value="@ViewData["SearchTerm"]"
-                               id="searchTerm"
-                               oninput="showSuggestions()"
-                               onfocus="toggleSuggestions(true)"
-                              onblur="setTimeout(() => toggleSuggestions(false), 200)" />
+                        <input class="form-control me-2" type="search" name="searchTerm" placeholder="Tìm kiếm điện thoại..." aria-label="Search" value="@ViewData["SearchTerm"]" id="searchTerm" oninput="showSuggestions()" onfocus="toggleSuggestions(true)" onblur="setTimeout(() => toggleSuggestions(false), 200)" />
                         <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
-
-                        <!-- Gợi ý tìm kiếm -->
                         <ul id="suggestions" class="list-group shadow-sm" style="display:none; position: absolute; top: 100%; left: 0; width: 100%; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #dee2e6; z-index: 1000;">
                             @if (ViewBag.SearchSuggestions != null && ((List<string>)ViewBag.SearchSuggestions).Any())
                             {
                                 <p style="text-align:center">Lịch sử tìm kiếm</p>
                                 foreach (var suggestion in (List<string>)ViewBag.SearchSuggestions)
                                 {
-                                    <li class="list-group-item list-group-item-action" style="cursor: pointer;" onclick="selectSuggestion('@suggestion')">
-                                        @suggestion
-                                    </li>
+                                    <li class="list-group-item list-group-item-action" style="cursor: pointer;" onclick="selectSuggestion('@suggestion')">@suggestion</li>
                                 }
-                                <!-- Nút xóa lịch sử tìm kiếm -->
                                 <li class="list-group-item list-group-item-action text-center" style="cursor: pointer;" onclick="clearSearchHistory()">Xóa lịch sử tìm kiếm</li>
                             }
                         </ul>
-
-
                     </form>
-
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
-                        <!-- Trang chủ với icon -->
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
-                                <i class="fas fa-home"></i> Trang chủ
-                            </a>
-                        </li>
-
-                        <!-- Giới thiệu với icon -->
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">
-                                <i class="fas fa-info-circle"></i> Giới thiệu
-                            </a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang chủ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index">
-                                <i class="fas fa-info-circle"></i> Vòng quay may mắn
-                            </a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-info-circle"></i> Giới thiệu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-info-circle"></i> Vòng quay may mắn</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-action="Index" asp-controller="Cart">
-                                <i class="fa fa-shopping-cart"></i>
-                                Giỏ hàng
+                                <i class="fa fa-shopping-cart"></i> Giỏ hàng
                                 @if (ViewBag.CartItemCount != null && (int)ViewBag.CartItemCount > 0)
                                 {
                                     <span class="badge badge-pill badge-primary">@ViewBag.CartItemCount</span>
                                 }
                             </a>
                         </li>
-
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite">
-                                <i class="fa fa-heart"></i> Danh sách yêu thích
-                            </a>
+                            <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite"><i class="fa fa-heart"></i> Danh sách yêu thích</a>
                         </li>
-
                         <partial name="_LoginPartial.cshtml" />
                         <li class="nav-item">
                             <span class="nav-link theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></span>
@@ -102,20 +136,27 @@
             </div>
         </nav>
     </header>
-   
-    <div class="promo-banner">
-       @*  <h2>Khám phá các mẫu điện thoại mới nhất!</h2>
-        <p>Giảm giá lên đến 35% cho các mẫu mới. Chương trình ưu đãi có thời gian giới hạn!</p>
-        <a href="#" class="btn btn-light">Mua ngay</a> *@
-    </div>
-
     <div class="container main-content">
         <main role="main" class="pb-3">
             @Html.Partial("_NotificationPartial")
             @RenderBody()
+            <div id="chatPopup" style="display: none;" role="region" aria-label="Chat hỗ trợ khách hàng">
+                <div class="header">
+                    <span>Chat Hỗ Trợ</span>
+                    <button class="close-btn" onclick="toggleChat()" aria-label="Đóng chat">×</button>
+                </div>
+                <div id="chatMessages" aria-live="polite" aria-relevant="additions"></div>
+                <div id="chatInputContainer">
+                    <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." autocomplete="off" aria-label="Nội dung tin nhắn" />
+                    <button id="sendBtn" aria-label="Gửi tin nhắn">Gửi</button>
+                </div>
+            </div>
+            <button id="chatToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPopup"
+                    style="position: fixed; bottom: 20px; right: 20px; padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
+                Chat
+            </button>
         </main>
     </div>
-
     <footer class="footer">
         <div class="container">
             <div class="row">
@@ -150,22 +191,14 @@
             </div>
             <hr>
             <p class="text-center">© 2025 TTShop. Bảo lưu tất cả quyền.</p>
-           
         </div>
     </footer>
-
-    <div class="live-chat" onclick="openLiveChat()">
-        <i class="fas fa-comment"></i> Chat trực tuyến
-    </div>
-
     <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
-
-   
-   
-
-    <!-- Bootstrap JS -->
+    <audio id="notificationSound" src="/sounds/notification.mp3" preload="auto"></audio>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
         // Chuyển đổi chủ đề
@@ -202,12 +235,180 @@
             }
         });
 
-        // Chat trực tuyến
-        function openLiveChat() {
-            alert('Chức năng chat trực tuyến sắp có!'); // Thay thế bằng tích hợp chat thực tế
+        // Chat functionality
+        const chatToggleBtn = document.getElementById('chatToggleBtn');
+        const chatPopup = document.getElementById('chatPopup');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const notificationSound = document.getElementById('notificationSound');
+        const currentUserId = '@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value';
+        const isAdminOrSupport = '@User.IsInRole("Admin").ToString().ToLower()' === 'true' ||
+                                '@User.IsInRole("Support").ToString().ToLower()' === 'true';
+        let selectedReceiverId = null;
+        let currentUserName = '@User.Identity.Name'; // Lấy tên người dùng hiện tại
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl('/chatHub')
+            .withAutomaticReconnect()
+            .build();
+
+        function toggleChat() {
+            const isOpen = chatPopup.style.display === 'block';
+            chatPopup.style.display = isOpen ? 'none' : 'block';
+            chatToggleBtn.setAttribute('aria-expanded', !isOpen);
+            if (!isOpen) loadConversation();
         }
+
+        async function loadConversation(page = 1) {
+            if (!currentUserId) {
+                appendMessage(null, 'Hệ thống', 'Vui lòng đăng nhập để sử dụng chat.', null, new Date(), 'error');
+                return;
+            }
+
+            $.get(`/Chat/GetConversation?page=${page}`, (data) => {
+                if (data.success) {
+                    if (page === 1) chatMessages.innerHTML = '';
+                    data.messages.forEach(msg => {
+                        appendMessage(
+                            msg.senderId,
+                            msg.senderName,
+                            msg.content,
+                            msg.id,
+                            new Date(msg.timestamp),
+                            msg.isCurrentUserSender ? 'sent' : 'received'
+                        );
+                    });
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    if (data.messages.length === 20) {
+                        chatMessages.addEventListener('scroll', function handler() {
+                            if (chatMessages.scrollTop === 0) {
+                                loadConversation(page + 1);
+                                chatMessages.removeEventListener('scroll', handler);
+                            }
+                        });
+                    }
+                } else {
+                    toastr.error(data.message, 'Lỗi');
+                }
+            }).fail(() => toastr.error('Không thể tải lịch sử trò chuyện.', 'Lỗi'));
+        }
+
+        function appendMessage(senderId, senderName, content, messageId, timestamp, messageType) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', messageType);
+            messageElement.setAttribute('data-message-id', messageId || 'temp-' + Date.now());
+            const timeStr = timestamp.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            messageElement.innerHTML = `
+                <div class="message-header">
+                    <span class="sender">${senderName || 'Ẩn danh'}</span>
+                    <span class="timestamp">${timeStr}</span>
+                </div>
+                <div class="message-content">${content}</div>
+            `;
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            if (messageType === 'received') notificationSound.play();
+        }
+
+               async function sendMessage() {
+            const content = chatInput.value.trim();
+            if (!content) {
+                toastr.warning('Vui lòng nhập tin nhắn.', 'Cảnh báo');
+                return;
+            }
+            if (!currentUserId) {
+                toastr.error('Vui lòng đăng nhập để gửi tin nhắn.', 'Lỗi');
+                return;
+            }
+
+            try {
+                // Display message immediately with temporary ID
+                const tempId = 'temp-' + Date.now();
+                appendMessage(currentUserId, currentUserName, content, tempId, new Date(), 'sent');
+
+                if (isAdminOrSupport) {
+                    if (!selectedReceiverId) {
+                        toastr.warning('Vui lòng chọn người nhận.', 'Cảnh báo');
+                        $(`[data-message-id="${tempId}"]`).remove();
+                        return;
+                    }
+                    await connection.invoke('SendMessageToCustomer', currentUserId, selectedReceiverId, content);
+                } else {
+                    await connection.invoke('SendMessageToAdmins', currentUserId, content);
+                }
+                chatInput.value = '';
+            } catch (err) {
+                toastr.error('Không thể gửi tin nhắn.', 'Lỗi');
+                $(`[data-message-id="${tempId}"]`).remove();
+            }
+        }
+
+               connection.on('MessageSent', (senderId, senderName, content, messageId, timestamp) => {
+            // Update temporary message with official ID and timestamp
+            const tempMessage = $(`[data-message-id^="temp-"]`).last();
+            if (tempMessage.length && senderId === currentUserId) {
+                tempMessage.attr('data-message-id', messageId);
+                const timeStr = new Date(timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                tempMessage.find('.timestamp').text(timeStr);
+            }
+        });
+                function fetchMessageById(messageId) {
+            $.get(`/Chat/GetMessageById?id=${messageId}`, (data) => {
+                if (data.success) {
+                    appendMessage(
+                        data.message.senderId,
+                        data.message.senderName,
+                        data.message.content,
+                        data.message.id,
+                        new Date(data.message.timestamp),
+                        data.message.isCurrentUserSender ? 'sent' : 'received'
+                    );
+                } else {
+                    toastr.error(data.message, 'Lỗi');
+                }
+            }).fail(() => toastr.error('Không thể tải tin nhắn.', 'Lỗi'));
+        }
+        connection.on('ReceiveMessage', (senderId, senderName, content, messageId, timestamp) => {
+            appendMessage(senderId, senderName, content, messageId, new Date(timestamp),
+                senderId === currentUserId ? 'sent' : 'received');
+        });
+
+        connection.on('Error', (message) => {
+            toastr.error(message, 'Lỗi');
+        });
+
+        connection.on('ConversationAssigned', (customerId, supportId) => {
+            toastr.info(`Cuộc trò chuyện đã được phân công cho nhân viên hỗ trợ.`, 'Thông báo');
+        });
+
+        connection.start().then(() => {
+            console.log('Kết nối SignalR thành công!');
+            if (isAdminOrSupport) {
+                connection.invoke('JoinAdminGroup').catch(err => toastr.error(err.message, 'Lỗi'));
+                $.get('/Admin/SupportChat/GetCustomers?page=1&pageSize=100', (data) => {
+                    const select = document.createElement('select');
+                    select.id = 'customerSelect';
+                    select.innerHTML = '<option value="">Chọn khách hàng</option>';
+                    data.customers.forEach(customer => {
+                        const option = document.createElement('option');
+                        option.value = customer.id;
+                        option.textContent = customer.userName;
+                        select.appendChild(option);
+                    });
+                    select.onchange = () => { selectedReceiverId = select.value; };
+                    chatInputContainer.prepend(select);
+                });
+            }
+        }).catch(err => toastr.error(err.message, 'Lỗi kết nối'));
+
+        chatToggleBtn.addEventListener('click', toggleChat);
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
     </script>
     <script src="~/js/search.js"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    @await RenderSectionAsync("Scripts", required: false);
 </body>
 </html>

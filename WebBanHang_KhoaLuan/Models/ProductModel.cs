@@ -60,7 +60,8 @@ namespace WebBanHang_KhoaLuan.Models
        
         public ICollection<ProductVariantModel>? Variants { get; set; }
         // Thêm một danh sách bình luận
-        public ICollection<ReviewModel>? Reviews { get; set; }  // Liên kết với các bình luận và đánh giá của sản phẩm
+        public ICollection<CommentModel>? Comments { get; set; }  // Liên kết với các bình luận và đánh giá của sản phẩm
+        public ICollection<RatingModel>? Ratings { get; set; }  // Liên kết với các đánh giá của sản phẩm
                                                                 // Thêm thuộc tính ProductViewHistories để lưu lịch sử xem sản phẩm
         public ICollection<ProductViewHistoryModel> ProductViewHistories { get; set; } = new List<ProductViewHistoryModel>();
         // Thông số kỹ thuật sản phẩm
@@ -86,5 +87,7 @@ namespace WebBanHang_KhoaLuan.Models
         // Các chức năng khác
         public string? OtherFeatures { get; set; }
         // Ví dụ: "Sạc nhanh 20W, Màn hình 120Hz, Chống bám vân tay, Chống ồn chủ động"
+
+        public int? WarrantyPeriod { get; set; }  // Thời gian bảo hành mặc định cho sản phẩm (tính bằng tháng)
     }
 }

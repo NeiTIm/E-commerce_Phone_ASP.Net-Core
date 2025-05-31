@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using WebBanHang_KhoaLuan.Models.WebBanHang_KhoaLuan.Models;
+
 
 
 namespace WebBanHang_KhoaLuan.Models.Repository
@@ -23,7 +23,7 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<ProductVariantImageModel> ProductVariantImages { get; set; }
         public DbSet<ProductQuantityModel> ProductQuantities { get; set; }
         public DbSet<SliderModel> Sliders { get; set; }
-        public DbSet<ReviewModel> Reviews { get; set; }
+     //   public DbSet<ReviewModel> Reviews { get; set; }
         public DbSet<OrderDetailModel> OrderDetails { get; set; }
         public DbSet<OrderModel> Orders { get; set; }
         public DbSet<VoucherModel> Vouchers { get; set; }
@@ -37,5 +37,12 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<PointToVoucherExchangeModel> PointToVoucherExchanges { get; set; }
         public DbSet<VoucherProductModel> VoucherProducts { get; set; }
         public DbSet<UserSpinTicketModel> UserSpinTickets { get; set; }
+
+        public DbSet<MessageModel> Messages { get; set; }
+        public DbSet<WarrantyModel> Warranties { get; set; }
+
+        //
+        public DbSet<RatingModel> Ratings { get; set; }
+        public DbSet<CommentModel> Comments { get; set; }
     }
 }

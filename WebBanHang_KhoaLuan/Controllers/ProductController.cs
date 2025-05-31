@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Text.Json;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
@@ -9,190 +10,349 @@ using WebBanHang_KhoaLuan.Models.ViewModels;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
-	public class ProductController : Controller
-	{
-		private readonly AppDbContext _dataContext;
+    public class ProductController : Controller
+    {
+        private readonly AppDbContext _dataContext;
         private readonly UserManager<AppUserModel> _userManager;
         public ProductController(AppDbContext context, UserManager<AppUserModel> userManager)
-		{
-			_dataContext = context;
+        {
+            _dataContext = context;
             _userManager = userManager;
         }
 
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> AddReview(int productId, int rating, string comment)
-        //{
-        //    // Lấy UserID (GUID) của người dùng đã đăng nhập
-        //    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // Lấy Id từ ClaimsPrincipal
-
-        //    // Kiểm tra xem người dùng có đăng nhập hay không
-        //    if (string.IsNullOrEmpty(userId))
-        //    {
-        //        TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
-        //        return RedirectToAction("Login", "Account");
-        //    }
-
-        //    // Kiểm tra xem người dùng có tồn tại trong AspNetUsers không
-        //    var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
-        //    if (!userExists)
-        //    {
-        //        TempData["error"] = "Người dùng không hợp lệ.";
-        //        return RedirectToAction("Index", "Home");
-        //    }
-
-        //    var review = new ReviewModel
-        //    {
-        //        ProductID = productId,
-        //        UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
-        //        Rating = rating,
-        //        Comment = comment,
-        //        CreatedDate = DateTime.Now
-        //    };
-
-        //    _dataContext.Reviews.Add(review);
-        //    await _dataContext.SaveChangesAsync();
-        //    TempData["success"] = "Đánh giá sản phẩm thành công.";
-        //    // Chuyển hướng về chi tiết sản phẩm sau khi bình luận thành công
-        //    return RedirectToAction("Details", new { id = productId });
-        //}
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteReview(int reviewId)
+        // Tính trung bình số sao của sản phẩm
+        public async Task<double> GetAverageRating(int productId)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var ratings = await _dataContext.Ratings
+                .Where(r => r.ProductID == productId)
+                .ToListAsync();
 
-            var review = await _dataContext.Reviews
-                .FirstOrDefaultAsync(r => r.ReviewID == reviewId && r.UserID == userId);
-
-            if (review == null)
+            if (ratings == null || !ratings.Any())
             {
-                TempData["error"] = "Không tìm thấy đánh giá của bạn.";
-                return RedirectToAction("Index", "Home");
+                return 0; // Nếu không có đánh giá, trả về 0
             }
 
-            _dataContext.Reviews.Remove(review);
-            await _dataContext.SaveChangesAsync();
-
-            TempData["success"] = "Đánh giá của bạn đã được xóa.";
-            return RedirectToAction("Details", new { id = review.ProductID });
+            double averageRating = ratings.Average(r => r.Rating);
+            return Math.Round(averageRating, 1); // Làm tròn đến 1 chữ số thập phân
         }
-
-
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddReview(int productId, int rating, string comment)
+        public async Task<IActionResult> AddRating(int productId, int rating)
         {
-            // Lấy UserID (GUID) của người dùng đã đăng nhập
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // Lấy Id từ ClaimsPrincipal
+            if (!ModelState.IsValid)
+            {
+                TempData["error"] = "Dữ liệu không hợp lệ.";
+                return RedirectToAction("Details", new { id = productId });
+            }
 
-            // Kiểm tra xem người dùng có đăng nhập hay không
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId))
             {
                 TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
                 return RedirectToAction("Login", "Account");
             }
 
-            // Kiểm tra xem người dùng đã có đánh giá cho sản phẩm chưa
-            var existingReview = await _dataContext.Reviews
+            // Kiểm tra xem người dùng có tồn tại không
+            var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
+            if (!userExists)
+            {
+                TempData["error"] = "Người dùng không hợp lệ.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Kiểm tra xem người dùng đã mua sản phẩm chưa
+            var isVerifiedPurchase = await _dataContext.Orders
+                .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId));
+
+            var existingRating = await _dataContext.Ratings
                 .FirstOrDefaultAsync(r => r.ProductID == productId && r.UserID == userId);
 
-            if (existingReview != null)
+            if (existingRating != null)
             {
-                // Nếu người dùng đã đánh giá, sửa đánh giá thay vì thêm mới
-                existingReview.Rating = rating;
-                existingReview.Comment = comment;
-                existingReview.UpdatedDate = DateTime.Now; // Tùy chọn: Bạn có thể cập nhật ngày tạo nếu muốn
-
-                _dataContext.Reviews.Update(existingReview);
-                TempData["success"] = "Cập nhật đánh giá sản phẩm thành công.";
+                // Cập nhật đánh giá
+                existingRating.Rating = rating;
+                existingRating.IsVerifiedPurchase = isVerifiedPurchase;
+                existingRating.UpdatedDate = DateTime.Now;
+                _dataContext.Ratings.Update(existingRating);
+                TempData["success"] = "Cập nhật đánh giá sao thành công.";
             }
             else
             {
-                // Nếu chưa có đánh giá, tạo mới
-                var review = new ReviewModel
+                // Thêm mới đánh giá
+                var newRating = new RatingModel
                 {
                     ProductID = productId,
-                    UserID = userId, // Sử dụng GUID từ ClaimsPrincipal
+                    UserID = userId,
                     Rating = rating,
-                    Comment = comment,
+                    IsVerifiedPurchase = isVerifiedPurchase,
                     CreatedDate = DateTime.Now
                 };
-
-                _dataContext.Reviews.Add(review);
-                TempData["success"] = "Đánh giá sản phẩm thành công.";
+                _dataContext.Ratings.Add(newRating);
+                TempData["success"] = "Thêm đánh giá sao thành công.";
             }
 
             await _dataContext.SaveChangesAsync();
-            // Chuyển hướng về chi tiết sản phẩm sau khi bình luận thành công
+            return RedirectToAction("Details", new { id = productId });
+        }
+        // Xóa đánh giá sao
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteRating(int ratingId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["error"] = "Bạn cần đăng nhập để xóa đánh giá.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            var rating = await _dataContext.Ratings
+                .FirstOrDefaultAsync(r => r.RatingID == ratingId && r.UserID == userId);
+
+            if (rating == null)
+            {
+                TempData["error"] = "Không tìm thấy đánh giá của bạn.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            _dataContext.Ratings.Remove(rating);
+            await _dataContext.SaveChangesAsync();
+            TempData["success"] = "Xóa đánh giá sao thành công.";
+            return RedirectToAction("Details", new { id = rating.ProductID });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int productId, string comment, string? guestName, int? replyToCommentId, IFormFile[]? images)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["error"] = "Dữ liệu không hợp lệ.";
+                return RedirectToAction("Details", new { id = productId });
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            bool isVerifiedPurchase = false;
+
+            if (!string.IsNullOrEmpty(userId))
+            {
+                // Kiểm tra xem người dùng có tồn tại không
+                var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
+                if (!userExists)
+                {
+                    TempData["error"] = "Người dùng không hợp lệ.";
+                    return RedirectToAction("Index", "Home");
+                }
+                // Kiểm tra đã mua sản phẩm
+                isVerifiedPurchase = await _dataContext.Orders
+                    .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId));
+            }
+            else if (string.IsNullOrEmpty(guestName))
+            {
+                TempData["error"] = "Vui lòng nhập tên nếu bạn chưa đăng nhập.";
+                return RedirectToAction("Details", new { id = productId });
+            }
+
+            // Xử lý hình ảnh
+            string? imageJson = null;
+            if (images != null && images.Length > 0)
+            {
+                var imageUrls = new List<string>();
+                foreach (var image in images)
+                {
+                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(image.FileName);
+                    var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/media/comments", fileName);
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await image.CopyToAsync(stream);
+                    }
+                    imageUrls.Add($"/media/comments/{fileName}");
+                }
+                imageJson = JsonSerializer.Serialize(imageUrls);
+            }
+
+            var existingComment = userId != null
+                ? await _dataContext.Comments
+                    .FirstOrDefaultAsync(c => c.ProductID == productId && c.UserID == userId)
+                : null;
+
+            if (existingComment != null)
+            {
+                // Cập nhật bình luận
+                existingComment.Comment = comment;
+                existingComment.Images = imageJson;
+                existingComment.IsVerifiedPurchase = isVerifiedPurchase;
+                existingComment.UpdatedDate = DateTime.Now;
+                _dataContext.Comments.Update(existingComment);
+                TempData["success"] = "Cập nhật bình luận thành công.";
+            }
+            else
+            {
+                // Thêm mới bình luận
+                var newComment = new CommentModel
+                {
+                    ProductID = productId,
+                    UserID = userId,
+                    GuestName = userId == null ? guestName : null,
+                    Comment = comment,
+                    IsVerifiedPurchase = isVerifiedPurchase,
+                    Images = imageJson,
+                    ReplyToCommentID = replyToCommentId,
+                    CreatedDate = DateTime.Now
+                };
+                _dataContext.Comments.Add(newComment);
+                TempData["success"] = "Thêm bình luận thành công.";
+            }
+
+            await _dataContext.SaveChangesAsync();
             return RedirectToAction("Details", new { id = productId });
         }
 
-
-        public async Task<IActionResult> Index()
-		{
-			var products = await _dataContext.Products.ToListAsync();
-			return View(products);
-		}
-
-
-        public async Task<IActionResult> Details(int Id)
+        // Xóa bình luận
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteComment(int commentId)
         {
-            // Lấy giỏ hàng từ session
-            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId))
+            {
+                TempData["error"] = "Bạn cần đăng nhập để xóa bình luận.";
+                return RedirectToAction("Login", "Account");
+            }
 
-            // Tính tổng số lượng sản phẩm trong giỏ hàng
-            int cartItemCount = cartItems.Sum(x => x.Quantity);
+            var comment = await _dataContext.Comments
+                .FirstOrDefaultAsync(c => c.CommentID == commentId);
 
-            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
-            ViewBag.CartItemCount = cartItemCount;
+            if (comment == null)
+            {
+                TempData["error"] = "Không tìm thấy bình luận.";
+                return RedirectToAction("Index", "Home");
+            }
 
+            // Kiểm tra quyền xóa: Người dùng sở hữu bình luận hoặc Employee
+            var isEmployee = User.IsInRole("Employee");
+            if (comment.UserID != userId && !isEmployee)
+            {
+                TempData["error"] = "Bạn không có quyền xóa bình luận này.";
+                return RedirectToAction("Details", new { id = comment.ProductID });
+            }
 
-            if (Id <= 0) return RedirectToAction("Index");
+            _dataContext.Comments.Remove(comment);
+            await _dataContext.SaveChangesAsync();
+            TempData["success"] = "Xóa bình luận thành công.";
+            return RedirectToAction("Details", new { id = comment.ProductID });
+        }
 
-            var productsById = await _dataContext.Products
-                 .Include(p => p.Brand)  // Bao gồm Brand để có thể hiển thị
-                .Include(p => p.Category)  // Bao gồm Category để có thể hiển thị
-                .Include(p => p.Variants)  // Bao gồm cả Variants để nạp biến thể cùng với sản phẩm
-                .Include(p => p.ProductImages)  // Bao gồm cả ProductImages để nạp hình ảnh cùng với sản phẩm
-              .Include(p => p.Reviews)  // Bao gồm các bình luận của sản phẩm
-                  .ThenInclude(r => r.User) // Bao gồm User để lấy thông tin người dùng (Email)
-                .FirstOrDefaultAsync(p => p.ProductID == Id);
+        public async Task<IActionResult> Details(int id)
+        {
+            if (id <= 0) return RedirectToAction("Index");
 
-            if (productsById == null)
+            var product = await _dataContext.Products
+                .Include(p => p.Brand)
+                .Include(p => p.Category)
+                .Include(p => p.Variants)
+                .Include(p => p.ProductImages)
+                .Include(p => p.Ratings)
+                    .ThenInclude(r => r.User)
+                .Include(p => p.Comments)
+                    .ThenInclude(c => c.User)
+                .Include(p => p.Comments)
+                    .ThenInclude(c => c.ReplyToComment)
+                .FirstOrDefaultAsync(p => p.ProductID == id);
+
+            if (product == null)
             {
                 TempData["error"] = "Sản phẩm không tồn tại.";
                 return RedirectToAction("Index", "Home");
             }
 
             var relatedProducts = await _dataContext.Products
-                .Where(p => p.CategoryID == productsById.CategoryID && p.ProductID != productsById.ProductID)
+                .Where(p => p.CategoryID == product.CategoryID && p.ProductID != product.ProductID)
                 .Take(4)
                 .ToListAsync();
 
             ViewBag.RelatedProducts = relatedProducts;
-            // Lấy UserId của người dùng đã đăng nhập
-            var userId = User.Identity.IsAuthenticated
-                ? _userManager.GetUserId(User)
-                : null;
 
-            // Truy vấn lịch sử sản phẩm đã xem
+            // Tính trung bình số sao và truyền vào ViewBag
+            double averageRating = await GetAverageRating(id);
+            ViewBag.AverageRating = averageRating;
+
+            var userId = User.Identity.IsAuthenticated ? _userManager.GetUserId(User) : null;
             var history = await _dataContext.ProductViewHistories
                 .Where(h => h.UserID == userId)
                 .OrderByDescending(h => h.ViewedDate)
                 .Include(h => h.Product)
                 .ToListAsync();
 
-            // Lấy danh sách 5 sản phẩm gần nhất
-            var historyView = history.Select(h => h.Product).Take(Range.All).ToList();
+            ViewBag.HistoryView = history.Select(h => h.Product).Take(5).ToList();
+            ViewBag.CartItemCount = HttpContext.Session.GetJson<List<CartItemModel>>("Cart")?.Sum(x => x.Quantity) ?? 0;
 
-            // Gán vào ViewBag
-            ViewBag.HistoryView = historyView;
-
-
-            return View(productsById);
+            return View(product);
         }
+
+        public async Task<IActionResult> Index()
+        {
+            var products = await _dataContext.Products.ToListAsync();
+            return View(products);
+        }
+
+
+        //public async Task<IActionResult> Details(int Id)
+        //{
+        //    // Lấy giỏ hàng từ session
+        //    List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+        //    // Tính tổng số lượng sản phẩm trong giỏ hàng
+        //    int cartItemCount = cartItems.Sum(x => x.Quantity);
+
+        //    // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
+        //    ViewBag.CartItemCount = cartItemCount;
+
+
+        //    if (Id <= 0) return RedirectToAction("Index");
+
+        //    var productsById = await _dataContext.Products
+        //         .Include(p => p.Brand)  // Bao gồm Brand để có thể hiển thị
+        //        .Include(p => p.Category)  // Bao gồm Category để có thể hiển thị
+        //        .Include(p => p.Variants)  // Bao gồm cả Variants để nạp biến thể cùng với sản phẩm
+        //        .Include(p => p.ProductImages)  // Bao gồm cả ProductImages để nạp hình ảnh cùng với sản phẩm
+        //      .Include(p => p.Reviews)  // Bao gồm các bình luận của sản phẩm
+        //          .ThenInclude(r => r.User) // Bao gồm User để lấy thông tin người dùng (Email)
+        //        .FirstOrDefaultAsync(p => p.ProductID == Id);
+
+        //    if (productsById == null)
+        //    {
+        //        TempData["error"] = "Sản phẩm không tồn tại.";
+        //        return RedirectToAction("Index", "Home");
+        //    }
+
+        //    var relatedProducts = await _dataContext.Products
+        //        .Where(p => p.CategoryID == productsById.CategoryID && p.ProductID != productsById.ProductID)
+        //        .Take(4)
+        //        .ToListAsync();
+
+        //    ViewBag.RelatedProducts = relatedProducts;
+        //    // Lấy UserId của người dùng đã đăng nhập
+        //    var userId = User.Identity.IsAuthenticated
+        //        ? _userManager.GetUserId(User)
+        //        : null;
+
+        //    // Truy vấn lịch sử sản phẩm đã xem
+        //    var history = await _dataContext.ProductViewHistories
+        //        .Where(h => h.UserID == userId)
+        //        .OrderByDescending(h => h.ViewedDate)
+        //        .Include(h => h.Product)
+        //        .ToListAsync();
+
+        //    // Lấy danh sách 5 sản phẩm gần nhất
+        //    var historyView = history.Select(h => h.Product).Take(Range.All).ToList();
+
+        //    // Gán vào ViewBag
+        //    ViewBag.HistoryView = historyView;
+
+
+        //    return View(productsById);
+        //}
 
         [HttpPost]
         public async Task<IActionResult> DeleteViewHistory(int productId)
@@ -310,7 +470,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
         public IActionResult BestSellers()
         {
-           
+
 
             return View();
         }

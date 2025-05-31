@@ -3,69 +3,69 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace WebBanHang_KhoaLuan.Models
 {
-    namespace WebBanHang_KhoaLuan.Models
+    public class OrderModel
     {
-        public class OrderModel
-        {
-            // Mã đơn hàng
-            [Key]
-            public int OrderId { get; set; }
+        [Key]
+        public int OrderId { get; set; }
 
-            // Mã đơn hàng
-            public string OrderCode { get; set; }
+        [Required]
+        [StringLength(50)]
+        public string OrderCode { get; set; }
 
-            // Phí vận chuyển
-            public decimal? ShippingCost { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? ShippingCost { get; set; }
 
-            // Phương thức thanh toán
-            public string? PaymentMethod { get; set; }
+        [StringLength(50)]
+        public string? PaymentMethod { get; set; }
 
-            [ForeignKey("Voucher")]
-            public string? VoucherCode { get; set; }  // Liên kết với Voucher nếu có
+        [ForeignKey("Voucher")]
+        public string? VoucherCode { get; set; }
 
-            // Tên người mua
-            public string UserName { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string UserName { get; set; }
 
-            // Email của người mua
-            public string UserEmail { get; set; }
+        [Required]
+        [EmailAddress]
+        public string UserEmail { get; set; }
 
-            // Số điện thoại của người mua
-            public string PhoneNumber { get; set; }
+        [Required]
+        [Phone]
+        public string PhoneNumber { get; set; }
 
-            // Địa chỉ giao hàng
-            public string Address { get; set; }
+        [Required]
+        [StringLength(500)]
+        public string Address { get; set; }
 
-            // Ngày tạo đơn hàng
-            public DateTime CreatedDate { get; set; }
+        [Required]
+        public DateTime CreatedDate { get; set; }
 
-            // Trạng thái đơn hàng
-            public int Status { get; set; }
+        [Required]
+        public int Status { get; set; }
 
-            // Mô tả trạng thái đơn hàng
-            public string? StatusDescription { get; set; }
+        [StringLength(100)]
+        public string? StatusDescription { get; set; }
 
-            // Ngày giao hàng dự kiến
-            public DateTime? EstimatedDeliveryDate { get; set; }
+        public DateTime? EstimatedDeliveryDate { get; set; }
 
-            // Tổng số tiền của đơn hàng bao gồm phí vận chuyển và giảm giá
-            public decimal TotalAmount { get; set; }
+        [Required]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal TotalAmount { get; set; }
 
-            // Trạng thái thanh toán của đơn hàng
-            public string? PaymentStatus { get; set; }
+        [StringLength(50)]
+        public string? PaymentStatus { get; set; }
 
-            // Ngày thanh toán
-            public DateTime? PaymentDate { get; set; }
+        public DateTime? PaymentDate { get; set; }
 
-            // Tổng số tiền giảm giá
-            public decimal? DiscountAmount { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? DiscountAmount { get; set; }
 
-            //
-            public string? UserID { get; set; }
-            [ForeignKey("UserID")]
-            public virtual AppUserModel? User { get; set; } // Tham chiếu đến người dùng trong bảng AppUserModel
-        }
+
+        public string? UserId { get; set; }
+
+        [ForeignKey("UserId")]
+        public AppUserModel? User { get; set; }
+
+        public List<OrderDetailModel> OrderDetails { get; set; } = new List<OrderDetailModel>();
     }
-
-
-
 }

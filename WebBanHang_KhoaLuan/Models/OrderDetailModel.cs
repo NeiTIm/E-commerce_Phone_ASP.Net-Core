@@ -5,11 +5,10 @@ namespace WebBanHang_KhoaLuan.Models
 {
     public class OrderDetailModel
     {
-        // Mã chi tiết đơn hàng
         [Key]
         public int OrderDetailId { get; set; }
 
-        // Mã đơn hàng mà chi tiết này thuộc về
+        [Required]
         public string OrderCode { get; set; }
 
         [ForeignKey("Product")]
@@ -18,33 +17,30 @@ namespace WebBanHang_KhoaLuan.Models
         [ForeignKey("ProductVariant")]
         public int? ProductVariantId { get; set; }
 
-        // Số lượng của sản phẩm trong chi tiết đơn hàng
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Số lượng phải lớn hơn 0")]
         public int Quantity { get; set; }
 
-        // Giá của sản phẩm trong đơn hàng (Có thể là giá của biến thể)
+        [Required]
+        [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
 
-        // Giảm giá cho sản phẩm trong chi tiết đơn hàng
+        [Column(TypeName = "decimal(18,2)")]
         public decimal? Discount { get; set; }
 
-        // Tên sản phẩm (Lặp lại thông tin từ ProductModel)
-        public string? ProductName { get; set; }
+        // Removed redundant fields: ProductName, ProductImage, ProductVariantImage, VariantDescription
+        // These can be accessed via Product and ProductVariant navigation properties
 
-        // Mô tả về biến thể sản phẩm (Lấy từ ProductVariantModel)
-        public string? VariantDescription { get; set; }
+       
+        public string? UserId { get; set; }
 
-        // Ảnh của sản phẩm (Lấy từ ProductVariantModel)
-        public string? ProductImage { get; set; }
-        // Ảnh của biến thể sản phẩm (Lấy từ ProductVariantModel)
-        public string? ProductVariantImage { get; set; }
-        public string UserName { get; set; }
-        public string UserEmail { get; set; }
-        public string Address { get; set; }
-        public string PhoneNumber { get; set; }
-        // Liên kết đến sản phẩm trong đơn hàng
+        [ForeignKey("UserId")]
+        public AppUserModel? User { get; set; }
+
         public ProductModel Product { get; set; }
-
-        // Liên kết đến biến thể sản phẩm trong đơn hàng
         public ProductVariantModel ProductVariant { get; set; }
+        public RatingModel? Rating { get; set; }
+        public CommentModel? Comment { get; set; }
+        public WarrantyModel? Warranty { get; set; }
     }
 }

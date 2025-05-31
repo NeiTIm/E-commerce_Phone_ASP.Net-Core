@@ -7,7 +7,10 @@
 
 .container {
     max-width: 1200px;
+    margin: 30px auto;  /* Căn giữa container */
+   
 }
+
 
 .sidebar {
     background: #ffffff;
@@ -475,3 +478,147 @@
     }
 }
 
+/* Container cho liên kết hình ảnh bình luận */
+.comment-image-link {
+    display: inline-block; /* Đảm bảo liên kết hiển thị như một khối nội tuyến */
+    position: relative; /* Cho phép định vị tuyệt đối cho các phần tử con nếu cần */
+    max-width: 100%; /* Giới hạn kích thước tối đa */
+    cursor: pointer; /* Con trỏ tay khi hover */
+    text-decoration: none; /* Loại bỏ gạch chân mặc định của liên kết */
+    transition: opacity 0.3s ease; /* Hiệu ứng mượt mà khi thay đổi opacity */
+}
+
+/* Hình ảnh bình luận */
+.comment-image {
+    max-width: 100%; /* Đảm bảo hình ảnh không vượt quá container */
+    height: auto; /* Giữ tỷ lệ khung hình */
+    border-radius: 4px; /* Góc bo tròn nhẹ */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Đổ bóng nhẹ để nổi bật */
+    object-fit: cover; /* Đảm bảo hình ảnh được căn chỉnh tốt */
+    vertical-align: middle; /* Loại bỏ khoảng cách dư thừa dưới hình ảnh */
+}
+
+
+/* Comments Section */
+.comments-section .section-title {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.comment-item {
+    background-color: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.reply-comment-item {
+    margin-left: 20px;
+    border-left: 2px solid #eee;
+}
+
+.comments-meta li {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.comment-content {
+    margin-top: 10px;
+    color: #444;
+}
+
+.comment-images {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.comment-image-link {
+    display: inline-block;
+    position: relative;
+    max-width: 100px;
+    cursor: zoom-in;
+    text-decoration: none;
+}
+
+.comment-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    object-fit: cover;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.comment-image-link:hover .comment-image {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+.no-comments {
+    color: #888;
+}
+
+.comment-form .form-group {
+    margin-bottom: 15px;
+}
+
+.comment-form .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+}
+
+/* Star Rating Styles */
+.star-rating {
+    font-size: 1.5rem;
+    color: #ccc;
+}
+
+.star-container {
+    cursor: pointer;
+    display: inline-flex;
+    gap: 5px;
+}
+
+.star {
+    transition: color 0.3s ease;
+}
+
+    .star.active {
+        color: #ffca28; /* Màu vàng cho sao được chọn */
+    }
+
+    .star:hover,
+    .star.hover-active {
+        color: #ffca28; /* Màu vàng khi hover */
+    }
+
+        .star:hover ~ .star,
+        .star.hover-active ~ .star {
+            color: #ccc; /* Sao bên phải trở lại màu xám khi hover */
+        }
+
+/* Average Rating Display */
+.average-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+}
+
+.star-display {
+    color: #ccc; /* Màu mặc định cho sao rỗng */
+}
+
+    .star-display i {
+        font-size: 1.2rem;
+    }
+
+    .star-display .active {
+        color: #ffca28; /* Màu vàng cho sao được tô */
+    }
+
+.average-rating span {
+    color: #555;
+}

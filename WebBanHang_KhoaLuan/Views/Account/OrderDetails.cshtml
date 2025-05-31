@@ -79,17 +79,30 @@
                 <tbody>
                     @foreach (var item in Model.OrderDetails)
                     {
+                        // Prioritize variant name if it exists, otherwise use main product name
+                        var productName = item.ProductVariant != null
+                        ? $"{item.Product?.Name} ({item.ProductVariant.VariantName}: {item.ProductVariant.VariantValue})"
+                        : item.Product?.Name ?? "Sản phẩm không xác định";
+
+                        // Variant description: show variant details or indicate main product
+                        var variantDescription = item.ProductVariant != null
+                        ? $"{item.ProductVariant.VariantName}: {item.ProductVariant.VariantValue}"
+                        : "Sản phẩm gốc";
+
+                        // Use variant image if available, otherwise fall back to product image
+                        var productImage = item.ProductVariant?.ImageURL ?? item.Product?.Image;
+
                         <tr>
-                            <td>@item.ProductName</td>
-                            <td>@item.VariantDescription</td>
+                            <td>@productName</td>
+                            <td>@variantDescription</td>
                             <td>
-                                @if (item.ProductVariantImage != null)
+                                @if (!string.IsNullOrEmpty(productImage))
                                 {
-                                    <img class="product-image" src="~/media/product-variants/@item.ProductVariantImage" alt="@item.ProductName" />
+                                    <img class="product-image" src="~/media/@(item.ProductVariant != null ? "product-variants" : "products")/@productImage" alt="@productName" />
                                 }
                                 else
                                 {
-                                    <img class="product-image" src="~/media/products/@item.ProductImage" alt="@item.ProductName" />
+                                    <span>Không có hình ảnh</span>
                                 }
                             </td>
                             <td>@item.Quantity</td>
@@ -111,11 +124,17 @@
         </div>
         <div class="card-body collapse show" id="orderTotal">
             <ul class="list-group list-group-flush">
-                <li class="list-group-item"><strong>Tổng tiền sản phẩm:</strong> @Model.Order.TotalAmount.ToString("#,##0 VNĐ")</li>
-                <li class="list-group-item"><strong>Phí vận chuyển:</strong> @Model.Order.ShippingCost?.ToString("#,##0 VNĐ") ?? "0 VNĐ"</li>
+                <li class="list-group-item">
+                    <strong>Tổng tiền sản phẩm:</strong>
+                    @{
+                        var calculatedTotal = Model.OrderDetails.Sum(item => (item.Price * item.Quantity) - (item.Discount ?? 0));
+                    }
+                    @calculatedTotal.ToString("#,##0 VNĐ")
+                </li>
+                <li class="list-group-item"><strong>Phí vận chuyển:</strong> @(Model.Order.ShippingCost?.ToString("#,##0 VNĐ") ?? "0 VNĐ")</li>
                 <li class="list-group-item">
                     <strong>Tổng tiền (sau giảm giá):</strong>
-                    <span class="text-success fw-bold">@((Model.Order.TotalAmount + (Model.Order.ShippingCost ?? 0) - (Model.Order.DiscountAmount ?? 0)).ToString("#,##0 VNĐ"))</span>
+                    <span class="text-success fw-bold">@((calculatedTotal + (Model.Order.ShippingCost ?? 0) - (Model.Order.DiscountAmount ?? 0)).ToString("#,##0 VNĐ"))</span>
                 </li>
             </ul>
             <div class="text-end mt-3">

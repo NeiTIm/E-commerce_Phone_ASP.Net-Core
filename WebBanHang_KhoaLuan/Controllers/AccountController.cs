@@ -556,7 +556,6 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             return View(orders);
         }
-        // Action hiển thị chi tiết đơn hàng
         public IActionResult OrderDetails(string ordercode)
         {
             // Lấy thông tin đơn hàng theo OrderCode
@@ -575,6 +574,20 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Include(od => od.Product)
                 .Include(od => od.ProductVariant)
                 .ToList();
+
+            // Recalculate TotalAmount and DiscountAmount based on OrderDetails
+            decimal totalAmount = 0;
+            decimal totalDiscount = 0;
+
+            foreach (var item in orderDetails)
+            {
+                totalAmount += item.Price * item.Quantity; // Sum of price * quantity for all items
+                totalDiscount += item.Discount ?? 0; // Sum of discounts for all items
+            }
+
+            // Update the order object with the recalculated values
+            order.TotalAmount = totalAmount - totalDiscount; // Total after item-level discounts
+            order.DiscountAmount = order.DiscountAmount ?? 0; // Preserve any order-level discount, or set to 0 if null
 
             // Tạo model cho view
             var model = new OrderDetailsViewModel

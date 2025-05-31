@@ -368,6 +368,7 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                         existingProduct.BrandID = product.BrandID;
                         existingProduct.UpdatedDate = DateTime.Now;
                         existingProduct.VideoUrl = product.VideoUrl; // Cập nhật URL video nếu có
+                        existingProduct.WarrantyPeriod = product.WarrantyPeriod; // Cập nhật thời gian bảo hành nếu có
                         // Nếu có hình ảnh mới, xử lý và cập nhật hình ảnh
                         if (product.ImageUpload != null)
                         {
