@@ -15,7 +15,8 @@ namespace WebBanHang_KhoaLuan.Models
         public int? StockQuantity { get; set; } // Số lượng tồn kho sau giao dịch
         public string TransactionType { get; set; } // "in" or "out"
         public DateTime TransactionDate { get; set; }
-        public string? Reason { get; set; }
+        [Required(ErrorMessage = "Yêu cầu nhập lý do giao dịch")]
+        public string Reason { get; set; }
         [ForeignKey("EmployeeID")]
         public string EmployeeID { get; set; } // ID của người thực hiện giao dịch
         public virtual AppUserModel User { get; set; } // Thông tin người dùng thực hiện giao dịch
@@ -26,5 +27,9 @@ namespace WebBanHang_KhoaLuan.Models
         [ForeignKey("SupplierID")]
         public int? SupplierID { get; set; } // ID của nhà cung cấp (nếu có)
         public virtual SupplierModel? Supplier { get; set; } // Thông tin nhà cung cấp (nếu có)
+
+        [Required(ErrorMessage = "Yêu cầu nhập giá vốn")]
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal CapitalPrice { get; set; }
     }
 }

@@ -52,12 +52,17 @@ namespace WebBanHang_KhoaLuan.Controllers
                 return RedirectToAction("Index");
             }
 
-            // Tính toán tổng tiền
-            var orderTotals = CalculateOrderTotals(cartItems);
+            // Lấy voucher từ session
+            var appliedVoucher = HttpContext.Session.GetJson<VoucherModel>("AppliedVoucher");
+            var appliedVoucherProducts = HttpContext.Session.GetJson<List<VoucherProductModel>>("AppliedVoucherProducts");
+
+            // Tính toán tổng tiền và áp dụng voucher
+            var orderTotals = CalculateOrderTotals(cartItems, appliedVoucher, appliedVoucherProducts);
 
             // Tạo và lưu đơn hàng
-            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId);
+            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId, appliedVoucher);
             await SaveOrder(orderItem);
+
             // Cập nhật lượt quay cho người dùng
             await UpdateUserSpinTickets(userInfo.User);
 
@@ -104,32 +109,64 @@ namespace WebBanHang_KhoaLuan.Controllers
             return HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
         }
 
-        private (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) CalculateOrderTotals(List<CartItemModel> cartItems)
+        private (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) CalculateOrderTotals(List<CartItemModel> cartItems, VoucherModel appliedVoucher, List<VoucherProductModel> appliedVoucherProducts)
         {
             decimal totalAmount = 0;
             decimal totalDiscount = 0;
+            decimal shippingCost = 0; // Giả sử không có phí vận chuyển, có thể điều chỉnh logic
+
             foreach (var item in cartItems)
             {
                 decimal itemTotalPrice = item.Price * item.Quantity;
-                decimal itemDiscount = item.Discount > 0 ? item.Discount : 0;
+                decimal itemDiscount = 0;
+
+                // Áp dụng voucher nếu có
+                if (appliedVoucher != null)
+                {
+                    if (appliedVoucher.ApplyScope == "All")
+                    {
+                        if (appliedVoucher.DiscountType == "percentage")
+                        {
+                            itemDiscount = itemTotalPrice * (appliedVoucher.DiscountValue / 100);
+                        }
+                        else
+                        {
+                            itemDiscount = appliedVoucher.DiscountValue / cartItems.Count; // Chia đều nếu là giảm giá cố định
+                        }
+                    }
+                    else if ((appliedVoucher.ApplyScope == "Product" || appliedVoucher.ApplyScope == "ProductList") && appliedVoucherProducts != null)
+                    {
+                        if (appliedVoucherProducts.Any(vp => vp.ProductID == item.ProductId))
+                        {
+                            if (appliedVoucher.DiscountType == "percentage")
+                            {
+                                itemDiscount = itemTotalPrice * (appliedVoucher.DiscountValue / 100);
+                            }
+                            else
+                            {
+                                itemDiscount = appliedVoucher.DiscountValue / appliedVoucherProducts.Count; // Chia đều cho các sản phẩm áp dụng
+                            }
+                        }
+                    }
+
+                    itemDiscount = itemDiscount > itemTotalPrice ? itemTotalPrice : itemDiscount; // Đảm bảo giảm giá không vượt quá giá sản phẩm
+                }
 
                 totalAmount += itemTotalPrice;
                 totalDiscount += itemDiscount;
             }
 
-            decimal shippingCost = 0; // Giả sử không có phí vận chuyển, có thể điều chỉnh logic
             totalAmount = totalAmount - totalDiscount + shippingCost;
-
             return (totalAmount, totalDiscount, shippingCost);
         }
 
         private OrderModel CreateOrderModel(string orderCode, (string UserEmail, string UserName, AppUserModel User) userInfo,
-             (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) totals, string orderId)
+            (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) totals, string orderId, VoucherModel appliedVoucher)
         {
             return new OrderModel
             {
                 OrderCode = orderCode,
-                VoucherCode = Request.Cookies["VoucherCode"],
+                VoucherCode = appliedVoucher?.Code,
                 UserName = userInfo.UserName,
                 UserEmail = userInfo.UserEmail,
                 PhoneNumber = userInfo.User?.PhoneNumber ?? "Chưa cung cấp",
@@ -141,7 +178,8 @@ namespace WebBanHang_KhoaLuan.Controllers
                 ShippingCost = totals.ShippingCost,
                 StatusDescription = "Đang chờ duyệt",
                 EstimatedDeliveryDate = DateTime.Now.AddDays(3),
-                DiscountAmount = totals.TotalDiscount
+                DiscountAmount = totals.TotalDiscount,
+                VoucherId = appliedVoucher?.VoucherID // Gán VoucherId nếu có
             };
         }
 
@@ -275,6 +313,9 @@ namespace WebBanHang_KhoaLuan.Controllers
         private void ClearCart()
         {
             HttpContext.Session.Remove("Cart");
+            HttpContext.Session.Remove("AppliedVoucher");
+            HttpContext.Session.Remove("AppliedVoucherProducts");
+            Response.Cookies.Delete("VoucherCode");
         }
 
         private async Task SendConfirmationEmail(OrderModel orderItem, (string UserEmail, string UserName, AppUserModel User) userInfo, List<CartItemModel> cartItems)
@@ -286,7 +327,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                                              .Replace("{{OrderCode}}", orderItem.OrderCode)
                                              .Replace("{{TotalAmount}}", orderItem.TotalAmount.ToString("N0"))
                                              .Replace("{{PhoneNumber}}", orderItem.PhoneNumber)
-                                             .Replace("{{Address}}", orderItem.Address);
+                                             .Replace("{{Address}}", orderItem.Address)
+                                         
+                                             .Replace("{{VoucherCode}}", orderItem.VoucherCode ?? "Không áp dụng");
 
             var cartItemsHtml = string.Join("", cartItems.Select(cart =>
                 $"<tr><td>{cart.ProductName}</td><td>{cart.Quantity}</td><td>{cart.Price:N0} VND</td></tr>"));

@@ -593,6 +593,44 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.DiscountModel", b =>
+                {
+                    b.Property<int>("DiscountID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DiscountID"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DiscountEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DiscountPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("DiscountStartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductVariantID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("DiscountID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("ProductVariantID");
+
+                    b.ToTable("Discounts");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteModel", b =>
                 {
                     b.Property<int>("FavoriteID")
@@ -618,6 +656,69 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("Favorites");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.InventoryTransactionModel", b =>
+                {
+                    b.Property<int>("TransactionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TransactionID"));
+
+                    b.Property<decimal>("CapitalPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmployeeID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductVariantID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StockQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SupplierID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TransactionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TransactionType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("TransactionID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("ProductVariantID");
+
+                    b.HasIndex("SupplierID");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("InventoryTransactions");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.MessageModel", b =>
@@ -692,6 +793,9 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<int?>("VoucherId")
+                        .HasColumnType("int");
+
                     b.HasKey("OrderDetailId");
 
                     b.HasIndex("CommentID");
@@ -705,6 +809,8 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasIndex("RatingID");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("VoucherId");
 
                     b.ToTable("OrderDetails");
                 });
@@ -779,9 +885,14 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<string>("VoucherCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("VoucherId")
+                        .HasColumnType("int");
+
                     b.HasKey("OrderId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("VoucherId");
 
                     b.ToTable("Orders");
                 });
@@ -833,9 +944,6 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<int>("BrandID")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("CapitalPrice")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("CategoryID")
                         .HasColumnType("int");
 
@@ -845,15 +953,6 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("DiscountEndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal?>("DiscountPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTime?>("DiscountStartDate")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("Image")
                         .HasColumnType("nvarchar(max)");
@@ -1153,6 +1252,46 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("Sliders");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.SupplierModel", b =>
+                {
+                    b.Property<int>("SupplierID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierID"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SupplierName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SupplierID");
+
+                    b.ToTable("Suppliers");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.UserSpinTicketModel", b =>
                 {
                     b.Property<int>("ID")
@@ -1433,6 +1572,23 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.DiscountModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "Product")
+                        .WithMany("Discounts")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductVariantModel", "ProductVariant")
+                        .WithMany()
+                        .HasForeignKey("ProductVariantID");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductVariant");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.FavoriteModel", b =>
                 {
                     b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "Product")
@@ -1448,6 +1604,35 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.InventoryTransactionModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.ProductModel", "ProductVariant")
+                        .WithMany()
+                        .HasForeignKey("ProductVariantID");
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.SupplierModel", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierID");
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductVariant");
+
+                    b.Navigation("Supplier");
 
                     b.Navigation("User");
                 });
@@ -1493,6 +1678,10 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .WithMany()
                         .HasForeignKey("UserId");
 
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherId");
+
                     b.Navigation("Comment");
 
                     b.Navigation("Product");
@@ -1502,6 +1691,8 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("Rating");
 
                     b.Navigation("User");
+
+                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.OrderModel", b =>
@@ -1510,7 +1701,13 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .WithMany()
                         .HasForeignKey("UserId");
 
+                    b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
+                        .WithMany()
+                        .HasForeignKey("VoucherId");
+
                     b.Navigation("User");
+
+                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.ProductImageModel", b =>
@@ -1648,6 +1845,8 @@ namespace WebBanHang_KhoaLuan.Migrations
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.ProductModel", b =>
                 {
                     b.Navigation("Comments");
+
+                    b.Navigation("Discounts");
 
                     b.Navigation("ProductImages");
 

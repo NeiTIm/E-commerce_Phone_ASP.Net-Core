@@ -406,18 +406,18 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
         }
 
-        public async Task<IActionResult> DiscountedProducts()
-        {
-            // Lấy danh sách tất cả các sản phẩm có DiscountPrice khác null và lớn hơn 0
-            var productsWithDiscount = await _dataContext.Products
-                .Where(p => p.DiscountPrice.HasValue && p.DiscountPrice.Value > 0)
-                .ToListAsync();
+        //public async Task<IActionResult> DiscountedProducts()
+        //{
+        //    // Lấy danh sách tất cả các sản phẩm có DiscountPrice khác null và lớn hơn 0
+        //    var productsWithDiscount = await _dataContext.Products
+        //        .Where(p => p.DiscountPrice.HasValue && p.DiscountPrice.Value > 0)
+        //        .ToListAsync();
 
-            // Truyền dữ liệu vào ViewBag
-            ViewBag.BestSellers = productsWithDiscount;
+        //    // Truyền dữ liệu vào ViewBag
+        //    ViewBag.BestSellers = productsWithDiscount;
 
-            return View();
-        }
+        //    return View();
+        //}
 
 
         //public void UpdateDiscountPrice(ProductModel product)

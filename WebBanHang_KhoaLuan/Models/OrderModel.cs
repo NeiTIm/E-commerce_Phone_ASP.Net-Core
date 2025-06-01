@@ -18,8 +18,13 @@ namespace WebBanHang_KhoaLuan.Models
         [StringLength(50)]
         public string? PaymentMethod { get; set; }
 
-        [ForeignKey("Voucher")]
-        public string? VoucherCode { get; set; }
+        // Mã voucher áp dụng cho toàn bộ đơn hàng
+        [ForeignKey("VoucherId")]
+        public int? VoucherId { get; set; }
+
+        // Mối quan hệ với VoucherModel
+        public VoucherModel? Voucher { get; set; }
+        public string? VoucherCode { get; set; }/// có vấn đề ở đây vì sẽ gây ra sự dư thừa dữ liệu, nhưng để tránh lỗi khi hiển thị voucher đã áp dụng trong đơn hàng
 
         [Required]
         [StringLength(100)]

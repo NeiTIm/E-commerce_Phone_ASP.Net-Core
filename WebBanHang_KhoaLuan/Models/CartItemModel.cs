@@ -21,7 +21,7 @@ namespace WebBanHang_KhoaLuan.Models
         public CartItemModel() { }
 
         // Constructor cho sản phẩm chính
-        public CartItemModel(ProductModel product)
+        public CartItemModel(ProductModel product, AppDbContext context)
         {
             if (product == null)
             {
@@ -30,55 +30,69 @@ namespace WebBanHang_KhoaLuan.Models
 
             ProductId = product.ProductID;
             ProductName = product.Name;
+            Image = product.Image; // Lấy hình ảnh sản phẩm chính
+            Quantity = 1; // Mặc định số lượng là 1 khi thêm vào giỏ
 
-            decimal price;
+            // Kiểm tra chương trình giảm giá từ DiscountModel
+            var activeDiscount = context.Discounts
+                .Where(d => d.ProductID == product.ProductID
+                            && d.DiscountStartDate <= DateTime.Now
+                            && d.DiscountEndDate >= DateTime.Now)
+                .OrderByDescending(d => d.CreatedDate)
+                .FirstOrDefault();
 
-            // Kiểm tra giảm giá sản phẩm
-            if (product.Price == product.DiscountPrice)
+            if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue)
             {
-                // Nếu Price và DiscountPrice bằng nhau, lấy Price
-                price = product.Price;
-                Discount = 0;  // Nếu không có giảm giá, Discount = 0
+                Price = activeDiscount.DiscountPrice.Value; // Ép kiểu rõ ràng
+                Discount = product.Price - activeDiscount.DiscountPrice.Value;
             }
             else
             {
-                // Nếu DiscountPrice có giá trị, lấy DiscountPrice, nếu không thì lấy 0
-                price = product.DiscountPrice.HasValue && product.DiscountPrice.Value > 0
-                    ? product.DiscountPrice.Value
-                    : product.Price;
-
-                Discount = product.Price - price;  // Tính toán giảm giá nếu có
+                Price = product.Price;
+                Discount = 0;
             }
-
-            Price = price;
-            Quantity = 1;  // Mặc định số lượng là 1 khi thêm vào giỏ
-            Image = product.Image;  // Lấy hình ảnh sản phẩm chính
         }
 
-
-
-        // Constructor cho biến thể
         // Constructor cho biến thể
         public CartItemModel(ProductVariantModel variant, AppDbContext context)
         {
-            // Sử dụng thông tin của sản phẩm chính từ variant (sản phẩm chính đã được liên kết với biến thể)
-            var product = variant.Product; // Đảm bảo rằng Product đã được nạp từ trước, có thể sử dụng eager loading
             if (variant == null)
             {
                 throw new ArgumentNullException(nameof(variant), "Variant cannot be null");
             }
 
+            // Sử dụng thông tin của sản phẩm chính từ variant
+            var product = variant.Product; // Đảm bảo Product đã được nạp
+            if (product == null)
+            {
+                throw new InvalidOperationException("Product information is missing for the variant");
+            }
+
             ProductId = variant.ProductID;
             ProductName = $"{product.Name} - {variant.VariantName}"; // Tên sản phẩm + tên biến thể
-
-            // Kiểm tra giá của biến thể
-            Price = variant.VariantPrice;
-
-            Quantity = 1;  // Mặc định số lượng là 1 khi thêm vào giỏ
+            VariantId = variant.VariantID; // Lưu ID biến thể
             VariantImage = variant.ImageURL; // Lấy hình ảnh biến thể
+            Quantity = 1; // Mặc định số lượng là 1 khi thêm vào giỏ
 
-            VariantId = variant.VariantID; // Lưu ID biến thể vào giỏ hàng
+            // Kiểm tra chương trình giảm giá cho biến thể từ DiscountModel
+            var activeDiscount = context.Discounts
+                .Where(d => d.ProductID == variant.ProductID
+                            && d.ProductVariantID == variant.VariantID
+                            && d.DiscountStartDate <= DateTime.Now
+                            && d.DiscountEndDate >= DateTime.Now)
+                .OrderByDescending(d => d.CreatedDate)
+                .FirstOrDefault();
+
+            if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue)
+            {
+                Price = activeDiscount.DiscountPrice.Value; // decimal, không cần ép kiểu
+                Discount = variant.VariantPrice - activeDiscount.DiscountPrice.Value; // Tính giảm giá
+            }
+            else
+            {
+                Price = variant.VariantPrice; // Giá gốc của biến thể
+                Discount = 0; // Không có giảm giá
+            }
         }
-        
     }
 }

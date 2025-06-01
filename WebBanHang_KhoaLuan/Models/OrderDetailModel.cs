@@ -42,5 +42,12 @@ namespace WebBanHang_KhoaLuan.Models
         public RatingModel? Rating { get; set; }
         public CommentModel? Comment { get; set; }
         public WarrantyModel? Warranty { get; set; }
+
+        // Mối quan hệ với VoucherModel (Voucher có thể áp dụng cho sản phẩm này)
+        [ForeignKey("VoucherId")]
+        public int? VoucherId { get; set; }
+
+        public VoucherModel? Voucher { get; set; }  // Voucher áp dụng cho sản phẩm trong chi tiết đơn hàng
+
     }
 }

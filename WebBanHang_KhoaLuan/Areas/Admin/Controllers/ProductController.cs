@@ -1,10 +1,11 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
-
+using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
 
@@ -17,10 +18,14 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
     {
         private readonly AppDbContext _dataContext;
         private readonly IWebHostEnvironment _webHostEnviroment;
-        public ProductController(AppDbContext context, IWebHostEnvironment webHostEnvironment)
+        private readonly UserManager<AppUserModel> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
+        public ProductController(AppDbContext context, IWebHostEnvironment webHostEnvironment, UserManager<AppUserModel> userManager, RoleManager<IdentityRole> roleManager)
         {
             _dataContext = context;
             _webHostEnviroment = webHostEnvironment;
+            _userManager = userManager;
+            _roleManager = roleManager;
         }
 
         //// Action để hiển thị thông số kỹ thuật sản phẩm
@@ -164,33 +169,139 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 
 
 
-        [HttpGet]
-        public async Task<IActionResult> AddQuantity(int Id)
+        [Route("Admin/Product/AddQuantity/{Id?}")]
+        public async Task<IActionResult> AddQuantity(int? Id,
+      [Bind("ProductID,Quantity,Reason,SupplierID,CapitalPrice")] InventoryTransactionModel model = null)
         {
-            var productbyquantity = await _dataContext.ProductQuantities.Where(pq => pq.ProductId == Id).ToListAsync();
-            ViewBag.Id = Id;
-            ViewBag.ProductByQuantity = productbyquantity;
+            // Bỏ qua ModelState validation cho các trường không binding
+            ModelState.Remove("User");
+            ModelState.Remove("Product");
+            ModelState.Remove("ProductVariant");
+            ModelState.Remove("TransactionType");
+            ModelState.Remove("EmployeeID");
+            ModelState.Remove("TransactionDate");
 
-            return View();
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult StoreProductQuantity(ProductQuantityModel productQuantityModel)
-        {
-            var product = _dataContext.Products.Find(productQuantityModel.ProductId);
-            if (product == null)
+            // Khai báo biến dùng chung
+            Dictionary<string, string> userNames = new Dictionary<string, string>();
+            List<InventoryTransactionModel> transactions;
+
+            // Xử lý GET request
+            if (HttpContext.Request.Method == "GET")
             {
-                return NotFound();
+                if (!Id.HasValue)
+                {
+                    TempData["error"] = "Thiếu thông tin sản phẩm!";
+                    return RedirectToAction("Index");
+                }
+
+                var product = await _dataContext.Products.FindAsync(Id.Value);
+                if (product == null)
+                {
+                    TempData["error"] = "Sản phẩm không tồn tại!";
+                    return RedirectToAction("Index");
+                }
+
+                // Lấy các giao dịch nhập kho liên quan đến sản phẩm
+                transactions = await _dataContext.InventoryTransactions
+                    .Where(t => t.ProductID == Id.Value && t.TransactionType == "in")
+                    .Include(t => t.Supplier)
+                    .ToListAsync();
+
+                // Lấy tên người dùng từ bảng Users dựa trên EmployeeID
+                foreach (var transaction in transactions)
+                {
+                    var user = await _dataContext.Users
+                        .Where(u => u.Id == transaction.EmployeeID)
+                        .FirstOrDefaultAsync();
+
+                    userNames[transaction.EmployeeID] = user?.UserName ?? "Không có UserName";
+                }
+
+                ViewBag.Id = Id.Value;
+                ViewBag.Transactions = transactions;
+                ViewBag.Suppliers = await _dataContext.Suppliers.ToListAsync();
+                ViewBag.UserNames = userNames;
+
+                return View(new InventoryTransactionModel { ProductID = Id.Value });
             }
-            product.Quantity += productQuantityModel.Quantity;
-            productQuantityModel.Quantity = productQuantityModel.Quantity;
-            productQuantityModel.ProductId = productQuantityModel.ProductId;
-            productQuantityModel.DateCreated = DateTime.Now;
-            _dataContext.Add(productQuantityModel);
-            _dataContext.SaveChangesAsync();
-            TempData["Success"] = " Thêm số lượng sản phẩm thành công";
-            return RedirectToAction("AddQuantity", "Product", new { Id = productQuantityModel.ProductId });
+
+            // Xử lý POST request
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    // Gán các giá trị mặc định cho các trường không có trong form
+                    model.TransactionType = "in";
+                    model.EmployeeID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    model.TransactionDate = DateTime.Now;
+                    model.CreatedDate = DateTime.Now;
+                    model.UpdatedDate = DateTime.Now;
+
+                    // Kiểm tra sản phẩm tồn tại
+                    var product = await _dataContext.Products.FindAsync(model.ProductID);
+                    if (product == null)
+                    {
+                        TempData["error"] = "Sản phẩm không tồn tại!";
+                        return RedirectToAction("AddQuantity", new { Id = model.ProductID });
+                    }
+
+                    // Lưu giao dịch vào database
+                    _dataContext.InventoryTransactions.Add(model);
+
+                    // Cập nhật số lượng tồn kho
+                    product.Quantity += model.Quantity;
+                    _dataContext.Products.Update(product);
+
+                    await _dataContext.SaveChangesAsync();
+
+                    TempData["success"] = "Thêm số lượng sản phẩm thành công!";
+                    return RedirectToAction("Index", "Product", new { area = "Admin" });
+                }
+                catch (Exception ex)
+                {
+                    TempData["error"] = $"Có lỗi xảy ra: {ex.Message}";
+                }
+            }
+            else
+            {
+                var errors = ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage);
+
+                TempData["error"] = $"Lỗi dữ liệu: {string.Join(", ", errors)}";
+            }
+
+            // Nếu POST có lỗi, load lại dữ liệu cần thiết cho view
+            transactions = await _dataContext.InventoryTransactions
+                .Where(t => t.ProductID == model.ProductID && t.TransactionType == "in")
+                .Include(t => t.Supplier)
+                .ToListAsync();
+
+            // Làm mới dictionary userNames
+            userNames.Clear();
+            foreach (var transaction in transactions)
+            {
+                var user = await _dataContext.Users
+                    .Where(u => u.Id == transaction.EmployeeID)
+                    .FirstOrDefaultAsync();
+                userNames[transaction.EmployeeID] = user?.UserName ?? "Không có UserName";
+            }
+
+            ViewBag.Id = model.ProductID;
+            ViewBag.Transactions = transactions;
+            ViewBag.Suppliers = await _dataContext.Suppliers.ToListAsync();
+            ViewBag.UserNames = userNames;
+
+            return View(model);
         }
+
+
+
+
+
+
+
+
         public async Task<IActionResult> Index(int pg = 1)
         {
             // Lấy danh sách sản phẩm từ cơ sở dữ liệu, bao gồm Category và Brand
@@ -363,7 +474,7 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                         existingProduct.Name = product.Name;
                         existingProduct.Description = product.Description;
                         existingProduct.Price = product.Price;
-                        existingProduct.DiscountPrice = product.DiscountPrice;
+                        //existingProduct.DiscountPrice = product.DiscountPrice;
                         existingProduct.CategoryID = product.CategoryID;
                         existingProduct.BrandID = product.BrandID;
                         existingProduct.UpdatedDate = DateTime.Now;

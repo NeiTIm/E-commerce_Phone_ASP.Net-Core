@@ -29,7 +29,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             _userManager = userManager;
            
         }
-        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers, List<ProductModel> TopDiscountedProducts)> GetPaginatedData(
+        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers/*, List<ProductModel> TopDiscountedProducts*/)> GetPaginatedData(
       IQueryable<ProductModel> query, int pg = 1, int pageSize = 6)
         {
             // Đảm bảo số trang không nhỏ hơn 1
@@ -65,26 +65,26 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Take(12)
                 .ToListAsync();
             // Lấy tất cả sản phẩm, bao gồm cả những sản phẩm có DiscountPrice null hoặc bằng 0
-            var allDiscountedProducts = await _dataContext.Products
-               .Where(p => (p.DiscountPrice.HasValue && p.DiscountPrice.Value > p.Price) || !p.DiscountPrice.HasValue || p.DiscountPrice.Value != 0) // Lấy các sản phẩm có DiscountPrice > Price hoặc DiscountPrice = null hoặc lớn 0
-                .Select(p => new
-                {
-                    Product = p,  // Lưu lại thông tin sản phẩm
-                    DiscountDifference = p.DiscountPrice.HasValue ? p.DiscountPrice.Value - p.Price : 0  // Nếu DiscountPrice có giá trị, tính chênh lệch, nếu không thì chênh lệch = 0
-                })
-                .OrderByDescending(p => p.DiscountDifference)  // Sắp xếp giảm dần theo mức giảm giá
-                .ToListAsync();
+            //var allDiscountedProducts = await _dataContext.Products
+            //   .Where(p => (p.DiscountPrice.HasValue && p.DiscountPrice.Value > p.Price) || !p.DiscountPrice.HasValue || p.DiscountPrice.Value != 0) // Lấy các sản phẩm có DiscountPrice > Price hoặc DiscountPrice = null hoặc lớn 0
+            //    .Select(p => new
+            //    {
+            //        Product = p,  // Lưu lại thông tin sản phẩm
+            //        DiscountDifference = p.DiscountPrice.HasValue ? p.DiscountPrice.Value - p.Price : 0  // Nếu DiscountPrice có giá trị, tính chênh lệch, nếu không thì chênh lệch = 0
+            //    })
+            //    .OrderByDescending(p => p.DiscountDifference)  // Sắp xếp giảm dần theo mức giảm giá
+            //    .ToListAsync();
 
-            // Lấy ALL sản phẩm có mức giảm giá lớn nhất
-            var topDiscountedProducts = allDiscountedProducts
-                .Take(Range.All) // Lấy 12 sản phẩm có mức giảm giá lớn nhất
-                .Select(p => p.Product) // Lấy lại thông tin sản phẩm
-                .ToList();
-
-
+            //// Lấy ALL sản phẩm có mức giảm giá lớn nhất
+            //var topDiscountedProducts = allDiscountedProducts
+            //    .Take(Range.All) // Lấy 12 sản phẩm có mức giảm giá lớn nhất
+            //    .Select(p => p.Product) // Lấy lại thông tin sản phẩm
+            //    .ToList();
 
 
-            return (products, pager, sliders, bestSellers, topDiscountedProducts);
+
+
+            return (products, pager, sliders, bestSellers/*, topDiscountedProducts*/);
         }
  
 
@@ -133,14 +133,14 @@ namespace WebBanHang_KhoaLuan.Controllers
                 }
             }
 
-            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers/*, topDiscountedProducts*/) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
-            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            //ViewBag.TopDiscountedProducts = topDiscountedProducts;
 
             return View(products);
         }
@@ -206,14 +206,14 @@ namespace WebBanHang_KhoaLuan.Controllers
                 }
             }
 
-            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers/*, topDiscountedProducts*/) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
-            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            //ViewBag.TopDiscountedProducts = topDiscountedProducts;
 
             return View("Sort", products);
         }
@@ -266,14 +266,14 @@ namespace WebBanHang_KhoaLuan.Controllers
                                           p.Brand.Name.ToLower().Contains(searchTerm));
             }
 
-            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers/*, topDiscountedProducts*/) = await GetPaginatedData(query, pg);
 
             // Truyền dữ liệu đến view
             ViewData["SearchTerm"] = searchTerm; // Đảm bảo giá trị này khớp với tham số đầu vào
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
-            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            //ViewBag.TopDiscountedProducts = topDiscountedProducts;
             return View("Search", products);
         }
         private async Task RecordSearchHistory(IdentityUser user, string searchTerm)

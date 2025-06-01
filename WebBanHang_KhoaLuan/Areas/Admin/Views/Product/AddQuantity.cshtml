@@ -1,4 +1,4 @@
-﻿@model ProductQuantityModel
+﻿@model WebBanHang_KhoaLuan.Models.InventoryTransactionModel
 @{
     ViewData["Title"] = "Thêm Số Lượng Sản Phẩm";
     var total_quantities = 0;
@@ -11,58 +11,101 @@
             <h4 class="mb-0">Thêm Số Lượng Sản Phẩm</h4>
         </div>
         <div class="card-body">
-            <form asp-action="StoreProductQuantity" asp-controller="Product" enctype="multipart/form-data">
-                <input type="hidden" name="ProductId" value="@ViewBag.Id" />
+            <form asp-action="AddQuantity" asp-controller="Product" asp-area="Admin" enctype="multipart/form-data" method="post">
+                <input type="hidden" asp-for="ProductID" />
 
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
                 <div class="mb-3">
-                    <label class="form-label">Số lượng</label>
-                    <input type="number" min="1" max="1000" value="1" asp-for="Quantity" class="form-control" />
+                    <label asp-for="Quantity" class="form-label">Số lượng</label>
+                    <input type="number" min="1" max="1000" value="1" asp-for="Quantity" class="form-control" required />
                     <span asp-validation-for="Quantity" class="text-danger"></span>
                 </div>
 
+                <div class="mb-3">
+                    <label asp-for="Reason" class="form-label">Lý do nhập kho</label>
+                    <input type="text" asp-for="Reason" class="form-control" />
+                    <span asp-validation-for="Reason" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SupplierID" class="form-label">Nhà cung cấp</label>
+                    <select asp-for="SupplierID" class="form-control">
+                        <option value="">-- Chọn nhà cung cấp --</option>
+                        @foreach (var supplier in ViewBag.Suppliers)
+                        {
+                            <option value="@supplier.SupplierID">@supplier.SupplierName</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SupplierID" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CapitalPrice" class="form-label">Giá vốn theo số lượng</label>
+                    <input type="number" step="0.01" min="0" asp-for="CapitalPrice" class="form-control" value="" />
+                    <span asp-validation-for="CapitalPrice" class="text-danger"></span>
+                </div>
+
+
                 <button type="submit" class="btn btn-success">Thêm</button>
-                <a asp-controller="Product" asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                <a asp-controller="Product" asp-action="Index" asp-area="Admin" class="btn btn-secondary">Quay lại</a>
             </form>
         </div>
     </div>
 
     <div class="card mt-4 shadow-sm">
         <div class="card-header bg-dark text-white">
-            <h4 class="mb-0">Lịch Sử Nhập Số Lượng</h4>
+            <h4 class="mb-0">Lịch Sử Nhập Kho</h4>
         </div>
         <div class="card-body">
             <table class="table table-bordered">
                 <thead class="table-light">
                     <tr>
                         <th>#</th>
-                        <th>Số lượng đã thêm</th>
+                        <th>Số lượng</th>
+                        <th>Giá vốn theo số lượng</th>
+                        <th>Nhà cung cấp</th>
+                        <th>Lý do</th>
+                        <th>Nhân viên</th>
                         <th>Ngày nhập</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (ViewBag.ProductByQuantity != null && ViewBag.ProductByQuantity.Count > 0)
+                    @if (ViewBag.Transactions != null && ViewBag.Transactions.Count > 0)
                     {
-                        @foreach (var productQuantity in ViewBag.ProductByQuantity)
+                        @foreach (var transaction in ViewBag.Transactions)
                         {
-                            total_quantities += productQuantity.Quantity;
+                            total_quantities += transaction.Quantity;
                             <tr>
                                 <td>@key</td>
-                                <td>@productQuantity.Quantity</td>
-                                <td>@productQuantity.DateCreated.ToString("dd/MM/yyyy")</td>
+                                <td>@transaction.Quantity</td>
+                                <td>@(transaction.CapitalPrice?.ToString("N2") ?? "N/A")</td>
+                                <td>@(transaction.Supplier?.SupplierName ?? "N/A")</td>
+                                <td>@(transaction.Reason ?? "N/A")</td>
+                                <td>
+                                    @if (ViewBag.UserNames != null && ViewBag.UserNames.ContainsKey(transaction.EmployeeID))
+                                    {
+                                        @ViewBag.UserNames[transaction.EmployeeID]  <!-- Hiển thị UserName từ ViewBag -->
+                                    }
+                                    else
+                                    {
+                                        @transaction.EmployeeID  <!-- Nếu không có UserName, hiển thị EmployeeID -->
+                                    }
+                                </td>
+                                <td>@transaction.TransactionDate.ToString("dd/MM/yyyy HH:mm:ss")</td>
+
                             </tr>
                             key++;
                         }
                         <tr class="table-info">
-                            <td colspan="2"><strong>Tổng số lượng:</strong></td>
+                            <td colspan="6"><strong>Tổng số lượng:</strong></td>
                             <td><strong>@total_quantities</strong></td>
                         </tr>
                     }
                     else
                     {
                         <tr>
-                            <td colspan="3" class="text-center text-muted">Chưa có số lượng nào được thêm.</td>
+                            <td colspan="7" class="text-center text-muted">Chưa có giao dịch nhập kho nào.</td>
                         </tr>
                     }
                 </tbody>
@@ -70,6 +113,15 @@
         </div>
     </div>
 </div>
+
 @section Scripts {
-    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script>
+        $(document).ready(function () {
+            $("#CapitalPrice").on("input", function () {
+                if ($(this).val() < 0) {
+                    $(this).val("");
+                }
+            });
+        });
+    </script>
 }

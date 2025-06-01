@@ -14,7 +14,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             _dataContext = context;
         }
 
-        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers, List<ProductModel> TopDiscountedProducts)> GetPaginatedData(
+        private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers/*, List<ProductModel> TopDiscountedProducts*/)> GetPaginatedData(
             IQueryable<ProductModel> query, int pg = 1, int pageSize = 6)
         {
             // Ensure page number is not less than 1
@@ -51,22 +51,22 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .ToListAsync();
 
             // Fetch top discounted products
-            var allDiscountedProducts = await _dataContext.Products
-                .Where(p => (p.DiscountPrice.HasValue && p.DiscountPrice.Value > 0 && p.DiscountPrice.Value < p.Price) || !p.DiscountPrice.HasValue)
-                .Select(p => new
-                {
-                    Product = p,
-                    DiscountDifference = p.DiscountPrice.HasValue ? p.Price - p.DiscountPrice.Value : 0
-                })
-                .OrderByDescending(p => p.DiscountDifference)
-                .ToListAsync();
+            //var allDiscountedProducts = await _dataContext.Products
+            //    .Where(p => (p.DiscountPrice.HasValue && p.DiscountPrice.Value > 0 && p.DiscountPrice.Value < p.Price) || !p.DiscountPrice.HasValue)
+            //    .Select(p => new
+            //    {
+            //        Product = p,
+            //        DiscountDifference = p.DiscountPrice.HasValue ? p.Price - p.DiscountPrice.Value : 0
+            //    })
+            //    .OrderByDescending(p => p.DiscountDifference)
+            //    .ToListAsync();
 
-            var topDiscountedProducts = allDiscountedProducts
-                .Take(12)
-                .Select(p => p.Product)
-                .ToList();
+            //var topDiscountedProducts = allDiscountedProducts
+            //    .Take(12)
+            //    .Select(p => p.Product)
+            //    .ToList();
 
-            return (products, pager, sliders, bestSellers, topDiscountedProducts);
+            return (products, pager, sliders, bestSellers /*, topDiscountedProducts*/);
         }
 
         public async Task<IActionResult> Index(int pg = 1, string slug = "", string sort_by = "", string startprice = "", string endprice = "")
@@ -123,7 +123,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
 
             // Get paginated data
-            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+            var (products, pager, sliders, bestSellers/*, topDiscountedProducts*/) = await GetPaginatedData(query, pg);
 
             // Pass data to view
             ViewBag.Slug = slug;
@@ -133,7 +133,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
             ViewBag.BestSellers = bestSellers;
-            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            //ViewBag.TopDiscountedProducts = topDiscountedProducts;
 
             return View(products);
         }

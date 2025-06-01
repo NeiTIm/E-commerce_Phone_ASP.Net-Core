@@ -20,5 +20,5 @@ public class UserVoucherModel
 
     public DateTime ReceivedDate { get; set; } = DateTime.Now;
 
-    public string Status { get; set; } = "Available"; // Used / Expired
+    public string Status { get; set; } = "Chưa sử dụng"; // Đã sử dụng / Hết hạn
 }
