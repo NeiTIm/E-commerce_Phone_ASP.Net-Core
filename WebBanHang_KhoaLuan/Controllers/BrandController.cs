@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
-
+///Test git merge conflict
 namespace WebBanHang_KhoaLuan.Controllers
 {
     public class BrandController : Controller
