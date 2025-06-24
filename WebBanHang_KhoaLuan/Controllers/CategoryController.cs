@@ -87,6 +87,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             // Base query for products in this category
             var query = _dataContext.Products
+                .Include(p => p.Discounts)
                 .Where(p => p.CategoryID == category.CategoryID)
                 .AsQueryable();
 

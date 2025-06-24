@@ -93,27 +93,32 @@
                                 </div>
                                 <div class="product-info">
                                     <h5 class="product-name">@item.Name</h5>
-                                   @*  <p class="product-price">
-                                        @if (item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0)
+                                    <p class="product-price">
+                                        @{
+                                            // Lấy chương trình giảm giá hiện tại đang áp dụng cho sản phẩm
+                                            var activeDiscount = item.Discounts?.FirstOrDefault(d => d.DiscountStartDate <= DateTime.Now && (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
+                                            // Tính giá cuối cùng
+                                            decimal finalPrice = activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0 ? activeDiscount.DiscountPrice.Value : item.Price;
+                                        }
+
+                                        @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
                                         {
+                                            // Hiển thị giá gốc bị gạch ngang và giá giảm
                                             <strong style="text-decoration: line-through;">
                                                 @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                            <strong class="text-success ms-2">
+                                                @finalPrice.ToString("#,##0 VNĐ")
                                             </strong>
                                         }
                                         else
                                         {
+                                            // Hiển thị giá gốc bình thường
                                             <strong>
                                                 @item.Price.ToString("#,##0 VNĐ")
                                             </strong>
                                         }
-                                    </p> *@
-                                   @*  <p class="product-price">
-                                        <small>
-                                            @(item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0
-                                                ? item.DiscountPrice.Value.ToString("#,##0 VNĐ")
-                                                : "")
-                                        </small>
-                                    </p> *@
+                                    </p>
 
 
                                     <p class="product-meta">Danh mục: @item.Category.Name</p>

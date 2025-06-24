@@ -126,28 +126,93 @@ namespace WebBanHang_KhoaLuan.Controllers
                     resultMessage = $"Bạn nhận được {selectedReward.Value} điểm thưởng!";
                     break;
 
+                //case "voucher":
+                //    var voucher = await _context.Vouchers
+                //        .FirstOrDefaultAsync(v => v.VoucherID == selectedReward.VoucherID && v.Status && v.Quantity > 0 && v.EndDate > DateTime.Now);
+                //    if (voucher != null)
+                //    {
+                //        var userVoucher = new UserVoucherModel
+                //        {
+                //            UserID = userId,
+                //            VoucherID = voucher.VoucherID,
+                //            ReceivedDate = DateTime.Now,
+                //            Status = "Chưa sử dụng"
+                //        };
+                //        _context.UserVouchers.Add(userVoucher);
+                //        voucher.Quantity -= 1;
+                //        spinLog.VoucherID = voucher.VoucherID;
+                //        resultMessage = $"Bạn nhận được voucher: {voucher.Code}!";
+                //    }
+                //    else
+                //    {
+                //        resultMessage = "Voucher đã hết hoặc không khả dụng, hãy thử lại!";
+                //        spinLog.RewardID = rewards.FirstOrDefault(r => r.RewardType == "none")?.ID;
+                //        segmentIndex = rewards.FindIndex(r => r.RewardType == "none");
+                //    }
+                //    break;
                 case "voucher":
                     var voucher = await _context.Vouchers
-                        .FirstOrDefaultAsync(v => v.VoucherID == selectedReward.VoucherID && v.Status && v.Quantity > 0 && v.EndDate > DateTime.Now);
+                        .FirstOrDefaultAsync(v => v.VoucherID == selectedReward.VoucherID
+                                               && v.Status
+                                               && v.Quantity > 0
+                                               && v.EndDate > DateTime.Now);
+
                     if (voucher != null)
                     {
-                        var userVoucher = new UserVoucherModel
+                        // Đếm số lần người dùng đã nhận voucher này
+                        int userVoucherCount = await _context.UserVouchers
+                            .CountAsync(uv => uv.UserID == userId && uv.VoucherID == voucher.VoucherID);
+
+                        if (userVoucherCount >= voucher.MaxUsagePerUser)
                         {
-                            UserID = userId,
-                            VoucherID = voucher.VoucherID,
-                            ReceivedDate = DateTime.Now,
-                            Status = "Available"
-                        };
-                        _context.UserVouchers.Add(userVoucher);
-                        voucher.Quantity -= 1;
-                        spinLog.VoucherID = voucher.VoucherID;
-                        resultMessage = $"Bạn nhận được voucher: {voucher.Code}!";
+                            resultMessage = $"Bạn đã nhận tối đa {voucher.MaxUsagePerUser} lần cho voucher \"{voucher.Code}\".";
+
+                            // Gán phần thưởng "none" nếu có, để đảm bảo giao diện xử lý đúng
+                            var noneReward = rewards.FirstOrDefault(r => r.RewardType == "none");
+                            if (noneReward != null)
+                            {
+                                spinLog.RewardID = noneReward.ID;
+                                segmentIndex = rewards.FindIndex(r => r.ID == noneReward.ID);
+                            }
+                            else
+                            {
+                                spinLog.RewardID = selectedReward.ID; // fallback nếu không có "none"
+                            }
+                        }
+                        else
+                        {
+                            var userVoucher = new UserVoucherModel
+                            {
+                                UserID = userId,
+                                VoucherID = voucher.VoucherID,
+                                ReceivedDate = DateTime.Now,
+                                Status = "Chưa sử dụng"
+                            };
+
+                            _context.UserVouchers.Add(userVoucher);
+                            voucher.Quantity -= 1;
+                            _context.Vouchers.Update(voucher);
+
+                            spinLog.VoucherID = voucher.VoucherID;
+                            spinLog.RewardID = selectedReward.ID;
+
+                            resultMessage = $"Bạn nhận được voucher: {voucher.Code}!";
+                        }
                     }
                     else
                     {
-                        resultMessage = "Voucher đã hết hoặc không khả dụng, hãy thử lại!";
-                        spinLog.RewardID = rewards.FirstOrDefault(r => r.RewardType == "none")?.ID;
-                        segmentIndex = rewards.FindIndex(r => r.RewardType == "none");
+                        resultMessage = "Voucher đã hết hoặc không còn khả dụng.";
+
+                        var noneReward = rewards.FirstOrDefault(r => r.RewardType == "none");
+                        if (noneReward != null)
+                        {
+                            spinLog.RewardID = noneReward.ID;
+                            segmentIndex = rewards.FindIndex(r => r.ID == noneReward.ID);
+                        }
+                        else
+                        {
+                            spinLog.RewardID = selectedReward.ID;
+                        }
                     }
                     break;
 

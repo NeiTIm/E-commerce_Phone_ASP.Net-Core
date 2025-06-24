@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="CapitalPrice" class="form-label">Giá vốn theo số lượng</label>
+                    <label asp-for="CapitalPrice" class="form-label">Giá vốn/1 sản phẩm</label>
                     <input type="number" step="0.01" min="0" asp-for="CapitalPrice" class="form-control" value="" />
                     <span asp-validation-for="CapitalPrice" class="text-danger"></span>
                 </div>
@@ -63,7 +63,8 @@
                     <tr>
                         <th>#</th>
                         <th>Số lượng</th>
-                        <th>Giá vốn theo số lượng</th>
+                        <th>Giá vốn/1 sản phẩm</th>
+                        <th>Tổng tiền</th>
                         <th>Nhà cung cấp</th>
                         <th>Lý do</th>
                         <th>Nhân viên</th>
@@ -76,10 +77,12 @@
                         @foreach (var transaction in ViewBag.Transactions)
                         {
                             total_quantities += transaction.Quantity;
+                            decimal totalCapitalPrice = (transaction.Quantity * (transaction.CapitalPrice ?? 0)); // Tính giá vốn cho tổng lần nhập
                             <tr>
                                 <td>@key</td>
                                 <td>@transaction.Quantity</td>
                                 <td>@(transaction.CapitalPrice?.ToString("N2") ?? "N/A")</td>
+                                <td>@totalCapitalPrice.ToString("N2")</td> <!-- Hiển thị giá vốn cho tổng lần nhập -->
                                 <td>@(transaction.Supplier?.SupplierName ?? "N/A")</td>
                                 <td>@(transaction.Reason ?? "N/A")</td>
                                 <td>
@@ -93,7 +96,6 @@
                                     }
                                 </td>
                                 <td>@transaction.TransactionDate.ToString("dd/MM/yyyy HH:mm:ss")</td>
-
                             </tr>
                             key++;
                         }
@@ -109,6 +111,7 @@
                         </tr>
                     }
                 </tbody>
+
             </table>
         </div>
     </div>

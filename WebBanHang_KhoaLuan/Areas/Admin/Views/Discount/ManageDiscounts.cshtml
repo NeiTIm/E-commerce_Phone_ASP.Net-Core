@@ -1,0 +1,82 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+@{
+    ViewData["Title"] = "Quản lý giảm giá cho sản phẩm: " + Model.Name;
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary mb-3"><i class="fa fa-tag"></i> Quản lý giảm giá cho sản phẩm:⁠</h3>
+    <h5 class="mb-3">Sản phẩm: @Model.Name</h5>
+    <h5 class="mb-3">Giá gốc: @Model.Price.ToString("#,## VNĐ")</h5>
+    <!-- Form thêm chương trình giảm giá mới -->
+    <div class="card mb-4">
+        <div class="card-header">
+            Thêm chương trình giảm giá mới
+        </div>
+        <div class="card-body">
+            <form asp-action="AddDiscount" asp-controller="Discount" method="post">
+                <input type="hidden" name="ProductID" value="@Model.ProductID" />
+                <div class="form-group mb-3">
+                    <label for="DiscountPrice">Giá giảm (VNĐ)</label>
+                    <input type="number"  class="form-control" id="DiscountPrice" name="DiscountPrice" required />
+                </div>
+                <div class="form-group mb-3">
+                    <label for="DiscountStartDate">Ngày bắt đầu</label>
+                    <input type="datetime-local" class="form-control" id="DiscountStartDate" name="DiscountStartDate" required />
+                </div>
+                <div class="form-group mb-3">
+                    <label for="DiscountEndDate">Ngày kết thúc</label>
+                    <input type="datetime-local" class="form-control" id="DiscountEndDate" name="DiscountEndDate" />
+                </div>
+                <button type="submit" class="btn btn-success"><i class="fa fa-plus"></i> Thêm giảm giá</button>
+                <a asp-action="Index" asp-controller="Product" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách chương trình giảm giá -->
+    <div class="table-responsive">
+        <table class="table">
+            <thead class="bg-primary text-white text-center">
+                <tr>
+                    <th>ID</th>
+                    <th>Giá giảm (VNĐ)</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Ngày kết thúc</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var discount in Model.Discounts)
+                {
+                    <tr>
+                        <td class="text-center">@discount.DiscountID</td>
+                        <td class="text-end">
+                            @(discount.DiscountPrice.HasValue
+                                ? discount.DiscountPrice.Value.ToString("#,## VNĐ")
+                                : "Chưa có giá")
+                        </td>
+                        <td class="text-center">@discount.DiscountStartDate?.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-center">@(discount.DiscountEndDate?.ToString("dd/MM/yyyy HH:mm") ?? "Không xác định")</td>
+                        <td class="text-center">
+                            @{
+                                bool isActive = discount.DiscountStartDate <= DateTime.Now && (discount.DiscountEndDate == null || discount.DiscountEndDate >= DateTime.Now);
+                            }
+                            <span class="@(isActive ? "text-success" : "text-danger")">
+                                @(isActive ? "Đang hoạt động" : "Không hoạt động")
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="EditDiscount" asp-controller="Discount" asp-route-id="@discount.DiscountID" class="btn btn-primary btn-sm">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a asp-action="DeleteDiscount" asp-controller="Discount" asp-route-id="@discount.DiscountID" class="btn btn-danger btn-sm confirmDeletion">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

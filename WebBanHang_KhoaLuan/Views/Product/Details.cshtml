@@ -75,6 +75,10 @@
                             <div class="product-info">
                                 <h1 class="product-title">@Model.Name</h1>
                                 <p class="product-price">@Model.Price.ToString("#,##0 VNĐ")</p>
+                                <p class="product-price">
+                                    @(Model.Discounts.FirstOrDefault(d => d.DiscountPrice.HasValue && d.DiscountPrice > 0)?.DiscountPrice.Value.ToString("#,##0 VNĐ") ?? "Không có giảm giá")
+                                </p>
+
                                 <div class="product-meta">
                                     <p><strong>Thương hiệu:</strong> @Model.Brand?.Name</p>
                                     <p><strong>Danh mục:</strong> @Model.Category?.Name</p>

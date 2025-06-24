@@ -261,7 +261,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                     };
 
                     _dataContext.Add(warranty);
+
                 }
+
                 else
                 {
                     var product = await _dataContext.Products
@@ -308,6 +310,25 @@ namespace WebBanHang_KhoaLuan.Controllers
 
                 await _dataContext.SaveChangesAsync();
             }
+            // 🎯 Cập nhật 1 bản ghi UserVoucher duy nhất thành "Đã sử dụng" nếu có
+            if (orderItem.VoucherId.HasValue)
+            {
+                var userVoucher = await _dataContext.UserVouchers
+                    .Where(uv => uv.UserID == user.Id
+                              && uv.VoucherID == orderItem.VoucherId
+                              && uv.Status == "Chưa sử dụng")
+                    .OrderBy(uv => uv.ReceivedDate) // Ưu tiên bản ghi cũ nhất
+                    .FirstOrDefaultAsync();
+
+                if (userVoucher != null)
+                {
+                    userVoucher.Status = "Đã sử dụng";
+                    _dataContext.Update(userVoucher);
+                    await _dataContext.SaveChangesAsync();
+                }
+            }
+
+
         }
 
         private void ClearCart()
@@ -328,7 +349,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                                              .Replace("{{TotalAmount}}", orderItem.TotalAmount.ToString("N0"))
                                              .Replace("{{PhoneNumber}}", orderItem.PhoneNumber)
                                              .Replace("{{Address}}", orderItem.Address)
-                                         
+
                                              .Replace("{{VoucherCode}}", orderItem.VoucherCode ?? "Không áp dụng");
 
             var cartItemsHtml = string.Join("", cartItems.Select(cart =>

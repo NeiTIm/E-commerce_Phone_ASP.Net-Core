@@ -17,11 +17,11 @@ namespace WebBanHang_KhoaLuan.Models
         [Required(ErrorMessage = "Yêu cầu nhập giá giảm")]
         [Column(TypeName = "decimal(18,2)")]
         public decimal? DiscountPrice { get; set; }
-
+        [Required(ErrorMessage = "Yêu cầu nhập ngày bắt đầu")]
         public DateTime? DiscountStartDate { get; set; } // Ngày bắt đầu giảm giá
-
+        [Required(ErrorMessage = "Yêu cầu nhập ngày kết thúc")]
         public DateTime? DiscountEndDate { get; set; } // Ngày kết thúc giảm giá
-
+         [Required]
         public DateTime CreatedDate { get; set; } = DateTime.Now; // Ngày tạo chương trình giảm giá
 
         public DateTime? UpdatedDate { get; set; } // Ngày cập nhật chương trình giảm giá

@@ -1,0 +1,31 @@
+﻿@model DiscountModel
+@{
+    ViewData["Title"] = "Chỉnh sửa chương trình giảm giá";
+}
+
+<div class="container mt-4">
+    <h3 class="text-primary mb-3"><i class="fa fa-tag"></i> Chỉnh sửa chương trình giảm giá</h3>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="EditDiscount" asp-controller="Discount" method="post">
+                <input type="hidden" name="DiscountID" value="@Model.DiscountID" />
+                <input type="hidden" name="ProductID" value="@Model.ProductID" />
+                <div class="form-group mb-3">
+                    <label for="DiscountPrice">Giá giảm (VNĐ)</label>
+                    <input type="number"  class="form-control" id="DiscountPrice" name="DiscountPrice" value="@Model.DiscountPrice" required />
+                </div>
+                <div class="form-group mb-3">
+                    <label for="DiscountStartDate">Ngày bắt đầu</label>
+                    <input type="datetime-local" class="form-control" id="DiscountStartDate" name="DiscountStartDate" value="@Model.DiscountStartDate?.ToString("yyyy-MM-ddTHH:mm")" required />
+                </div>
+                <div class="form-group mb-3">
+                    <label for="DiscountEndDate">Ngày kết thúc</label>
+                    <input type="datetime-local" class="form-control" id="DiscountEndDate" name="DiscountEndDate" value="@(Model.DiscountEndDate?.ToString("yyyy-MM-ddTHH:mm"))" />
+                </div>
+                <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Lưu</button>
+                <a asp-action="ManageDiscounts" asp-controller="Discount" asp-route-Id="@Model.ProductID" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,13 +1,6 @@
 ﻿@model IEnumerable<ProductModel>
 @{
     ViewData["title"] = "Danh sách sản phẩm";
-    Paginate pager = new Paginate();
-    int pageNo = 0;
-    if (ViewBag.Pager != null)
-    {
-        pager = ViewBag.Pager;
-        pageNo = pager.CurrentPage;
-    }
 }
 
 <div class="container mt-4">
@@ -17,17 +10,15 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table" id="my-table">
+        <table class="table table-bordered table-striped" id="my-table">
             <thead class="bg-primary text-white text-center">
                 <tr>
                     <th>ID</th>
                     <th>Tên sản phẩm</th>
-                  
                     <th>Số lượng</th>
                     <th>Đã bán</th>
                     <th>Giá</th>
-                    <th>Giá đang bán</th>
-                    <th>Giá vốn</th>
+                    <th>Giảm giá</th>
                     <th>Hình ảnh</th>
                     <th>Video</th>
                     <th>Biến thể</th>
@@ -41,7 +32,6 @@
                     <tr>
                         <td class="text-center">@item.ProductID</td>
                         <td>@item.Name</td>
-                       
                         <td class="text-center">
                             <b>@item.Quantity</b>
                             <br />
@@ -51,27 +41,39 @@
                         </td>
                         <td class="text-center fw-bold text-success">@item.SoldQuantity</td>
                         <td class="text-end text-danger">@item.Price.ToString("#,##0 VNĐ")</td>
-                    @*     <td class="text-end text-danger">
-                            @(item.DiscountPrice.HasValue ? item.DiscountPrice.Value.ToString("#,##0 VNĐ") : "Chưa có giá")
-                        </td>
                         <td class="text-end text-danger">
-                            @(item.CapitalPrice.HasValue ? item.CapitalPrice.Value.ToString("#,##0 VNĐ") : "Chưa có giá")
-                        </td> *@
+                            @{
+                                // Lấy chương trình giảm giá hiện tại đang áp dụng cho sản phẩm
+                                var activeDiscount = item.Discounts?.FirstOrDefault(d => d.DiscountStartDate <= DateTime.Now && (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
+                            }
+
+                            @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue)
+                            {
+                                // Hiển thị giá sau giảm
+                                var discountedPrice =  activeDiscount.DiscountPrice.Value;
+                                <span class="text-success ms-2">@discountedPrice.ToString("#,##0 VNĐ")</span>
+                            }
+                            else
+                            {
+                                // Nếu không có giảm giá, hiển thị giá gốc
+                                <span class="text-success">@item.Price.ToString("#,##0 VNĐ")</span>
+                            }
+
+                            <!-- Nút quản lý giảm giá -->
+                            <a asp-action="ManageDiscounts" class="btn btn-warning btn-sm ms-2" asp-controller="Discount" asp-route-Id="@item.ProductID">
+                                <i class="fa fa-tag"></i> Giảm giá
+                            </a>
+                        </td>
                         <td class="text-center">
                             <div class="d-flex justify-content-center flex-column align-items-center">
-                                <!-- Liên kết đến trang thêm hình ảnh -->
                                 <a asp-action="AddImages" class="btn btn-info btn-sm mb-1" asp-controller="Product" asp-route-id="@item.ProductID">
                                     <i class="fa fa-image"></i> Thêm ảnh
                                 </a>
-                                <!-- Hiển thị hình ảnh sản phẩm -->
-                                
-                                <!-- Liên kết đến trang xem hình ảnh -->
                                 <a asp-action="ViewImages" class="btn btn-info btn-sm" asp-controller="Product" asp-route-id="@item.ProductID">
-                                   <img src="~/media/products/@item.Image" width="40px" height="40px" class="rounded shadow-sm mb-2" />
+                                    <img src="~/media/products/@item.Image" width="40px" height="40px" class="rounded shadow-sm mb-2" />
                                 </a>
                             </div>
                         </td>
-
                         <td class="text-center">
                             @if (!string.IsNullOrEmpty(item.VideoUrl))
                             {
@@ -85,13 +87,11 @@
                             }
                         </td>
                         <td class="text-center">
-                            <!-- Liên kết đến trang xem biến thể của sản phẩm -->
                             <a asp-action="Variants" class="btn btn-warning btn-sm" asp-controller="Product" asp-route-id="@item.ProductID">
                                 <i class="fa fa-cogs"></i> Xem biến thể
                             </a>
                         </td>
                         <td>
-                            <!-- Nút Xem thông số kỹ thuật -->
                             <a asp-action="ViewSpecifications" class="btn btn-info btn-sm" asp-controller="Product" asp-route-Id="@item.ProductID">
                                 <i class="fa fa-info-circle"></i> Xem thông số
                             </a>
@@ -103,7 +103,6 @@
                             <a asp-action="Delete" class="btn btn-danger btn-sm confirmDeletion" asp-controller="Product" asp-route-Id="@item.ProductID">
                                 <i class="fa fa-trash"></i>
                             </a>
-                           
                         </td>
                     </tr>
                 }
@@ -111,4 +110,83 @@
         </table>
     </div>
 </div>
-<partial name="_PaginPartial" model="@pager" />
+
+@section Scripts {
+    <!-- Thêm thư viện jQuery (nếu chưa có) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Thêm CSS và JS cho DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Thêm các plugin cho nút xuất dữ liệu (Excel, PDF, Print) -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo DataTable cho bảng #my-table
+            $('#my-table').DataTable({
+                // Cấu hình ngôn ngữ (tiếng Việt)
+                language: {
+                    "lengthMenu": "Hiển thị _MENU_ sản phẩm mỗi trang",
+                    "zeroRecords": "Không tìm thấy sản phẩm nào",
+                    "info": "Hiển thị trang _PAGE_ trong _PAGES_",
+                    "infoEmpty": "Không có sản phẩm nào",
+                    "infoFiltered": "(lọc từ _MAX_ sản phẩm)",
+                    "search": "Tìm kiếm:",
+                    "paginate": {
+                        "first": "Đầu",
+                        "last": "Cuối",
+                        "next": "Tiếp",
+                        "previous": "Trước"
+                    }
+                },
+                // Bật các tính năng
+                paging: true, // Phân trang
+                searching: true, // Tìm kiếm
+                ordering: true, // Sắp xếp
+                info: true, // Thông tin trang
+                responsive: true, // Responsive
+                // Cấu hình các nút xuất dữ liệu
+                dom: 'Bfrtip',
+                buttons: [
+                    {
+                        extend: 'copy',
+                        text: 'Sao chép',
+                        className: 'btn btn-secondary'
+                    },
+                    {
+                        extend: 'excel',
+                        text: 'Xuất Excel',
+                        className: 'btn btn-success'
+                    },
+                    {
+                        extend: 'pdf',
+                        text: 'Xuất PDF',
+                        className: 'btn btn-danger'
+                    },
+                    {
+                        extend: 'print',
+                        text: 'In',
+                        className: 'btn btn-info'
+                    }
+                ],
+                // Định dạng cột
+                columnDefs: [
+                    { targets: [0, 2, 3, 6, 7, 8, 9, 10], searchable: false }, // Không tìm kiếm trên các cột này
+                    { targets: [0, 2, 3, 6, 7, 8, 9, 10], orderable: false } // Không sắp xếp trên các cột này
+                ]
+            });
+
+         
+        });
+    </script>
+}

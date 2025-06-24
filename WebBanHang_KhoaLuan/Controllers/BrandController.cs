@@ -36,6 +36,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             var products = await query
                 .Include(p => p.Category)
                 .Include(p => p.Brand)
+                .Include(p => p.Discounts)
                 .Skip(recSkip)
                 .Take(pager.PageSize)
                 .ToListAsync();
@@ -87,6 +88,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             // Base query for products in this category
             var query = _dataContext.Products
+                .Include(p => p.Discounts)
                 .Where(p => p.BrandID == category.BrandID)
                 .AsQueryable();
 

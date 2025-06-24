@@ -68,6 +68,32 @@
     <div class="row mt-3">
         <!-- Sidebar -->
         <div class="col-lg-3 col-md-4">
+            <!-- Filter Form -->
+                <div class="sidebar-filter mb-4">
+                    <h4>Lọc sản phẩm</h4>
+                    <form asp-action="Index" asp-controller="Product" method="get">
+                        <input type="hidden" name="slug" value="@ViewBag.Slug" />
+                        <div class="form-group mb-3">
+                            <label for="sort_by">Sắp xếp theo:</label>
+                        <select name="sort_by" id="sort_by" class="form-control">
+                            <option value="" asp-selected="@(string.IsNullOrEmpty(ViewBag.SortBy))">Mặc định</option>
+                            <option value="price_increase" asp-selected="@(ViewBag.SortBy == "price_increase")">Giá: Thấp đến cao</option>
+                            <option value="price_decrease" asp-selected="@(ViewBag.SortBy == "price_decrease")">Giá: Cao đến thấp</option>
+                            <option value="price_newest" asp-selected="@(ViewBag.SortBy == "price_newest")">Mới nhất</option>
+                            <option value="price_oldest" asp-selected="@(ViewBag.SortBy == "price_oldest")">Cũ nhất</option>
+                        </select>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="startprice">Giá từ (VNĐ):</label>
+                            <input type="number" name="startprice" id="startprice" class="form-control" value="@ViewBag.StartPrice" placeholder="VD: 1000000" min="0" step="100000" />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="endprice">Giá đến (VNĐ):</label>
+                            <input type="number" name="endprice" id="endprice" class="form-control" value="@ViewBag.EndPrice" placeholder="VD: 5000000" min="0" step="100000" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Áp dụng</button>
+                    </form>
+                </div>
             <div class="sidebar sticky-top">
                 @Html.Partial("_SidebarPartial")
             </div>
@@ -93,27 +119,32 @@
                                 </div>
                                 <div class="product-info">
                                     <h5 class="product-name">@item.Name</h5>
-                                    @* <p class="product-price">
-                                        @if (item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0)
+                                    <p class="product-price">
+                                        @{
+                                            // Lấy chương trình giảm giá hiện tại đang áp dụng cho sản phẩm
+                                            var activeDiscount = item.Discounts?.FirstOrDefault(d => d.DiscountStartDate <= DateTime.Now && (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
+                                            // Tính giá cuối cùng
+                                            decimal finalPrice = activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0 ? activeDiscount.DiscountPrice.Value : item.Price;
+                                        }
+
+                                        @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
                                         {
+                                            // Hiển thị giá gốc bị gạch ngang và giá giảm
                                             <strong style="text-decoration: line-through;">
                                                 @item.Price.ToString("#,##0 VNĐ")
+                                            </strong>
+                                            <strong class="text-success ms-2">
+                                                @finalPrice.ToString("#,##0 VNĐ")
                                             </strong>
                                         }
                                         else
                                         {
+                                            // Hiển thị giá gốc bình thường
                                             <strong>
                                                 @item.Price.ToString("#,##0 VNĐ")
                                             </strong>
                                         }
-                                    </p> *@
-                                   @*  <p class="product-price">
-                                        <small>
-                                            @(item.DiscountPrice.HasValue && item.DiscountPrice.Value > 0
-                                                ? item.DiscountPrice.Value.ToString("#,##0 VNĐ")
-                                                : "")
-                                        </small>
-                                    </p> *@
+                                    </p>
 
 
                                     <p class="product-meta">Danh mục: @item.Category.Name</p>
@@ -166,32 +197,50 @@
     <script src="~/js/lazyload.js"></script>
     <script>
         $(document).ready(function () {
-            // Khi nhấn vào liên kết "Xem Chi Tiết"
-            $(".view-product").click(function () {
-                var productId = $(this).data("productid");
+            // Auto-submit form when sort_by changes
+            $('#sort_by').on('change', function () {
+                $(this).closest('form').submit();
+            });
 
-                // Gửi yêu cầu Ajax đến phương thức AddToViewHistory
+            // Validate price inputs before submitting
+            $('form').on('submit', function (e) {
+                var startPrice = parseFloat($('#startprice').val());
+                var endPrice = parseFloat($('#endprice').val());
+                if (startPrice && endPrice && startPrice > endPrice) {
+                    e.preventDefault();
+                    Swal.fire({
+                        text: 'Giá bắt đầu không được lớn hơn giá kết thúc.',
+                        icon: 'warning',
+                        showConfirmButton: true
+                    });
+                }
+            });
+
+            // View product details
+            $('.view-product').on('click', function () {
+                var productId = $(this).data('productid');
                 $.ajax({
-                    url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',  // Địa chỉ API
+                    url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',
                     type: 'POST',
-                    data: { productId: productId },
+                    data: {
+                        productId: productId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
                     success: function (response) {
-                        // Kiểm tra kết quả trả về từ Ajax
                         if (response.success) {
-                            // Hiển thị thông báo thành công
-                            alert(response.message);
+                            console.log(response.message);
                         }
-
-                        // Sau khi đã gửi yêu cầu Ajax thành công, chuyển hướng đến trang chi tiết sản phẩm
-                        window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
+                        window.location.href = '@Url.Action("Details", "Product")' + '?id=' + productId;
                     },
                     error: function () {
-                        // Xử lý lỗi nếu có
-                        alert("Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.");
+                        Swal.fire({
+                            text: 'Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.',
+                            icon: 'error'
+                        });
                     }
                 });
             });
-            });
+        });
     </script>
 
 }

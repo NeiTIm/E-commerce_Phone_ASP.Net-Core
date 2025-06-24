@@ -1,4 +1,4 @@
-﻿@* @model List<ProductModel>
+﻿@model List<WebBanHang_KhoaLuan.Models.ProductModel>
 
 @{
     ViewData["Title"] = "Sản phẩm yêu thích của bạn";
@@ -7,8 +7,6 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
 <link rel="stylesheet" href="~/css/favorites.css" />
-
-
 
 <div class="container py-5">
     <!-- Header with Filters and Sorting -->
@@ -38,20 +36,22 @@
     }
     else
     {
-        <!-- Product Grid -->
         <div class="row g-4" id="productList">
             @foreach (var product in Model)
             {
-                bool isDiscountValid = product.DiscountStartDate.HasValue && product.DiscountEndDate.HasValue &&
-                                      DateTime.Now >= product.DiscountStartDate && DateTime.Now <= product.DiscountEndDate;
+                var discount = product.Discounts?
+                .FirstOrDefault(d => d.DiscountStartDate.HasValue && d.DiscountEndDate.HasValue &&
+                DateTime.Now >= d.DiscountStartDate && DateTime.Now <= d.DiscountEndDate);
+
+                bool isDiscountValid = discount != null;
                 string timeRemaining = isDiscountValid
-                    ? $"Còn {Math.Max(0, (product.DiscountEndDate.Value - DateTime.Now).Days)} ngày {(product.DiscountEndDate.Value - DateTime.Now).Hours} giờ"
-                    : "";
+                ? $"Còn {Math.Max(0, (discount.DiscountEndDate.Value - DateTime.Now).Days)} ngày {(discount.DiscountEndDate.Value - DateTime.Now).Hours} giờ"
+                : "";
 
                 <div class="col-md-4 col-sm-6">
                     <div class="card product-card shadow-sm border-0">
                         <!-- Product Image -->
-                        <div class="product-image">
+                        <div class="product-image position-relative">
                             <a href="@Url.Action("Details", "Product", new { id = product.ProductID })">
                                 <img data-src="/media/products/@product.Image" alt="@product.Name" class="card-img-top lazyload" loading="lazy" />
                             </a>
@@ -74,7 +74,7 @@
                             <div class="mb-2">
                                 @if (isDiscountValid)
                                 {
-                                    <span class="text-danger fw-bold">@product.DiscountPrice.Value.ToString("#,##0 VNĐ")</span>
+                                    <span class="text-danger fw-bold">@discount.DiscountPrice.Value.ToString("#,##0 VNĐ")</span>
                                     <del class="text-muted ms-2 small">@product.Price.ToString("#,##0 VNĐ")</del>
                                     <p class="text-warning small mt-1">@timeRemaining</p>
                                 }
@@ -107,7 +107,6 @@
                                 <button class="btn btn-outline-info btn-sm" onclick="shareProduct(@product.ProductID, '@product.Name')">
                                     <i class="fas fa-share-alt"></i> Chia sẻ
                                 </button>
-
                             </div>
                         </div>
                     </div>
@@ -122,7 +121,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/lazyload.js"></script>
     <script>
-        // Remove from Favorites
+        // Xóa sản phẩm yêu thích
         function removeFromFavorites(productId, productName) {
             Swal.fire({
                 title: 'Xóa sản phẩm?',
@@ -160,7 +159,7 @@
             });
         }
 
-        // Clear All Favorites
+        // Xóa toàn bộ yêu thích
         function clearFavorites() {
             Swal.fire({
                 title: 'Xóa tất cả?',
@@ -172,7 +171,7 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     $.ajax({
-                        url: '@Url.Action("ClearFavorites", "Favorite")', // Giả sử bạn có action này
+                        url: '@Url.Action("ClearFavorites", "Favorite")',
                         type: 'POST',
                         success: function () {
                             Swal.fire({
@@ -197,8 +196,8 @@
             });
         }
 
-               function shareProduct(productId, productName) {
-            // Tạo URL động cho sản phẩm
+        // Chia sẻ sản phẩm
+        function shareProduct(productId, productName) {
             const shareUrl = `@Url.Action("Details", "Product", new { id = "__productId__" })`.replace("__productId__", productId);
 
             const shareData = {
@@ -208,12 +207,10 @@
             };
 
             if (navigator.share) {
-                // Nếu trình duyệt hỗ trợ Web Share API
                 navigator.share(shareData).catch((error) => {
                     console.error('Lỗi khi chia sẻ:', error);
                 });
             } else {
-                // Nếu không, sử dụng clipboard để sao chép liên kết
                 navigator.clipboard.writeText(shareUrl).then(() => {
                     Swal.fire({
                         icon: 'success',
@@ -225,8 +222,7 @@
             }
         }
 
-      
-        // Sort Products
+        // Sắp xếp sản phẩm
         function sortProducts() {
             const sortOption = document.getElementById('sortOptions').value;
             const productList = document.getElementById('productList');
@@ -249,4 +245,4 @@
             products.forEach(product => productList.appendChild(product));
         }
     </script>
-} *@
+}

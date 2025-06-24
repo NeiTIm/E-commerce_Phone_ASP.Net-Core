@@ -308,33 +308,14 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
             var products = _dataContext.Products
                                        .OrderByDescending(p => p.ProductID) // Sắp xếp sản phẩm theo ProductID giảm dần
                                        .Include(p => p.Category)
-                                       .Include(p => p.Brand);
+                                       .Include(p => p.Brand)
+                                       .Include(p => p.Discounts);
 
-            const int pageSize = 10; // Số sản phẩm mỗi trang
+           
 
-            // Đảm bảo trang không nhỏ hơn 1
-            if (pg < 1)
-            {
-                pg = 1;
-            }
 
-            // Lấy tổng số sản phẩm
-            int recsCount = await products.CountAsync();
-
-            // Tạo đối tượng phân trang
-            var pager = new Paginate(recsCount, pg, pageSize);
-
-            // Tính số bản ghi cần bỏ qua
-            int recSkip = (pg - 1) * pageSize;
-
-            // Lấy các sản phẩm trong phạm vi phân trang
-            var data = await products.Skip(recSkip).Take(pager.PageSize).ToListAsync();
-
-            // Truyền dữ liệu phân trang vào ViewBag
-            ViewBag.Pager = pager;
-
-            // Trả về view với dữ liệu đã phân trang
-            return View(data);
+           
+            return View(products);
         }
 
         [HttpGet]

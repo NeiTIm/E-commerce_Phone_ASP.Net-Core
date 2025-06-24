@@ -251,6 +251,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Include(p => p.Brand)
                 .Include(p => p.Category)
                 .Include(p => p.Variants)
+                .Include(p => p.Discounts)
                 .Include(p => p.ProductImages)
                 .Include(p => p.Ratings)
                     .ThenInclude(r => r.User)
@@ -267,13 +268,16 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
 
             var relatedProducts = await _dataContext.Products
+                .Include(p => p.Discounts) // Include Discounts for related products
+                .Include(p => p.Brand)
+                .Include(p => p.Category)
                 .Where(p => p.CategoryID == product.CategoryID && p.ProductID != product.ProductID)
                 .Take(4)
                 .ToListAsync();
 
             ViewBag.RelatedProducts = relatedProducts;
 
-            // Tính trung bình số sao và truyền vào ViewBag
+            // Calculate average rating
             double averageRating = await GetAverageRating(id);
             ViewBag.AverageRating = averageRating;
 
@@ -282,6 +286,11 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Where(h => h.UserID == userId)
                 .OrderByDescending(h => h.ViewedDate)
                 .Include(h => h.Product)
+                    .ThenInclude(p => p.Discounts) // Include Discounts for view history products
+                .Include(h => h.Product)
+                    .ThenInclude(p => p.Brand) // Include Brand
+                .Include(h => h.Product)
+                    .ThenInclude(p => p.Category) // Include Category
                 .ToListAsync();
 
             ViewBag.HistoryView = history.Select(h => h.Product).Take(5).ToList();

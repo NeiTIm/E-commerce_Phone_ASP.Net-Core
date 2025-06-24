@@ -101,10 +101,7 @@
                         {
                             <small>(Đã giảm: @Model.DiscountAmount.ToString("#,##0 VNĐ"))</small>
                         }
-                        @if (Model.ShippingCost > 0)
-                        {
-                            <small>(+ Phí vận chuyển: @Model.ShippingCost.ToString("#,##0 VNĐ"))</small>
-                        }
+                      
                     </h3>
 
                     <div class="voucher-section mb-3">
@@ -121,6 +118,7 @@
                     </div>
 
                     <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="checkout-form">
+                    
                         <div class="form-group">
                             <label for="phoneNumber">Số Điện Thoại</label>
                             <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
@@ -138,7 +136,7 @@
                         </div>
                     </form>
 
-                    <div class="payment-options">
+                  @*   <div class="payment-options">
                         <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
                             <input type="hidden" name="Amount" value="@Model.GrandTotal" />
                             <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
@@ -159,7 +157,7 @@
                                 Thanh Toán VNPay
                             </button>
                         </form>
-                    </div>
+                    </div> *@
                 </div>
             }
         </div>
@@ -183,7 +181,7 @@
 
             $.ajax({
                 type: "POST",
-                url: "@Url.Action("GetCoupon", "Cart")",
+                url: "@Url.Action("GetVoucher", "Cart")",
                 data: { coupon_value: coupon_value },
                 success: function (result) {
                     $("#voucherMessage").text(result.message).removeClass("text-success text-danger")
@@ -216,4 +214,92 @@
             });
         });
     </script>
+@*     <script>
+        // Existing coupon code script...
+
+        // Add form submission handler
+        $(".checkout-form").submit(function (e) {
+            e.preventDefault();
+
+            var phoneNumber = $("#phoneNumber").val();
+            var address = $("#address").val();
+
+            // Basic validation
+            if (!phoneNumber || !address) {
+                Swal.fire({
+                    text: "Vui lòng điền đầy đủ thông tin giao hàng!",
+                    icon: "warning",
+                    showConfirmButton: true
+                });
+                return;
+            }
+
+            // Phone number validation
+            var phoneRegex = /^[0-9]{10}$/;
+            if (!phoneRegex.test(phoneNumber)) {
+                Swal.fire({
+                    text: "Số điện thoại không hợp lệ!",
+                    icon: "warning",
+                    showConfirmButton: true
+                });
+                return;
+            }
+
+            // Get voucher code if applied
+            var voucherCode = $(".coupon-value").val();
+
+            // Prepare checkout data
+            var checkoutData = {
+                phoneNumber: phoneNumber,
+                address: address,
+                voucherCode: voucherCode,
+                paymentMethod: "COD" // Default to Cash on Delivery
+            };
+
+            // Show loading
+            Swal.fire({
+                title: 'Đang xử lý đơn hàng...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // Send checkout request
+            $.ajax({
+                url: '@Url.Action("Checkout", "Checkout")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(checkoutData),
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Thành công!',
+                            text: response.message,
+                            icon: 'success',
+                            showConfirmButton: true
+                        }).then((result) => {
+                            // Redirect to order confirmation page
+                            window.location.href = '/Account/OrderDetail/' + response.orderId;
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Lỗi!',
+                            text: response.message,
+                            icon: 'error',
+                            showConfirmButton: true
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    Swal.fire({
+                        title: 'Lỗi!',
+                        text: 'Có lỗi xảy ra trong quá trình đặt hàng. Vui lòng thử lại!',
+                        icon: 'error',
+                        showConfirmButton: true
+                    });
+                }
+            });
+        });
+    </script> *@
 }
