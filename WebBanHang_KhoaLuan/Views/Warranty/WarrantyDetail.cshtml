@@ -3,83 +3,133 @@
 @{
     ViewData["Title"] = "Chi tiết bảo hành";
 }
+<div style="margin-top:100px">
+    <h2>Chi tiết bảo hành</h2>
 
-<h2>Chi tiết bảo hành</h2>
-
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
-
-<div class="card">
-    <div class="card-header">
-        <h4>Mã bảo hành: @Model.WarrantyID</h4>
-    </div>
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-6">
-                <h5>Thông tin sản phẩm</h5>
-                <p><strong>Tên sản phẩm:</strong> @Model.ProductName</p>
-                <p><strong>Hình ảnh:</strong></p>
-                @if (!string.IsNullOrEmpty(Model.ProductImage))
-                {
-                    <img src="@Model.ProductImage" alt="Product Image" class="img-fluid" style="max-width: 200px;" />
-                }
-                else
-                {
-                    <p class="text-muted">Không có hình ảnh</p>
-                }
-            </div>
-            <div class="col-md-6">
-                <h5>Thông tin bảo hành</h5>
-                <p><strong>Người dùng:</strong> @Model.UserName</p>
-                <p><strong>Ngày bắt đầu:</strong> @Model.WarrantyStartDate.ToString("dd/MM/yyyy")</p>
-                <p><strong>Ngày kết thúc:</strong> @Model.WarrantyEndDate.ToString("dd/MM/yyyy")</p>
-                <p>
-                    <strong>Trạng thái:</strong>
-                    <span class="badge @(Model.WarrantyStatus == "Đang hoạt động" ? "bg-success" : Model.WarrantyStatus == "Hết hạn" ? "bg-danger" : "bg-warning")">
-                        @Model.WarrantyStatus
-                    </span>
-                </p>
-                <p><strong>Ngày tạo:</strong> @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
-                @if (Model.UpdatedDate.HasValue)
-                {
-                    <p><strong>Ngày cập nhật:</strong> @Model.UpdatedDate.Value.ToString("dd/MM/yyyy HH:mm")</p>
-                }
-            </div>
+    <div class="card">
+        <div class="card-header">
+            <h4>Mã bảo hành: @Model.WarrantyID</h4>
         </div>
-        <hr />
-        <h5>Thông tin yêu cầu bảo hành</h5>
-        <p><strong>Ngày yêu cầu:</strong> @(Model.ClaimDate.HasValue ? Model.ClaimDate.Value.ToString("dd/MM/yyyy") : "Chưa có")</p>
-        <p><strong>Mô tả vấn đề:</strong> @(string.IsNullOrEmpty(Model.ClaimDetails) ? "Chưa có" : Model.ClaimDetails)</p>
-        <p>
-            <strong>Trạng thái yêu cầu:</strong>
-            <span class="badge @(Model.ClaimStatus == "Pending" ? "bg-info" : Model.ClaimStatus == "Approved" ? "bg-success" : Model.ClaimStatus == "Rejected" ? "bg-danger" : "bg-secondary")">
-                @Model.ClaimStatus
-            </span>
-        </p>
-        <p><strong>Nhân viên xử lý:</strong> @Model.ClaimedBy</p>
-        @if (Model.ProofImages.Any())
-        {
-            <h5>Ảnh minh chứng</h5>
+        <div class="card-body">
             <div class="row">
-                @foreach (var image in Model.ProofImages)
-                {
-                    <div class="col-md-3">
-                        <img src="@image" alt="Proof Image" class="img-fluid mb-2" style="max-width: 150px;" />
-                    </div>
-                }
+                <div class="col-md-6">
+              
+
+                    <h5>Thông tin sản phẩm</h5>
+
+                    @if (Model.ProductVariantID != null)
+                    {
+                        <p><strong>Tên sản phẩm:</strong> @Model.ProductName</p>
+                        <!-- Hiển thị thông tin từ biến thể -->
+                        <p><strong>Loại:</strong> Biến thể sản phẩm</p>
+                        <p><strong>Tên biến thể:</strong> @Model.VariantName</p>
+                        <p><strong>Giá trị:</strong> @Model.VariantValue</p>
+                        <p><strong>Hình ảnh:</strong></p>
+                        @if (!string.IsNullOrEmpty(Model.VariantImage))
+                        {
+                            <img src="/media/product-variants/@Model.VariantImage" alt="Ảnh biến thể" class="img-fluid" style="max-width: 200px;" />
+                        }
+                        else
+                        {
+                            <p class="text-muted">Không có hình ảnh</p>
+                        }
+                    }
+                    else
+                    {
+                        <!-- Hiển thị thông tin từ sản phẩm chính -->
+                        <p><strong>Loại:</strong> Sản phẩm chính</p>
+                        <p><strong>Tên sản phẩm:</strong> @Model.ProductName</p>
+                        <p><strong>Hình ảnh:</strong></p>
+                        @if (!string.IsNullOrEmpty(Model.ProductImage))
+                        {
+                            <img src="/media/products/@Model.ProductImage" alt="Ảnh sản phẩm" class="img-fluid" style="max-width: 200px;" />
+                        }
+                        else
+                        {
+                            <p class="text-muted">Không có hình ảnh</p>
+                        }
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <h5>Thông tin bảo hành</h5>
+                    <p><strong>Người dùng:</strong> @Model.UserName</p>
+                    <p><strong>Ngày bắt đầu:</strong> @Model.WarrantyStartDate.ToString("dd/MM/yyyy  HH:mm")</p>
+                    <p><strong>Ngày kết thúc:</strong> @Model.WarrantyEndDate.ToString("dd/MM/yyyy  HH:mm")</p>
+                    @{
+                        string statusLabel = "";
+                        string statusClass = "";
+
+                        switch (Model.WarrantyStatus)
+                        {
+                            case 0:
+                                statusLabel = "Đã được chấp nhận";
+                                statusClass = "bg-primary";
+                                break;
+                            case 1:
+                                statusLabel = "Còn thời hạn bảo hành";
+                                statusClass = "bg-success";
+                                break;
+                            case 2:
+                                statusLabel = "Hết hạn";
+                                statusClass = "bg-danger";
+                                break;
+                            case 3:
+                                statusLabel = "Đang xử lý";
+                                statusClass = "bg-danger";
+                                break;
+                            default:
+                                statusLabel = "Không xác định";
+                                statusClass = "bg-secondary";
+                                break;
+                        }
+                    }
+                    <p>
+                        <strong>Trạng thái:</strong>
+                        <span class="badge @statusClass">@statusLabel</span>
+                    </p>
+                    <p><strong>Ngày tạo:</strong> @Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    @if (Model.UpdatedDate.HasValue)
+                    {
+                        <p><strong>Ngày cập nhật:</strong> @Model.UpdatedDate.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                    }
+                </div>
             </div>
-        }
-        else
-        {
-            <p><strong>Ảnh minh chứng:</strong> Không có</p>
-        }
-    </div>
-    <div class="card-footer">
-        <a asp-action="MyWarranties" class="btn btn-secondary">Quay lại</a>
+
+            <hr />
+            <h5>Thông tin yêu cầu bảo hành</h5>
+            <p><strong>Ngày yêu cầu:</strong> @(Model.ClaimDate.HasValue ? Model.ClaimDate.Value.ToString("dd/MM/yyyy  HH:mm") : "Chưa có")</p>
+            <p><strong>Mô tả vấn đề:</strong> @(string.IsNullOrEmpty(Model.ClaimDetails) ? "Chưa có" : Model.ClaimDetails)</p>
+            <p>
+                <strong>Trạng thái yêu cầu:</strong>
+                <span class="badge @(Model.ClaimStatus == "Pending" ? "bg-info" : Model.ClaimStatus == "Approved" ? "bg-success" : Model.ClaimStatus == "Rejected" ? "bg-danger" : "bg-secondary")">
+                    @Model.ClaimStatus
+                </span>
+            </p>
+            <p><strong>Nhân viên xử lý:</strong> @Model.ClaimedBy</p>
+
+            @if (Model.ProofImages.Any())
+            {
+                <h5>Ảnh minh chứng</h5>
+                <div class="row">
+                    @foreach (var image in Model.ProofImages.Where(i => !string.IsNullOrWhiteSpace(i)))
+                    {
+                        <div class="col-md-3">
+                            <img src="@image" alt="Proof Image" class="img-fluid mb-2" style="max-width: 150px;" />
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <p><strong>Ảnh minh chứng:</strong> Không có</p>
+            }
+        </div>
+        <div class="card-footer">
+            <a asp-action="RequestWarranty" asp-route-id="@Model.WarrantyID" class="btn btn-danger">Yêu cầu bảo hành</a>
+            <a asp-action="MyWarranties" class="btn btn-secondary">Quay lại</a>
+        </div>
     </div>
 </div>
 

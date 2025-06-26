@@ -47,6 +47,9 @@ public class WarrantyModel
     // Thêm trường để lưu thông tin về nhân viên xử lý yêu cầu bảo hành
     public string? ClaimedBy { get; set; }  // Nhân viên xử lý yêu cầu bảo hành
 
+    [StringLength(1000)]
+    public string? RejectionReason { get; set; }  // Lý do từ chối yêu cầu bảo hành
+
     // Thêm trường để theo dõi tình trạng yêu cầu bảo hành
     public string? ClaimStatus { get; set; }  // Trạng thái yêu cầu bảo hành, ví dụ: "Pending", "Approved", "Rejected"
 
@@ -60,4 +63,6 @@ public class WarrantyModel
     {
         return string.IsNullOrEmpty(ProofImages) ? new List<string>() : ProofImages.Split(';').ToList();
     }
+   
+
 }

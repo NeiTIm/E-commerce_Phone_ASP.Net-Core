@@ -5,9 +5,10 @@
     <input type="text" name="searchString" placeholder="Tìm kiếm sản phẩm..." />
     <select name="status">
         <option value="">Tất cả trạng thái</option>
-        <option value="0">Active</option>
-        <option value="1">Expired</option>
-        <option value="2">Claimed</option>
+        <option value="0">Hết hạn</option>
+        <option value="1">Còn thời hạn bảo hành</option>
+       
+   
     </select>
     <button type="submit">Tìm kiếm</button>
 </form>
@@ -17,11 +18,11 @@
         <tr>
             <th>Sản phẩm</th>
             <th>Khách hàng</th>
-            <th>Ngày bắt đầu</th>
-            <th>Ngày kết thúc</th>
+         
             <th>Trạng thái</th>
-            <th>Yêu cầu</th>
+   
             <th>Trạng thái yêu cầu</th>
+            <th>Nhân viên xử lý</th>
             <th>Hành động</th>
         </tr>
     </thead>
@@ -31,26 +32,44 @@
             <tr>
                 <td>@(warranty.Product?.Name ?? warranty.ProductVariant?.VariantName)</td>
                 <td>@warranty.User.UserName</td>
-                <td>@warranty.WarrantyStartDate.ToString("dd/MM/yyyy")</td>
-                <td>@warranty.WarrantyEndDate.ToString("dd/MM/yyyy")</td>
+            
                 <td>
                     @switch (warranty.WarrantyStatus)
                     {
                         case 0:
-                            <span>Active</span>
+                            <span>Hết hạn</span>
                             ; break;
                         case 1:
-                            <span>Expired</span>
+                            <span>Còn thời hạn bảo hành</span>
                             ; break;
                         case 2:
                             <span>Claimed</span>
                             ; break;
                     }
                 </td>
-                <td>@warranty.ClaimDetails</td>
-                <td>@warranty.ClaimStatus</td>
+              
                 <td>
-                    <a asp-action="Edit" asp-route-id="@warranty.WarrantyID" class="btn btn-primary">Chỉnh sửa</a>
+                    @{
+                        var status = warranty.ClaimStatus;
+                        string displayStatus = status switch
+                        {
+                            "Pending" => "Đang chờ xử lý",
+                            "Approved" => "Đã chấp nhận",
+                            "Rejected" => "Đã từ chối",
+                            "Completed" => "Hoàn thành",
+                            "Canceled" => "Đã hủy",
+                            _ => "Không có yêu cầu"
+                        };
+                    }
+                    @displayStatus
+                </td>
+
+                <td>@(!string.IsNullOrEmpty(warranty.ClaimedBy) ? warranty.ClaimedBy : "Chưa xử lý")</td>
+
+                <td>
+                    <a asp-action="Detail"
+                       asp-route-id="@warranty.WarrantyID"
+                       class="btn btn-sm btn-outline-info">Chi tiết</a>
                     @if (warranty.ClaimStatus != null)
                     {
                         <a asp-action="ProcessClaim" asp-route-id="@warranty.WarrantyID" class="btn btn-warning">Xử lý yêu cầu</a>

@@ -247,6 +247,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                     _dataContext.Add(orderDetail);
                     await _dataContext.SaveChangesAsync();
 
+                    // Tạo bảo hành
+                    int warrantyPeriod = variant.Product?.WarrantyPeriod ?? 12;
+
                     var warranty = new WarrantyModel
                     {
                         UserID = user.Id,
@@ -254,8 +257,8 @@ namespace WebBanHang_KhoaLuan.Controllers
                         ProductID = variant.ProductID,
                         ProductVariantID = variant.VariantID,
                         WarrantyStartDate = orderItem.CreatedDate,
-                        WarrantyEndDate = orderItem.CreatedDate.AddMonths(variant.Product.WarrantyPeriod ?? 12),
-                        WarrantyStatus = 0,
+                        WarrantyEndDate = orderItem.CreatedDate.AddMonths(warrantyPeriod),
+                        WarrantyStatus = 0, // Active
                         CreatedDate = DateTime.Now,
                         UpdatedDate = DateTime.Now
                     };
@@ -292,6 +295,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                     _dataContext.Add(orderDetail);
                     await _dataContext.SaveChangesAsync();
 
+                    // Tạo bảo hành
+                    int warrantyPeriod = product.WarrantyPeriod ?? 12;
+
                     var warranty = new WarrantyModel
                     {
                         UserID = user.Id,
@@ -299,8 +305,8 @@ namespace WebBanHang_KhoaLuan.Controllers
                         ProductID = product.ProductID,
                         ProductVariantID = null,
                         WarrantyStartDate = orderItem.CreatedDate,
-                        WarrantyEndDate = orderItem.CreatedDate.AddMonths(product.WarrantyPeriod ?? 12),
-                        WarrantyStatus = 0,
+                        WarrantyEndDate = orderItem.CreatedDate.AddMonths(warrantyPeriod),
+                        WarrantyStatus = 0, // Active
                         CreatedDate = DateTime.Now,
                         UpdatedDate = DateTime.Now
                     };

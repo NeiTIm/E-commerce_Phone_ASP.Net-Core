@@ -1,0 +1,125 @@
+﻿@model WarrantyModel
+@{
+    ViewData["Title"] = "Chi tiết bảo hành";
+}
+
+<h2 class="mt-4">Chi tiết bảo hành</h2>
+
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <strong>Mã bảo hành: @Model.WarrantyID</strong>
+    </div>
+    <div class="card-body">
+
+        <!-- Thông tin sản phẩm -->
+        <h5> Thông tin sản phẩm</h5>
+        <dl class="row">
+            <dt class="col-sm-3">Tên sản phẩm:</dt>
+            <dd class="col-sm-9">@Model.Product?.Name ?? Model.ProductVariant?.VariantName</dd>
+
+            <dt class="col-sm-3">Biến thể:</dt>
+            <dd class="col-sm-9">
+                @if (Model.ProductVariant != null)
+                {
+                    <span>@Model.ProductVariant.VariantName - @Model.ProductVariant.VariantValue</span>
+                }
+                else
+                {
+                    <span class="text-muted">Không có</span>
+                }
+            </dd>
+        </dl>
+
+        <!-- Thời gian bảo hành -->
+        <h5> Thời gian bảo hành</h5>
+        <dl class="row">
+            <dt class="col-sm-3">Bắt đầu:</dt>
+            <dd class="col-sm-9">@Model.WarrantyStartDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Kết thúc:</dt>
+            <dd class="col-sm-9">@Model.WarrantyEndDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Trạng thái:</dt>
+            <dd class="col-sm-9">
+                @{
+                    var statusText = Model.WarrantyStatus switch
+                    {
+                        0 => "Hết hạn",
+                        1 => "Còn thời hạn",
+                        2 => "Đã yêu cầu bảo hành",
+                        _ => "Không xác định"
+                    };
+                }
+                <span class="badge badge-info">@statusText</span>
+            </dd>
+        </dl>
+
+        <!-- Người dùng -->
+        <h5> Khách hàng</h5>
+        <dl class="row">
+            <dt class="col-sm-3">Tài khoản:</dt>
+            <dd class="col-sm-9">@Model.User?.UserName</dd>
+
+            <dt class="col-sm-3">Ngày tạo bảo hành:</dt>
+            <dd class="col-sm-9">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Cập nhật lần cuối:</dt>
+            <dd class="col-sm-9">
+                @Model.UpdatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa cập nhật"
+            </dd>
+        </dl>
+
+        <!-- Yêu cầu bảo hành -->
+        <h5> Yêu cầu bảo hành</h5>
+        <dl class="row">
+            <dt class="col-sm-3">Ngày yêu cầu:</dt>
+            <dd class="col-sm-9">@Model.ClaimDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có"</dd>
+
+            <dt class="col-sm-3">Mô tả lỗi:</dt>
+            <dd class="col-sm-9">@(!string.IsNullOrEmpty(Model.ClaimDetails) ? Model.ClaimDetails : "Không có")</dd>
+
+            <dt class="col-sm-3">Trạng thái yêu cầu:</dt>
+            <dd class="col-sm-9">
+                @{
+                    string claimStatusText = Model.ClaimStatus switch
+                    {
+                        "Pending" => "Đang chờ xử lý",
+                        "Approved" => "Đã chấp nhận",
+                        "Rejected" => "Đã từ chối",
+                        "Completed" => "Hoàn thành",
+                        "Canceled" => "Đã hủy",
+                        _ => "Chưa yêu cầu"
+                    };
+                }
+                <span class="badge badge-secondary">@claimStatusText</span>
+            </dd>
+
+            <dt class="col-sm-3">Nhân viên xử lý:</dt>
+            <dd class="col-sm-9">@Model.ClaimedBy ?? "Chưa xử lý"</dd>
+
+            @if (!string.IsNullOrEmpty(Model.RejectionReason))
+            {
+                <dt class="col-sm-3">Lý do từ chối:</dt>
+                <dd class="col-sm-9 text-danger">@Model.RejectionReason</dd>
+            }
+        </dl>
+
+        <!-- Ảnh minh chứng -->
+        <h5> Ảnh minh chứng</h5>
+        @if (Model.GetProofImageList().Any())
+        {
+            <div class="row">
+                @foreach (var img in Model.GetProofImageList().Where(p => !string.IsNullOrWhiteSpace(p)))
+                {
+                    <div class="col-md-3 mb-2">
+                        <img src="@img" alt="Ảnh" class="img-thumbnail" style="max-width: 100%;" />
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">Không có ảnh minh chứng.</p>
+        }
+    </div>
+</div>

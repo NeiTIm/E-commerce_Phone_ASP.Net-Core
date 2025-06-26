@@ -1,0 +1,118 @@
+﻿@using static WebBanDT.Areas.Admin.Controllers.OrderController
+
+@model IEnumerable<OrderDetailModel>
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    decimal total = 0;
+    decimal subtotal = 0;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm p-4">
+        <h3 class="mb-3 text-primary"><i class="fa fa-receipt"></i> Chi Tiết Đơn Hàng</h3>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-bordered">
+                <thead class="bg-primary text-white text-center">
+                    <tr>
+                        <th><i class="fa fa-hashtag"></i> ID</th>
+                        <th><i class="fa fa-barcode"></i> Mã Đơn Hàng</th>
+                        <th><i class="fa fa-user"></i> Tên Khách Hàng</th>
+                        <th><i class="fa fa-box"></i> Tên Sản Phẩm</th>
+                        <th><i class="fa fa-phone"></i> Số điện thoại</th>
+                        <th><i class="fa fa-map-marker-alt"></i> Địa chỉ</th>
+                        <th><i class="fa fa-tag"></i> Giá</th>
+                        <th><i class="fa fa-sort-numeric-up"></i> Số Lượng</th>
+                        <th><i class="fa fa-money-bill-wave"></i> Tổng Tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        subtotal = item.Quantity * item.Price;
+                        total += subtotal;
+                        <tr>
+                            <td class="text-center">@item.OrderDetailId</td>
+                            <td class="text-center">@item.OrderCode</td>
+                            <td>@(item.User?.FullName ?? "Không có thông tin")</td>
+                            <td>@item.Product.Name</td>
+                            <td>@(item.User?.PhoneNumber ?? "Không có thông tin")</td>
+                            <td>@(item.User?.Address ?? "Không có thông tin")</td>
+                            <td class="text-end">@item.Product.Price.ToString("#,##0 VNĐ")</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end fw-bold text-success">@subtotal.ToString("#,##0 VNĐ")</td>
+                        </tr>
+                    }
+                    <tr class="table-warning">
+                        <td colspan="8" class="text-end fw-bold">Tổng:</td>
+                        <td class="text-end fw-bold text-danger">@total.ToString("#,##0 VNĐ")</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="9">
+                            <div class="row align-items-center">
+                                <div class="col-md-4 text-end fw-bold">Trạng thái đơn hàng:</div>
+                                <div class="col-md-5">
+                                    <select id="orderStatus" class="form-select">
+                                        @foreach (OrderStatus status in Enum.GetValues(typeof(OrderStatus)))
+                                        {
+                                            var statusValue = (int)status;
+                                            var isSelected = (ViewBag.Status == statusValue);
+                                            <option value="@statusValue" selected="@(isSelected ? "selected" : null)">
+                                                @status
+                                            </option>
+                                        }
+
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" class="btn btn-primary w-100 mt-2 mt-md-0"
+                                            id="btnUpdateStatus"
+                                            data-order-code="@Model.FirstOrDefault()?.OrderCode">
+                                        <i class="fa fa-sync-alt"></i> Cập nhật trạng thái
+                                    </button>
+
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).on('click', '#btnUpdateStatus', function () {
+        var orderCode = $(this).data('order-code');
+        var newStatus = $('#orderStatus').val();
+
+        if (!orderCode) {
+            Swal.fire("Lỗi!", "Không có mã đơn hàng!", "error");
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "@Url.Action("UpdateStatus", "Order", new { area = "Admin" })", // ✅ Quan trọng
+            data: {
+                orderId: orderCode,
+                newStatus: newStatus
+            },
+            success: function (result) {
+                if (result.success) {
+                    Swal.fire("Thành công!", result.message, "success").then(() => {
+                        $('#orderDetailModal').modal('hide');
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire("Lỗi!", result.message, "error");
+                }
+            },
+            error: function (xhr) {
+                console.error("Lỗi AJAX:", xhr.responseText);
+                Swal.fire("Lỗi!", "Không thể cập nhật trạng thái: " + xhr.responseText, "error");
+            }
+        });
+    });
+</script>

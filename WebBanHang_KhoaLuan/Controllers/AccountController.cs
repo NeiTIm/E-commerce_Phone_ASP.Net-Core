@@ -69,7 +69,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                 {
                     FullName = model.Name,
                     Email = model.Email,
-                    UserName = model.Email,
+                    UserName = model.Name,
                     PhoneNumber = model.PhoneNumber,
                 };
 

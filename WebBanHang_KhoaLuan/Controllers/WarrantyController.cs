@@ -23,139 +23,91 @@ namespace WebBanHang_KhoaLuan.Controllers
             _context = context;
             _userManager = userManager;
         }
-
-        //[Authorize]
-        //public async Task<IActionResult> MyPurchases()
-        //{
-        //    var userId = _userManager.GetUserId(User);
-
-        //    var orderDetails = await _context.OrderDetails
-        //        .Include(od => od.Product)
-        //        .Include(od => od.ProductVariant)
-        //        .Include(od => od.Order)
-        //        .Where(od => od.UserId == userId && od.Order.Status == 2) // Completed orders (Status == 2)
-        //        .Select(od => new
-        //        {
-        //            OrderDetail = od,
-        //            Warranty = _context.Warranties
-        //                .Where(w => w.OrderDetailID == od.OrderDetailId)
-        //                .OrderByDescending(w => w.WarrantyStartDate)
-        //                .FirstOrDefault()
-        //        })
-        //        .Select(x => new PurchaseViewModel
-        //        {
-        //            OrderDetailId = x.OrderDetail.OrderDetailId,
-        //            ProductName = x.OrderDetail.Product != null ? x.OrderDetail.Product.Name :
-        //                (x.OrderDetail.ProductVariant != null ?
-        //                    $"{x.OrderDetail.ProductVariant.VariantName}: {x.OrderDetail.ProductVariant.VariantValue}"
-        //                    : string.Empty),
-        //            ProductImage = x.OrderDetail.Product?.Image ?? x.OrderDetail.ProductVariant?.ImageURL,
-        //            PurchaseDate = x.OrderDetail.Order.CreatedDate,
-        //            WarrantyStatus = x.Warranty != null ? x.Warranty.WarrantyStatus : (int?)null,
-        //            WarrantyEndDate = x.Warranty != null ? x.Warranty.WarrantyEndDate : (DateTime?)null
-        //        })
-        //        .ToListAsync();
-
-        //    return View(orderDetails);
-        //}
-
-        // GET: Hiển thị form yêu cầu bảo hành
-        [Authorize]
-        public async Task<IActionResult> RequestWarranty(int orderDetailId)
+        [HttpGet]
+        public async Task<IActionResult> RequestWarranty(int id)
         {
-            var userId = _userManager.GetUserId(User);
-            var orderDetail = await _context.OrderDetails
-                .Include(od => od.Product)
-                .Include(od => od.ProductVariant)
-                .FirstOrDefaultAsync(od => od.OrderDetailId == orderDetailId && od.UserId == userId);
-
-            if (orderDetail == null)
+            var warranty = await _context.Warranties.FindAsync(id);
+            if (warranty == null || warranty.WarrantyEndDate < DateTime.Now)
             {
-                TempData["ErrorMessage"] = "Không tìm thấy chi tiết đơn hàng.";
-                return NotFound();
+                TempData["Error"] = "Sản phẩm đã hết hạn bảo hành.";
+                return RedirectToAction("WarrantyDetail", new { id });
             }
 
-            var existingWarranty = await _context.Warranties
-                .FirstOrDefaultAsync(w => w.OrderDetailID == orderDetailId && w.WarrantyStatus == 0);
-
-            if (existingWarranty != null)
+            var model = new WarrantyClaimViewModel
             {
-                TempData["ErrorMessage"] = "Sản phẩm này đã có bảo hành đang hoạt động.";
-                return RedirectToAction("MyPurchases");
-            }
-
-            var model = new WarrantyRequestViewModel
-            {
-                OrderDetailId = orderDetailId,
-                ProductName = orderDetail.Product?.Name ?? $"{orderDetail.ProductVariant?.VariantName}: {orderDetail.ProductVariant?.VariantValue}",
-                ProductImage = orderDetail.Product?.Image ?? orderDetail.ProductVariant?.ImageURL
+                WarrantyID = warranty.WarrantyID
             };
 
             return View(model);
         }
 
-        // POST: Xử lý yêu cầu bảo hành
+
         [HttpPost]
-        [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RequestWarranty(WarrantyRequestViewModel model)
+        public async Task<IActionResult> RequestWarranty(WarrantyClaimViewModel model)
         {
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
-            var userId = _userManager.GetUserId(User);
-            var orderDetail = await _context.OrderDetails
-                .FirstOrDefaultAsync(od => od.OrderDetailId == model.OrderDetailId && od.UserId == userId);
+            var user = await _userManager.GetUserAsync(User);
+            var warranty = await _context.Warranties
+                .FirstOrDefaultAsync(w => w.WarrantyID == model.WarrantyID && w.UserID == user.Id);
 
-            if (orderDetail == null)
+            if (warranty == null || warranty.WarrantyEndDate < DateTime.Now)
+                return NotFound("Bản ghi bảo hành không tồn tại hoặc đã hết hạn.");
+
+
+            // 🧹 Bước 1: Xóa các ảnh cũ (nếu có)
+            if (!string.IsNullOrEmpty(warranty.ProofImages))
             {
-                TempData["ErrorMessage"] = "Không tìm thấy chi tiết đơn hàng.";
-                return NotFound();
-            }
-
-            var proofImages = new List<string>();
-            if (model.ProofImages != null && model.ProofImages.Length > 0)
-            {
-                foreach (var file in model.ProofImages)
+                var imagePaths = warranty.ProofImages.Split(';', StringSplitOptions.RemoveEmptyEntries);
+                foreach (var relativePath in imagePaths)
                 {
-                    if (file.Length > 0)
+                    var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", relativePath.TrimStart('/'));
+                    if (System.IO.File.Exists(path))
                     {
-                        var fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads/warranty", fileName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(filePath));
-                        using (var stream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await file.CopyToAsync(stream);
-                        }
-                        proofImages.Add($"/uploads/warranty/{fileName}");
+                        System.IO.File.Delete(path);
                     }
                 }
             }
 
-            var warranty = new WarrantyModel
+            // 📸 Bước 2: Upload ảnh mới nếu có
+            string proofImages = "";
+            if (model.ProofFiles != null && model.ProofFiles.Any())
             {
-                OrderDetailID = model.OrderDetailId,
-                ProductID = orderDetail.ProductId,
-                ProductVariantID = orderDetail.ProductVariantId,
-                UserID = userId,
-                WarrantyStartDate = DateTime.Now,
-                WarrantyEndDate = DateTime.Now.AddMonths(12),
-                WarrantyStatus = 0, // Active
-                ClaimDate = DateTime.Now,
-                ClaimDetails = model.ProblemDescription,
-                ClaimStatus = "Pending",
-                CreatedDate = DateTime.Now,
-                ProofImages = string.Join(";", proofImages)
-            };
+                foreach (var file in model.ProofFiles)
+                {
+                    var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName);
+                    var relativePath = $"media/warranty/{fileName}";
+                    var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "media", "warranty", fileName);
 
-            _context.Warranties.Add(warranty);
+                    using (var stream = new FileStream(fullPath, FileMode.Create))
+                    {
+                        await file.CopyToAsync(stream);
+                    }
+
+                    proofImages += $"/{relativePath};";
+                }
+            }
+
+            // 📝 Bước 3: Cập nhật thông tin yêu cầu bảo hành
+            warranty.ClaimDate = DateTime.Now;
+            warranty.ClaimDetails = model.ClaimDetails;
+            warranty.ClaimStatus = "Pending";
+            warranty.ProofImages = proofImages;
+            warranty.UpdatedDate = DateTime.Now;
+            warranty.ClaimedBy = null;
+
+            _context.Update(warranty);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Yêu cầu bảo hành đã được gửi thành công!";
             return RedirectToAction("MyWarranties");
         }
+
+
+
+
+
 
         // GET: Danh sách bảo hành của người dùng
         [Authorize]
@@ -169,7 +121,21 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Where(w => w.UserID == userId)
                 .OrderByDescending(w => w.CreatedDate)
                 .ToListAsync();
+            foreach (var w in warranties)
+            {
+                if (w.WarrantyEndDate == w.WarrantyStartDate)
+                    w.WarrantyStatus = 0; // Đang xử lý
+                else if (!string.IsNullOrEmpty(w.ClaimStatus))
+                    w.WarrantyStatus = 3; // Đã chấp nhận
+                else if (DateTime.Now > w.WarrantyEndDate)
+                    w.WarrantyStatus = 2; // Hết hạn
+                else
+                    w.WarrantyStatus = 1; // Còn hạn
 
+
+                _context.Update(w);
+            }
+            await _context.SaveChangesAsync();
             return View(warranties);
         }
 
@@ -187,26 +153,36 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .FirstOrDefaultAsync(w => w.WarrantyID == id && w.UserID == userId);
 
             if (warranty == null)
-            {
-                TempData["ErrorMessage"] = "Không tìm thấy thông tin bảo hành hoặc bạn không có quyền xem.";
                 return NotFound();
-            }
+
+            if (warranty.WarrantyEndDate == warranty.WarrantyStartDate)
+                warranty.WarrantyStatus = 0; // Đang xử lý
+            else if (!string.IsNullOrEmpty(warranty.ClaimStatus))
+                warranty.WarrantyStatus = 3; // Đã chấp nhận
+            else if (DateTime.Now > warranty.WarrantyEndDate)
+                warranty.WarrantyStatus = 2; // Hết hạn
+            else
+                warranty.WarrantyStatus = 1; // Còn hạn
+
+
+            _context.Update(warranty);
+            await _context.SaveChangesAsync();
 
             var model = new WarrantyDetailViewModel
             {
                 WarrantyID = warranty.WarrantyID,
-                ProductName = warranty.OrderDetail?.Product?.Name ?? $"{warranty.OrderDetail?.ProductVariant?.VariantName}: {warranty.OrderDetail?.ProductVariant?.VariantValue}",
-                ProductImage = warranty.OrderDetail?.Product?.Image ?? warranty.OrderDetail?.ProductVariant?.ImageURL,
+                ProductID = warranty.ProductID,
+                ProductName = warranty.OrderDetail?.Product?.Name,
+                ProductImage = warranty.OrderDetail?.Product?.Image,
+
+                ProductVariantID = warranty.ProductVariantID,
+                VariantName = warranty.OrderDetail?.ProductVariant?.VariantName,
+                VariantValue = warranty.OrderDetail?.ProductVariant?.VariantValue,
+                VariantImage = warranty.OrderDetail?.ProductVariant?.ImageURL,
                 UserName = warranty.User?.UserName ?? "N/A",
                 WarrantyStartDate = warranty.WarrantyStartDate,
                 WarrantyEndDate = warranty.WarrantyEndDate,
-                WarrantyStatus = warranty.WarrantyStatus switch
-                {
-                    0 => "Đang hoạt động",
-                    1 => "Hết hạn",
-                    2 => "Đã yêu cầu",
-                    _ => "Không xác định"
-                },
+                WarrantyStatus = warranty.WarrantyStatus,
                 ClaimDate = warranty.ClaimDate,
                 ClaimDetails = warranty.ClaimDetails,
                 ClaimStatus = warranty.ClaimStatus ?? "Chưa có yêu cầu",

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using WebBanHang_KhoaLuan.Areas.Admin.Repository.State;
 
 namespace WebBanHang_KhoaLuan.Models
 {
@@ -72,5 +73,10 @@ namespace WebBanHang_KhoaLuan.Models
         public AppUserModel? User { get; set; }
 
         public List<OrderDetailModel> OrderDetails { get; set; } = new List<OrderDetailModel>();
+
+        public void SetState(IOrderState state)
+        {
+            state.Handle(this);
+        }
     }
 }

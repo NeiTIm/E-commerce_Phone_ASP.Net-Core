@@ -367,6 +367,10 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<string>("ProofImages")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("datetime2");
 
@@ -604,13 +608,13 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("DiscountEndDate")
+                    b.Property<DateTime>("DiscountEndDate")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("DiscountPrice")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime?>("DiscountStartDate")
+                    b.Property<DateTime>("DiscountStartDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("ProductID")

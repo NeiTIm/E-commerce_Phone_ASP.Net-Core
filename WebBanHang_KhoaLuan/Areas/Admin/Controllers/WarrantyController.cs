@@ -43,6 +43,22 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 
             return View(await warranties.ToListAsync());
         }
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Detail(int id)
+        {
+            var warranty = await _context.Warranties
+                .Include(w => w.Product)
+                .Include(w => w.ProductVariant)
+                .Include(w => w.User)
+                .FirstOrDefaultAsync(w => w.WarrantyID == id);
+
+            if (warranty == null)
+            {
+                return NotFound();
+            }
+
+            return View(warranty);
+        }
 
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ProcessClaim(int id)
@@ -57,7 +73,7 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> ProcessClaim(int id, string claimStatus, string claimedBy)
+        public async Task<IActionResult> ProcessClaim(int id, string claimStatus, string? rejectionReason)
         {
             var warranty = await _context.Warranties.FindAsync(id);
             if (warranty == null)
@@ -65,14 +81,21 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                 return NotFound();
             }
 
+            var user = await _userManager.GetUserAsync(User);
+            var claimedBy = user?.UserName ?? "Admin";
+
             warranty.ClaimStatus = claimStatus;
             warranty.ClaimedBy = claimedBy;
             warranty.UpdatedDate = DateTime.Now;
+            warranty.RejectionReason = rejectionReason;
+
             _context.Update(warranty);
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
+
+
 
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)

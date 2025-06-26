@@ -7,17 +7,100 @@
         <label>Chi tiết yêu cầu</label>
         <textarea asp-for="ClaimDetails" class="form-control" rows="5" readonly></textarea>
     </div>
+    <div>
+      
+
+        @{
+            var images = (Model.ProofImages ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries);
+        }
+        @if (images.Any())
+        {
+            <h5>Ảnh minh chứng</h5>
+            <div class="row">
+                @foreach (var image in images)
+                {
+                    <div class="col-md-3">
+                        <img src="@image" alt="Proof Image" class="img-fluid mb-2" style="max-width: 150px;" />
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p><strong>Ảnh minh chứng:</strong> Không có</p>
+        }
+
+    </div>
     <div class="form-group">
         <label>Trạng thái yêu cầu</label>
-        <select asp-for="ClaimStatus" class="form-control">
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
+        <select asp-for="ClaimStatus" class="form-control" id="claimStatus" name="claimStatus" onchange="onStatusChange()">
+            <option value="Pending">Đang chờ xử lý</option>
+            <option value="Approved">Đã chấp nhận</option>
+            <option value="Rejected">Đã từ chối</option>
+            <option value="Completed">Hoàn thành</option>
+            <option value="Canceled">Đã hủy</option>
         </select>
     </div>
+
     <div class="form-group">
         <label>Nhân viên xử lý</label>
         <input asp-for="ClaimedBy" class="form-control" />
     </div>
+    <div class="form-group" id="rejectionReasonGroup" style="display:none;">
+        <label>Lý do từ chối (yêu cầu nhập)</label>
+        <textarea asp-for="RejectionReason" name="rejectionReason" class="form-control" rows="3" placeholder="Nhập lý do từ chối"></textarea>
+        <span asp-validation-for="RejectionReason" class="text-danger"></span>
+    </div>
+
+    <div class="form-group" id="messageTemplateGroup" style="display:none;">
+        <label>Ghi chú hệ thống</label>
+        <textarea id="autoMessage" class="form-control" rows="3" readonly></textarea>
+    </div>
+
+
+
     <button type="submit" class="btn btn-primary">Lưu</button>
 </form>
+
+@section Scripts {
+    <script>
+        function onStatusChange() {
+            const status = document.getElementById("claimStatus").value;
+            const rejectionGroup = document.getElementById("rejectionReasonGroup");
+            const messageGroup = document.getElementById("messageTemplateGroup");
+            const autoMessage = document.getElementById("autoMessage");
+
+            if (status === "Rejected") {
+                rejectionGroup.style.display = "block";
+                messageGroup.style.display = "none";
+                autoMessage.value = "";
+            } else {
+                rejectionGroup.style.display = "none";
+                messageGroup.style.display = "block";
+
+                switch (status) {
+                    case "Pending":
+                        autoMessage.value = "Yêu cầu của bạn đang được xem xét. Vui lòng đợi.";
+                        break;
+                    case "Approved":
+                        autoMessage.value = "Yêu cầu bảo hành đã được chấp nhận.";
+                        break;
+                    case "Completed":
+                        autoMessage.value = "Quy trình bảo hành đã hoàn tất.";
+                        break;
+                    case "Canceled":
+                        autoMessage.value = "Yêu cầu bảo hành đã bị hủy theo yêu cầu.";
+                        break;
+                    default:
+                        autoMessage.value = "";
+                        messageGroup.style.display = "none";
+                }
+            }
+        }
+
+        // Gọi hàm khi trang load để khởi tạo đúng
+        document.addEventListener("DOMContentLoaded", function () {
+            onStatusChange();
+        });
+    </script>
+}
