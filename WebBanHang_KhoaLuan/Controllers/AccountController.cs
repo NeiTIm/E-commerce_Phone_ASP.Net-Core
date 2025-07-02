@@ -8,7 +8,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
+
 using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModel.OrderViewModel;
 
@@ -220,6 +222,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                         else if (roles.Contains("Customer"))
                         {
                             return RedirectToAction("Index", "Home");
+                        }else if (roles.Contains("Employee"))
+                        {
+                            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
                         }
                         else
                         {

@@ -1,0 +1,50 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.ProductImageModel>
+
+@{
+    ViewData["Title"] = "Hình ảnh sản phẩm";
+}
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6 font-sans">
+    <h3 class="text-2xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
+        <i class="fa fa-image"></i> Danh sách hình ảnh của sản phẩm
+    </h3>
+
+    @if (!Model.Any())
+    {
+        <p class="text-gray-500 text-lg italic">Không có hình ảnh nào cho sản phẩm này.</p>
+    }
+    else
+    {
+        <form method="post" asp-action="DeleteImages" class="space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                @foreach (var image in Model)
+                {
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <img src="~/media/products/@image.ImageUrl" alt="@(image.AltText ?? "Hình ảnh sản phẩm")"
+                             class="w-full h-48 object-cover rounded-t-lg">
+                        <div class="p-4">
+                            <p class="text-sm text-gray-600 truncate">@image.AltText</p>
+                            <p class="text-xs text-gray-400">Ngày tạo: @image.CreatedDate.ToString("dd/MM/yyyy")</p>
+                            <div class="mt-2 flex items-center">
+                                <input type="checkbox" name="selectedImages" value="@image.Id" class="mr-2 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                                <span class="text-sm text-gray-700">Xóa</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center">
+                <button type="submit" class="inline-flex items-center px-6 py-3 bg-red-600 text-white rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition-colors">
+                    <i class="fa fa-trash mr-2"></i> Xóa hình ảnh đã chọn
+                </button>
+            </div>
+        </form>
+    }
+
+    <div class="mt-6 text-center">
+        <a href="@Url.Action("Index", "ProductImage")" class="inline-flex items-center px-6 py-3 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-400 transition-colors">
+            <i class="fa fa-arrow-left mr-2"></i> Quay lại danh sách sản phẩm
+        </a>
+    </div>
+</div>

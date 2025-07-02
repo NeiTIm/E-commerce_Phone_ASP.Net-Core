@@ -1,0 +1,92 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.NotificationModel>
+@using WebBanHang_KhoaLuan.Models.Enums
+@{
+    ViewData["Title"] = "Danh sách thông báo";
+}
+
+<h2 class="mt-4">Danh sách thông báo</h2>
+<a asp-action="CreateNotification" class="btn btn-primary mb-3">+ Tạo thông báo mới</a>
+
+<table class="table table-bordered table-hover table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>Tiêu đề</th>
+            <th>Loại</th>
+            <th>Thời gian gửi</th>
+            <th>Đối tượng</th>
+            <th>Số người nhận</th>
+            <th>Đã đọc</th>
+            <th>Link</th>
+            <th>Ảnh</th>
+            <th>Trạng thái</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var totalRecipients = item.NotificationUsers?.Count ?? 0;
+                var readCount = item.NotificationUsers?.Count(u => u.IsRead) ?? 0;
+
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Type.ToString()</td>
+                    <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (item.IsPersonal)
+                        {
+                            <span class="badge bg-info">Cá nhân: @item.TargetUserId</span>
+                        }
+                        else if (!string.IsNullOrEmpty(item.TargetGroup))
+                        {
+                            <span class="badge bg-warning text-dark">Nhóm: @item.TargetGroup</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">
+                                @(item.SentToAuthenticated && item.SentToUnauthenticated ? "Tất cả" :
+                                    item.SentToAuthenticated ? "KH đăng nhập" :
+                                    item.SentToUnauthenticated ? "KH chưa đăng nhập" : "Không xác định")
+                            </span>
+                        }
+                    </td>
+                    <td>@totalRecipients</td>
+                    <td>@readCount</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.Link))
+                        {
+                            <a href="@item.Link" target="_blank">Xem</a>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="Image" style="max-height:40px;" />
+                        }
+                    </td>
+                    <td>
+                        @if (item.IsSent == true)
+                        {
+                            <span class="text-success">Đã gửi</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Chưa gửi</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Chi tiết</a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="10" class="text-center">Chưa có thông báo nào.</td>
+            </tr>
+        }
+    </tbody>
+</table>

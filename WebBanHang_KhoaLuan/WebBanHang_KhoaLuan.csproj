@@ -31,7 +31,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Areas\Sales\" />
+    <Folder Include="Models\Data\" />
     <Folder Include="wwwroot\media\comments\" />
+    <Folder Include="wwwroot\media\notification\" />
     <Folder Include="wwwroot\media\warranty\" />
     <Folder Include="wwwroot\uploads\warranty\" />
   </ItemGroup>

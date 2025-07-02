@@ -1,0 +1,106 @@
+﻿@model WebBanHang_KhoaLuan.Models.NotificationModel
+@{
+    ViewData["Title"] = "Tạo thông báo mới";
+    var users = ViewBag.Users as List<SelectListItem>;
+}
+<h2 class="mt-4">Tạo thông báo mới</h2>
+
+<form asp-action="CreateNotification" method="post" class="mt-4" enctype="multipart/form-data">
+    <div class="form-group mb-3">
+        <label for="Title">Tiêu đề</label>
+        <input asp-for="Title" class="form-control" required />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="Message">Nội dung</label>
+        <textarea asp-for="Message" class="form-control" rows="4" required></textarea>
+        <span asp-validation-for="Message" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="ImageFile">Tải ảnh thông báo</label>
+        <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="Link">Link điều hướng (tuỳ chọn)</label>
+        <input asp-for="Link" class="form-control" />
+        <span asp-validation-for="Link" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="ExpiredAt">Ngày hết hạn (nếu có)</label>
+        <input asp-for="ExpiredAt" class="form-control" type="datetime-local" />
+        <span asp-validation-for="ExpiredAt" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="Type">Loại thông báo</label>
+        <select asp-for="Type" class="form-control" asp-items="Html.GetEnumSelectList<WebBanHang_KhoaLuan.Models.Enums.NotificationType>()"></select>
+        <span asp-validation-for="Type" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-2">
+        <input asp-for="SentToAuthenticated" class="form-check-input" id="sendToAuth" onchange="toggleUserSelect()" />
+        <label class="form-check-label">Gửi đến khách đã đăng nhập</label>
+    </div>
+
+    <div id="userSelectContainer" style="display:none;">
+        <label>Chọn người dùng cụ thể (nếu không muốn gửi tất cả):</label>
+        <select class="form-control" name="SelectedUserIds" multiple>
+            @foreach (var user in users)
+            {
+                <option value="@user.Value">@user.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-check mb-2">
+        <input asp-for="SentToUnauthenticated" class="form-check-input" />
+        <label asp-for="SentToUnauthenticated" class="form-check-label">Gửi đến khách chưa đăng nhập</label>
+    </div>
+
+    <div class="form-check mb-2">
+        <input asp-for="IsPersonal" class="form-check-input" id="IsPersonalCheckbox" onclick="togglePersonalTarget()" />
+        <label asp-for="IsPersonal" class="form-check-label">Gửi cá nhân</label>
+    </div>
+
+    <div class="form-group mb-3" id="targetUserSection" style="display:none;">
+        <label for="TargetUserId">Mã người nhận (UserId)</label>
+        <input asp-for="TargetUserId" class="form-control" />
+        <span asp-validation-for="TargetUserId" class="text-danger"></span>
+    </div>
+
+    @* Nếu sau này dùng gửi theo nhóm thì mở phần này *@
+    @*<div class="form-group mb-3">
+        <label for="TargetGroup">Nhóm người nhận (tuỳ chọn)</label>
+        <input asp-for="TargetGroup" class="form-control" />
+        <span asp-validation-for="TargetGroup" class="text-danger"></span>
+    </div>*@
+
+    <button type="submit" class="btn btn-primary">Gửi thông báo</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>
+
+@section Scripts {
+    <script>
+        function togglePersonalTarget() {
+            const isChecked = document.getElementById("IsPersonalCheckbox").checked;
+            document.getElementById("targetUserSection").style.display = isChecked ? "block" : "none";
+        }
+
+        // Hiển thị lại nếu đã có chọn khi submit lỗi
+        document.addEventListener("DOMContentLoaded", function () {
+            togglePersonalTarget();
+        });
+    </script>
+    <script>
+        function toggleUserSelect() {
+            const checked = document.getElementById("sendToAuth").checked;
+            document.getElementById("userSelectContainer").style.display = checked ? "block" : "none";
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleUserSelect);
+    </script>
+}

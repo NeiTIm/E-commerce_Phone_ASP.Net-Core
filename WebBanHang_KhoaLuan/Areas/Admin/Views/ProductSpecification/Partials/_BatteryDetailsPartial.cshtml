@@ -1,0 +1,22 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+@foreach (var b in Model.ProductBatteries ?? new List<WebBanHang_KhoaLuan.Models.ProductBatteryModel>())
+{
+    <dl class="row">
+        <dt class="col-sm-4">Dung lượng:</dt>
+        <dd class="col-sm-8">@b.BatteryCapacity</dd>
+
+        <dt class="col-sm-4">Loại pin:</dt>
+        <dd class="col-sm-8">@b.BatteryType</dd>
+
+        <dt class="col-sm-4">Sạc nhanh:</dt>
+        <dd class="col-sm-8">@(b.FastChargingSupport == true ? "Có" : "Không")</dd>
+
+        <dt class="col-sm-4">Công suất sạc:</dt>
+        <dd class="col-sm-8">@b.FastChargingWattage W</dd>
+
+        <dt class="col-sm-4">Ghi chú:</dt>
+        <dd class="col-sm-8">@b.Notes</dd>
+    </dl>
+    <hr />
+}

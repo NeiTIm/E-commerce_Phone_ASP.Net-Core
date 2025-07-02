@@ -1,0 +1,161 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+@{
+    ViewData["Title"] = "Sửa thông tin camera";
+    var cameraList = Model.ProductCameras?.ToList() ?? new List<WebBanHang_KhoaLuan.Models.ProductCameraModel>();
+
+    if (cameraList.Count == 0)
+    {
+        cameraList.Add(new WebBanHang_KhoaLuan.Models.ProductCameraModel());
+    }
+}
+
+<div class="max-w-4xl mx-auto p-4 sm:p-6 font-sans">
+    <h3 class="text-2xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
+        <i class="fas fa-camera"></i> Cập nhật camera cho: <strong>@Model.Name</strong>
+    </h3>
+
+    <form asp-action="EditCamera" asp-controller="ProductSpecification" asp-area="Admin" method="post" class="space-y-6">
+        <input type="hidden" name="id" value="@Model.ProductID" />
+
+        <div id="camera-sections">
+            @for (int i = 0; i < cameraList.Count; i++)
+            {
+                <div class="border border-gray-200 p-4 rounded-lg bg-white shadow-sm">
+                    <h5 class="text-lg font-medium mb-4">Camera @(@i + 1)</h5>
+                    <input type="hidden" name="cameras[@i].Id" value="@cameraList[i].Id" />
+                    <input type="hidden" name="cameras[@i].ProductID" value="@Model.ProductID" />
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="rear-specs-@i" class="block text-sm font-medium text-gray-700">Thông số camera sau *</label>
+                            <input type="text" id="rear-specs-@i" name="cameras[@i].RearCameraSpecs" value="@cameraList[i].RearCameraSpecs"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" required />
+                        </div>
+                        <div>
+                            <label for="rear-video-@i" class="block text-sm font-medium text-gray-700">Quay video camera sau</label>
+                            <input type="text" id="rear-video-@i" name="cameras[@i].RearVideoRecording" value="@cameraList[i].RearVideoRecording"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                   placeholder="VD: 4K@60fps" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label for="front-specs-@i" class="block text-sm font-medium text-gray-700">Thông số camera trước *</label>
+                            <input type="text" id="front-specs-@i" name="cameras[@i].FrontCameraSpecs" value="@cameraList[i].FrontCameraSpecs"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" required />
+                        </div>
+                        <div>
+                            <label for="front-video-@i" class="block text-sm font-medium text-gray-700">Quay video camera trước</label>
+                            <input type="text" id="front-video-@i" name="cameras[@i].FrontVideoRecording" value="@cameraList[i].FrontVideoRecording"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                   placeholder="VD: 1080p@30fps" />
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label for="additional-features-@i" class="block text-sm font-medium text-gray-700">Tính năng bổ sung</label>
+                            <input type="text" id="additional-features-@i" name="cameras[@i].AdditionalFeatures" value="@cameraList[i].AdditionalFeatures"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                   placeholder="VD: Night Mode" />
+                        </div>
+                        <div>
+                            <label for="camera-count-@i" class="block text-sm font-medium text-gray-700">Số lượng ống kính sau</label>
+                            <input type="number" id="camera-count-@i" name="cameras[@i].CameraCount" value="@cameraList[i].CameraCount"
+                                   class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                   min="0" placeholder="VD: 3" />
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label for="notes-@i" class="block text-sm font-medium text-gray-700">Ghi chú</label>
+                        <textarea id="notes-@i" name="cameras[@i].Notes" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                                  rows="3">@cameraList[i].Notes</textarea>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button type="button" class="btn-add-camera inline-block px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                onclick="addCameraSection()">
+            <i class="fas fa-plus"></i> Thêm camera
+        </button>
+
+        <div class="mt-6 flex justify-between">
+            <a asp-action="Index" asp-controller="ProductSpecification" class="inline-flex items-center px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i> Quay lại danh sách
+            </a>
+            <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                <i class="fas fa-save mr-2"></i> Lưu thay đổi
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let cameraCount = @cameraList.Count;
+
+    function addCameraSection() {
+        const container = document.getElementById('camera-sections');
+        const newSection = document.createElement('div');
+        newSection.className = 'border border-gray-200 p-4 rounded-lg bg-white shadow-sm';
+        newSection.innerHTML = `
+            <h5 class="text-lg font-medium mb-4">Camera ${cameraCount + 1}</h5>
+            <input type="hidden" name="cameras[${cameraCount}].Id" value="0" />
+            <input type="hidden" name="cameras[${cameraCount}].ProductID" value="@Model.ProductID" />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="rear-specs-${cameraCount}" class="block text-sm font-medium text-gray-700">Thông số camera sau *</label>
+                    <input type="text" id="rear-specs-${cameraCount}" name="cameras[${cameraCount}].RearCameraSpecs"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" required />
+                </div>
+                <div>
+                    <label for="rear-video-${cameraCount}" class="block text-sm font-medium text-gray-700">Quay video camera sau</label>
+                    <input type="text" id="rear-video-${cameraCount}" name="cameras[${cameraCount}].RearVideoRecording"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                           placeholder="VD: 4K@60fps" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label for="front-specs-${cameraCount}" class="block text-sm font-medium text-gray-700">Thông số camera trước *</label>
+                    <input type="text" id="front-specs-${cameraCount}" name="cameras[${cameraCount}].FrontCameraSpecs"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" required />
+                </div>
+                <div>
+                    <label for="front-video-${cameraCount}" class="block text-sm font-medium text-gray-700">Quay video camera trước</label>
+                    <input type="text" id="front-video-${cameraCount}" name="cameras[${cameraCount}].FrontVideoRecording"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                           placeholder="VD: 1080p@30fps" />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div>
+                    <label for="additional-features-${cameraCount}" class="block text-sm font-medium text-gray-700">Tính năng bổ sung</label>
+                    <input type="text" id="additional-features-${cameraCount}" name="cameras[${cameraCount}].AdditionalFeatures"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                           placeholder="VD: Night Mode" />
+                </div>
+                <div>
+                    <label for="camera-count-${cameraCount}" class="block text-sm font-medium text-gray-700">Số lượng ống kính sau</label>
+                    <input type="number" id="camera-count-${cameraCount}" name="cameras[${cameraCount}].CameraCount"
+                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                           min="0" placeholder="VD: 3" />
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <label for="notes-${cameraCount}" class="block text-sm font-medium text-gray-700">Ghi chú</label>
+                <textarea id="notes-${cameraCount}" name="cameras[${cameraCount}].Notes"
+                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500" rows="3"></textarea>
+            </div>
+        `;
+        container.appendChild(newSection);
+        cameraCount++;
+    }
+</script>

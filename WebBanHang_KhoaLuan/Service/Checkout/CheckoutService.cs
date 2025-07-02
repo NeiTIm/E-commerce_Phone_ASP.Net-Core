@@ -4,8 +4,8 @@ using System.ComponentModel.Design;
 using WebBanHang_KhoaLuan.Models;
 
 using Microsoft.EntityFrameworkCore;
-using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Service.Emails;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 
 namespace WebBanHang_KhoaLuan.Service.Checkout

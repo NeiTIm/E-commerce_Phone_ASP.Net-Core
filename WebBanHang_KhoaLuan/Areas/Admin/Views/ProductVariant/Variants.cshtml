@@ -1,0 +1,57 @@
+﻿@model ProductModel
+
+<div class="container mt-4">
+    <h4 class="text-center my-4">Biến thể của sản phẩm: @Model.Name</h4>
+    <div class="text-center mb-3">
+        <a asp-action="AddVariant" asp-controller="ProductVariant" asp-route-id="@Model.ProductID" class="btn btn-success">
+            <i class="fa fa-plus"></i> Thêm biến thể mới
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table" id="variants-table">
+            <thead class="bg-primary text-white text-center">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên biến thể</th>
+                    <th>Màu sắc</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Đã bán</th>
+                    <th>Ảnh</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var variant in Model.Variants)
+                {
+                    <tr>
+                        <td class="text-center">@variant.VariantID</td>
+                        <td>@variant.VariantName</td>
+                        <td>@variant.VariantValue</td>
+                        <td class="text-end text-danger">@variant.VariantPrice.ToString("#,##0 VNĐ")</td>
+                        <td class="text-center"><b>@variant.StockQuantity</b></td>
+                        <td class="text-center fw-bold text-success">@variant.SoldQuantity</td>
+                        <td class="text-center">
+                            <img src="~/media/product-variants/@variant.ImageURL" width="100" class="rounded shadow-sm" />
+                        </td>
+                        <td class="text-center">
+                            <!-- Liên kết đến trang chỉnh sửa biến thể của sản phẩm -->
+                            <a asp-action="EditVariant" class="btn btn-warning btn-sm" asp-controller="ProductVariant" asp-route-id="@variant.VariantID">
+                                <i class="fa fa-cogs"></i> Chỉnh sửa biến thể
+                            </a>
+                            <a asp-action="DeleteVariant" class="btn btn-warning btn-sm" asp-controller="ProductVariant" asp-route-id="@variant.VariantID">
+                                <i class="fa fa-cogs"></i> Xóa biến thể
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Nút quay lại -->
+<div class="mb-3">
+    <a href="@Url.Action("Index", "ProductVariant")" class="btn btn-secondary">
+        <i class="fa fa-arrow-left"></i> Quay lại danh sách sản phẩm
+    </a>
+</div>

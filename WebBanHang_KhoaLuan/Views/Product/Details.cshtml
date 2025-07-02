@@ -85,6 +85,124 @@
                                     <p><strong>Đã bán:</strong> @Model.SoldQuantity chiếc</p>
 
                                 </div>
+                                <section class="container mb-5">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <ul class="nav nav-tabs card-header-tabs" id="specsTabs" role="tablist">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" data-bs-toggle="tab" href="#performance">Hiệu năng</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" data-bs-toggle="tab" href="#battery">Pin & Sạc</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" data-bs-toggle="tab" href="#camera">Camera</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" data-bs-toggle="tab" href="#features">Tính năng nổi bật</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="tab-content" id="specsContent">
+                                                <!-- Tab: Performance -->
+                                                <div class="tab-pane fade show active" id="performance" role="tabpanel">
+                                                    @if (Model.ProductPerformances != null && Model.ProductPerformances.Any())
+                                                    {
+                                                        foreach (var perf in Model.ProductPerformances)
+                                                        {
+                                                            <ul class="list-group list-group-flush mb-3">
+                                                                <li class="list-group-item"><strong>CPU:</strong> @perf.CPU</li>
+                                                                <li class="list-group-item"><strong>RAM:</strong> @perf.RAM</li>
+                                                                <li class="list-group-item"><strong>Bộ nhớ trong:</strong> @perf.InternalStorage</li>
+                                                                <li class="list-group-item"><strong>Loại lưu trữ:</strong> @perf.StorageType</li>
+                                                                <li class="list-group-item"><strong>GPU:</strong> @perf.GPU</li>
+                                                                <li class="list-group-item"><strong>Công nghệ chip:</strong> @perf.ChipFabrication</li>
+                                                                <li class="list-group-item"><strong>Điểm Benchmark:</strong> @perf.BenchmarkScore</li>
+                                                                <li class="list-group-item"><strong>Hệ điều hành:</strong> @perf.OSVersion</li>
+                                                                <li class="list-group-item"><strong>Ghi chú:</strong> @perf.Notes</li>
+                                                            </ul>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="text-muted">Không có dữ liệu hiệu năng.</p>
+                                                    }
+                                                </div>
+
+
+                                                @{
+                                                    var battery = Model.ProductBatteries?.FirstOrDefault();
+                                                }
+
+                                                @if (battery != null)
+                                                {
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item"><strong>Dung lượng:</strong> @battery.BatteryCapacity</li>
+                                                        <li class="list-group-item"><strong>Loại pin:</strong> @battery.BatteryType</li>
+                                                        <li class="list-group-item"><strong>Thời gian sử dụng:</strong> @battery.UseTime</li>
+                                                        <li class="list-group-item"><strong>Thời gian chờ:</strong> @battery.StandbyTime</li>
+                                                        <li class="list-group-item"><strong>Sạc nhanh:</strong> @(battery.FastChargingSupport == true ? "Có" : "Không")</li>
+                                                        <li class="list-group-item"><strong>Công suất sạc:</strong> @(battery.FastChargingWattage.HasValue ? battery.FastChargingWattage + "W" : "Không rõ")</li>
+                                                        <li class="list-group-item"><strong>Sạc không dây:</strong> @(battery.WirelessChargingSupport == true ? "Có" : "Không")</li>
+                                                        <li class="list-group-item"><strong>Sạc ngược:</strong> @(battery.ReverseChargingSupport == true ? "Có" : "Không")</li>
+                                                        <li class="list-group-item"><strong>Cổng sạc:</strong> @battery.ChargingPortType</li>
+                                                        <li class="list-group-item"><strong>Ghi chú:</strong> @battery.Notes</li>
+                                                    </ul>
+                                                }
+                                                else
+                                                {
+                                                    <p class="text-muted">Không có dữ liệu pin & sạc.</p>
+                                                }
+
+
+                                                <!-- Tab: Camera -->
+                                                <div class="tab-pane fade" id="camera" role="tabpanel">
+                                                    @{
+                                                        var camera = Model.ProductCameras?.FirstOrDefault();
+                                                    }
+                                                    @if (camera != null)
+                                                    {
+                                                        <ul class="list-group list-group-flush">
+                                                            <li class="list-group-item"><strong>Camera sau:</strong> @camera.RearCameraSpecs</li>
+                                                            <li class="list-group-item"><strong>Video sau:</strong> @camera.RearVideoRecording</li>
+                                                            <li class="list-group-item"><strong>Camera trước:</strong> @camera.FrontCameraSpecs</li>
+                                                            <li class="list-group-item"><strong>Video trước:</strong> @camera.FrontVideoRecording</li>
+                                                            <li class="list-group-item"><strong>Tính năng bổ sung:</strong> @camera.AdditionalFeatures</li>
+                                                            <li class="list-group-item"><strong>Số camera sau:</strong> @camera.CameraCount</li>
+                                                            <li class="list-group-item"><strong>Ghi chú:</strong> @camera.Notes</li>
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="text-muted">Không có dữ liệu camera.</p>
+                                                    }
+                                                </div>
+
+
+                                                <!-- Tab: Special Features -->
+                                                <div class="tab-pane fade" id="features" role="tabpanel">
+                                                    @if (Model.ProductSpecialFeatures != null && Model.ProductSpecialFeatures.Any())
+                                                    {
+                                                        <ul class="list-group list-group-flush">
+                                                            @foreach (var feature in Model.ProductSpecialFeatures)
+                                                            {
+                                                                <li class="list-group-item">
+                                                                    <strong>@feature.FeatureName</strong>: @feature.Description
+                                                                </li>
+                                                            }
+                                                        </ul>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p class="text-muted">Không có thông tin tính năng nổi bật.</p>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
                                 <!-- Hiển thị trung bình số sao -->
                                 @if (ViewBag.AverageRating != null)
                                 {
@@ -599,65 +717,7 @@
         });
     </script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Product specifications
-            const product = @Json.Serialize(new
-            {
-                productSpecifications = Model.ProductSpecifications ?? "",
-                productPerformance = Model.ProductPerformance ?? "",
-                productCamera = Model.ProductCamera ?? "",
-                productBattery = Model.ProductBattery ?? "",
-                specialFeatures = Model.SpecialFeatures ?? "",
-                otherFeatures = Model.OtherFeatures ?? ""
-            });
 
-            const elements = {
-                specsTabs: document.getElementById('specsTabs'),
-                specsContent: document.getElementById('specsContent')
-            };
-
-            if (elements.specsTabs && elements.specsContent) {
-                const specs = [
-                    { id: 'specifications', title: 'Thông số kỹ thuật', content: product.productSpecifications },
-                    { id: 'performance', title: 'Hiệu năng', content: product.productPerformance },
-                    { id: 'camera', title: 'Camera', content: product.productCamera },
-                    { id: 'battery', title: 'Pin & Sạc', content: product.productBattery },
-                    { id: 'features', title: 'Tính năng nổi bật', content: product.specialFeatures },
-                    { id: 'other-features', title: 'Chức năng khác', content: product.otherFeatures }
-                ].filter(spec => spec.content);
-
-                if (specs.length > 0) {
-                    elements.specsTabs.innerHTML = specs.map((spec, index) => `
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link ${index === 0 ? 'active' : ''}"
-                                    id="${spec.id}-tab"
-                                    data-bs-toggle="tab"
-                                    data-bs-target="#${spec.id}"
-                                    type="button"
-                                    role="tab"
-                                    aria-controls="${spec.id}"
-                                    aria-selected="${index === 0 ? 'true' : 'false'}">
-                                ${spec.title}
-                            </button>
-                        </li>
-                    `).join('');
-
-                    elements.specsContent.innerHTML = specs.map((spec, index) => `
-                        <div class="tab-pane fade ${index === 0 ? 'show active' : ''}"
-                             id="${spec.id}"
-                             role="tabpanel"
-                             aria-labelledby="${spec.id}-tab">
-                            <p>${spec.content}</p>
-                        </div>
-                    `).join('');
-                } else {
-                    elements.specsTabs.innerHTML = '<li class="nav-item"><span>Không có thông số</span></li>';
-                    elements.specsContent.innerHTML = '<p>Không có thông tin chi tiết.</p>';
-                }
-            }
-        });
-    </script>
 
     <script>
         var deleteViewHistoryUrl = '@Url.Action("DeleteViewHistory", "Product")';

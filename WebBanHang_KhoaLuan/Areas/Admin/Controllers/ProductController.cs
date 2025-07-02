@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
-using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
@@ -28,144 +28,9 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
             _roleManager = roleManager;
         }
 
-        //// Action để hiển thị thông số kỹ thuật sản phẩm
-        //public IActionResult ViewSpecifications(int id)
-        //{
-        //    var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
+      
 
-        //    if (product == null)
-        //    {
-        //        return NotFound();
-        //    }
 
-        //    return View(product);
-        //}
-        //// Action để hiển thị form sửa thông tin sản phẩm
-        //public IActionResult EditParameter(int id)
-        //{
-        //    // Lấy thông tin sản phẩm từ cơ sở dữ liệu
-        //    var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
-
-        //    if (product == null)
-        //    {
-        //        return NotFound();
-        //    }
-
-        //    // Trả về view chỉnh sửa
-        //    return View(product);
-        //}
-        //// Action để cập nhật thông tin sản phẩm khi người dùng submit form
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> EditParameter(ProductModel model)
-        //{
-        //    try
-        //    {
-        //        int id = model.ProductID; // Lấy ID sản phẩm từ model
-        //        // Lấy thông tin sản phẩm từ cơ sở dữ liệu
-        //        var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
-
-        //        if (product == null)
-        //        {
-        //            return NotFound();
-        //        }
-
-        //        // Chỉ cập nhật các trường cần thiết
-        //        if (!string.IsNullOrEmpty(model.Description))
-        //            product.Description = model.Description;
-
-        //        if (!string.IsNullOrEmpty(model.ProductSpecifications))
-        //            product.ProductSpecifications = model.ProductSpecifications;
-
-        //        if (!string.IsNullOrEmpty(model.ProductPerformance))
-        //            product.ProductPerformance = model.ProductPerformance;
-
-        //        if (!string.IsNullOrEmpty(model.ProductCamera))
-        //            product.ProductCamera = model.ProductCamera;
-
-        //        if (!string.IsNullOrEmpty(model.ProductBattery))
-        //            product.ProductBattery = model.ProductBattery;
-
-        //        if (!string.IsNullOrEmpty(model.SpecialFeatures))
-        //            product.SpecialFeatures = model.SpecialFeatures;
-
-        //        if (!string.IsNullOrEmpty(model.OtherFeatures))
-        //            product.OtherFeatures = model.OtherFeatures;
-
-        //        // Lưu thay đổi vào cơ sở dữ liệu
-        //        await _dataContext.SaveChangesAsync();
-
-        //        // Quay lại view thông số kỹ thuật sản phẩm sau khi sửa
-        //        return RedirectToAction("ViewSpecifications", new { id = product.ProductID });
-        //    }
-        //    catch (DbUpdateConcurrencyException)
-        //    {
-        //        return Json(new { success = false, message = "Có lỗi xảy ra khi lưu thay đổi." });
-        //    }
-        //}
-
-        // Action để hiển thị thông số kỹ thuật sản phẩm
-        // Action để hiển thị thông số kỹ thuật sản phẩm
-        public IActionResult ViewSpecifications(int id)
-        {
-            var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            return View(product); // Trả về view hiển thị thông số kỹ thuật
-        }
-
-        // Action để hiển thị form sửa thông tin sản phẩm (sử dụng AJAX để chỉnh sửa mà không cần load lại trang)
-        public IActionResult EditParameter(int id)
-        {
-            var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
-
-            if (product == null)
-            {
-                return NotFound();
-            }
-
-            return PartialView("_EditProductPartial", product); // Sử dụng PartialView để load dữ liệu mà không phải reload toàn bộ trang
-        }
-
-        // Action để cập nhật thông tin sản phẩm khi người dùng submit form
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditParameter(ProductModel model)
-        {
-            try
-            {
-                int id = model.ProductID; // Lấy ID sản phẩm từ model
-                var product = _dataContext.Products.FirstOrDefault(p => p.ProductID == id);
-
-                if (product == null)
-                {
-                    return NotFound();
-                }
-
-                // Chỉ cập nhật các trường cần thiết
-                if (!string.IsNullOrEmpty(model.Description)) product.Description = model.Description;
-                if (!string.IsNullOrEmpty(model.ProductSpecifications)) product.ProductSpecifications = model.ProductSpecifications;
-                if (!string.IsNullOrEmpty(model.ProductPerformance)) product.ProductPerformance = model.ProductPerformance;
-                if (!string.IsNullOrEmpty(model.ProductCamera)) product.ProductCamera = model.ProductCamera;
-                if (!string.IsNullOrEmpty(model.ProductBattery)) product.ProductBattery = model.ProductBattery;
-                if (!string.IsNullOrEmpty(model.SpecialFeatures)) product.SpecialFeatures = model.SpecialFeatures;
-                if (!string.IsNullOrEmpty(model.OtherFeatures)) product.OtherFeatures = model.OtherFeatures;
-
-                // Lưu thay đổi vào cơ sở dữ liệu
-                await _dataContext.SaveChangesAsync();
-                TempData["Success"] = " Sửa sản phẩm thành công";
-                return RedirectToAction("ViewSpecifications", new { id = product.ProductID });
-                
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return Json(new { success = false, message = "Có lỗi xảy ra khi lưu thay đổi." });
-            }
-        }
 
 
 

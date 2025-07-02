@@ -7,6 +7,8 @@ using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.ViewModel;
 using System.Linq;
 using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
+
 
 namespace WebBanHang_KhoaLuan.Controllers
 {

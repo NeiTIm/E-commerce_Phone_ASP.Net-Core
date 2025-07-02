@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
@@ -21,13 +22,13 @@ namespace WebBanHang_KhoaLuan.Controllers
         private readonly ILogger<HomeController> _logger;
 
         private readonly UserManager<AppUserModel> _userManager;
-    
+
         public HomeController(ILogger<HomeController> logger, AppDbContext context, UserManager<AppUserModel> userManager)
         {
             _logger = logger;
             _dataContext = context;
             _userManager = userManager;
-           
+
         }
         private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers, List<ProductModel> TopDiscountedProducts)> GetPaginatedData(
       IQueryable<ProductModel> query, int pg = 1, int pageSize = 6)
@@ -233,7 +234,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             return View("Sort", products);
         }
 
-       
+
 
         public async Task<IActionResult> Search(int pg = 1, string searchTerm = "")
         {
@@ -357,9 +358,9 @@ namespace WebBanHang_KhoaLuan.Controllers
             var suggestions = searchHistory
                 .Where(sh => !string.IsNullOrEmpty(sh))
                 .Distinct()
-                .Take(Range.All) 
+                .Take(Range.All)
                 .ToList();
-         
+
             return suggestions;
         }
 

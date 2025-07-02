@@ -140,7 +140,15 @@
                                             <i class="fas fa-times-circle"></i> Hết hàng
                                         </button>
                                     }
+                                    <form asp-action="AddToCompare" asp-controller="Compare" method="post">
+                                        <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
+                                        <input type="hidden" name="productId" value="@item.ProductID" />
+                                        <button type="submit" class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
+                                            <i class="fas fa-exchange-alt"></i>
+                                        </button>
+                                    </form>
                                 </div>
+
                                 @if (User.Identity?.IsAuthenticated ?? false)
                                 {
                                     <div class="product-actions">
@@ -151,9 +159,14 @@
                                                 <i class="fas fa-heart"></i>
                                             </button>
                                         </form>
-                                        <button class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
-                                            <i class="fas fa-exchange-alt"></i>
-                                        </button>
+                                        <form asp-action="AddToCompare" asp-controller="Compare" method="post">
+                                            <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
+                                            <input type="hidden" name="productId" value="@item.ProductID" />
+                                            <button type="submit" class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </button>
+                                        </form>
+
                                     </div>
                                 }
                             </div>

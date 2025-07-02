@@ -26,7 +26,9 @@
             [Required(ErrorMessage = "Yêu cầu nhập giá sản phẩm")]
             [Column(TypeName = "decimal(18,2)")]
             public decimal Price { get; set; }
-            [Required(ErrorMessage = "Yêu cầu nhập mô tả sản phẩm")]
+         
+
+         [Required(ErrorMessage = "Yêu cầu nhập mô tả sản phẩm")]
             public string Description { get; set; }
 
             public int? Quantity { get; set; }
@@ -55,28 +57,33 @@
             public ICollection<ProductViewHistoryModel> ProductViewHistories { get; set; } = new List<ProductViewHistoryModel>();
             // Thêm danh sách các chương trình giảm giá
             public ICollection<DiscountModel> Discounts { get; set; } = new List<DiscountModel>();
-            // Thông số kỹ thuật sản phẩm
-            public string? ProductSpecifications { get; set; }
-                // Ví dụ: "6.1 inch Super Retina XDR OLED, Độ phân giải: 2532 x 1170 px, Mật độ điểm ảnh: 460 ppi, Độ sáng tối đa: 800 nits"
+            public ICollection<ProductBatteryModel>? ProductBatteries { get; set; } = new List<ProductBatteryModel>();
+            public ICollection<ProductCameraModel>? ProductCameras { get; set; } = new List<ProductCameraModel>();
+            public ICollection<ProductPerformanceModel>? ProductPerformances { get; set; } = new List<ProductPerformanceModel>();
+            public ICollection<ProductSpecialFeaturesModel>? ProductSpecialFeatures { get; set; } = new List<ProductSpecialFeaturesModel>();
+            public ICollection<InventoryTransactionModel>? InventoryTransactions { get; set; } = new List<InventoryTransactionModel>();
+        // Thông số kỹ thuật sản phẩm
+        //public string? ProductSpecifications { get; set; }
+        //    // Ví dụ: "6.1 inch Super Retina XDR OLED, Độ phân giải: 2532 x 1170 px, Mật độ điểm ảnh: 460 ppi, Độ sáng tối đa: 800 nits"
 
-            // Hiệu năng sản phẩm
-            public string? ProductPerformance { get; set; }
-            // Ví dụ: "Chip xử lý: Apple A15 Bionic, RAM: 4 GB LPDDR4X, Bộ nhớ trong: 128 GB, 256 GB, 512 GB"
+        //// Hiệu năng sản phẩm
+        //public string? ProductPerformance { get; set; }
+        //// Ví dụ: "Chip xử lý: Apple A15 Bionic, RAM: 4 GB LPDDR4X, Bộ nhớ trong: 128 GB, 256 GB, 512 GB"
 
-            // Thông số camera sản phẩm
-            public string? ProductCamera { get; set; }
-            // Ví dụ: "Camera sau: 12 MP, khẩu độ f/1.6, Cảm biến lớn 1,7 µm, Quay video 4K HDR với Dolby Vision, Camera trước: 12 MP, khẩu độ f/2.2"
+        //// Thông số camera sản phẩm
+        //public string? ProductCamera { get; set; }
+        //// Ví dụ: "Camera sau: 12 MP, khẩu độ f/1.6, Cảm biến lớn 1,7 µm, Quay video 4K HDR với Dolby Vision, Camera trước: 12 MP, khẩu độ f/2.2"
 
-            // Thông số pin và sạc sản phẩm
-            public string? ProductBattery { get; set; }
-            // Ví dụ: "Dung lượng pin: 3,227 mAh, Thời gian phát video: lên đến 19 giờ, Thời gian phát nhạc: lên đến 75 giờ, Sạc nhanh: 20W"
+        //// Thông số pin và sạc sản phẩm
+        //public string? ProductBattery { get; set; }
+        //// Ví dụ: "Dung lượng pin: 3,227 mAh, Thời gian phát video: lên đến 19 giờ, Thời gian phát nhạc: lên đến 75 giờ, Sạc nhanh: 20W"
 
-            // Các tính năng nổi bật (Face ID, Cinematic Mode,...)
-            public string? SpecialFeatures { get; set; }
-            // Ví dụ: "Face ID, Cinematic Mode, Photographic Styles, Chế độ quay video 4K với Dolby Vision"
+        //// Các tính năng nổi bật (Face ID, Cinematic Mode,...)
+        //public string? SpecialFeatures { get; set; }
+        //// Ví dụ: "Face ID, Cinematic Mode, Photographic Styles, Chế độ quay video 4K với Dolby Vision"
 
-            // Các chức năng khác
-            public string? OtherFeatures { get; set; }
+        // Các chức năng khác
+        public string? OtherFeatures { get; set; }
             // Ví dụ: "Sạc nhanh 20W, Màn hình 120Hz, Chống bám vân tay, Chống ồn chủ động"
 
             public int? WarrantyPeriod { get; set; }  // Thời gian bảo hành mặc định cho sản phẩm (tính bằng tháng)

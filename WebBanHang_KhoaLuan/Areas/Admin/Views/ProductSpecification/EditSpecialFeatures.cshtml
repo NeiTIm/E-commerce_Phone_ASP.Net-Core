@@ -1,0 +1,48 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+@{
+    ViewData["Title"] = "Sửa tính năng đặc biệt";
+    var featureList = Model.ProductSpecialFeatures?.ToList() ?? new List<WebBanHang_KhoaLuan.Models.ProductSpecialFeaturesModel>();
+
+    if (featureList.Count == 0)
+    {
+        featureList.Add(new WebBanHang_KhoaLuan.Models.ProductSpecialFeaturesModel());
+    }
+}
+
+<h3 class="text-primary mb-4">
+    <i class="fas fa-star"></i> Cập nhật tính năng đặc biệt cho: <strong>@Model.Name</strong>
+</h3>
+
+<form asp-action="EditSpecialFeatures" asp-controller="ProductSpecification" asp-area="Admin" method="post">
+    <input type="hidden" name="id" value="@Model.ProductID" />
+
+    @for (int i = 0; i < featureList.Count; i++)
+    {
+        <div class="border p-3 mb-4 bg-light rounded shadow-sm">
+            <h5>Tính năng @(@i + 1)</h5>
+
+            <input type="hidden" name="features[@i].Id" value="@featureList[i].Id" />
+            <input type="hidden" name="features[@i].ProductID" value="@Model.ProductID" />
+
+            <div class="mb-3">
+                <label class="form-label">Tên tính năng *</label>
+                <input type="text" name="features[@i].FeatureName" value="@featureList[i].FeatureName" class="form-control" required maxlength="100" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Mô tả</label>
+                <textarea name="features[@i].Description" class="form-control" maxlength="255">@featureList[i].Description</textarea>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between">
+        <a asp-action="Index" asp-controller="ProductSpecification" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại danh sách
+        </a>
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-save"></i> Lưu thay đổi
+        </button>
+    </div>
+</form>

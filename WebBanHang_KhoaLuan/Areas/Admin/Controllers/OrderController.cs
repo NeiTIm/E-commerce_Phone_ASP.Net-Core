@@ -3,13 +3,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Areas.Admin.Models;
-using WebBanHang_KhoaLuan.Areas.Admin.Repository;
+
 using WebBanHang_KhoaLuan.Models;
-using WebBanHang_KhoaLuan.Models.Repository;
+
 using WebBanHang_KhoaLuan.Models.ViewModels;
 using WebBanHang_KhoaLuan.Areas.Admin.Repository.Iterator;
 using WebBanHang_KhoaLuan.Areas.Admin.Repository.State;
 using WebBanHang_KhoaLuan.Service.Emails;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanDT.Areas.Admin.Controllers
 {

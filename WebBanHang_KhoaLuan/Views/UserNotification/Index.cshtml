@@ -1,0 +1,72 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.NotificationUserModel>
+@{
+    ViewData["Title"] = "Thông báo của bạn";
+}
+<div style="margin-top:100px !important">
+<h2 class="mt-4">📢 Thông báo của bạn</h2>
+
+<a asp-action="Index" asp-route-onlyUnread="false" class="btn btn-outline-primary me-2">Tất cả</a>
+<a asp-action="Index" asp-route-onlyUnread="true" class="btn btn-outline-secondary">Chưa đọc</a>
+
+<hr />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Bạn chưa có thông báo nào.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            var n = item.Notification;
+            <div class="list-group-item d-flex justify-content-between align-items-start @(item.IsRead ? "text-muted" : "")">
+                <div class="ms-2 me-auto">
+                    <div class="fw-bold">
+                        @n.Title
+                        @if (!item.IsRead)
+                        {
+                            <span class="badge bg-danger">Mới</span>
+                        }
+                    </div>
+                    <div>@n.Message</div>
+
+                    @if (!string.IsNullOrEmpty(n.ImageUrl))
+                    {
+                        <img src="@n.ImageUrl" alt="ảnh thông báo" style="max-width: 150px; margin-top: 5px;" />
+                    }
+
+                    @if (!string.IsNullOrEmpty(n.Link))
+                    {
+                        <p class="mt-2">
+                            <a href="@n.Link" target="_blank">Xem chi tiết</a>
+                        </p>
+                    }
+
+                    <small class="text-muted">Nhận lúc: @item.ReceivedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                </div>
+                @if (!item.IsRead)
+                {
+                    <button class="btn btn-sm btn-outline-success" onclick="markAsRead(@item.Id, this)">Đánh dấu đã đọc</button>
+                }
+            </div>
+        }
+    </div>
+}
+</div>
+@section Scripts {
+    <script>
+        function markAsRead(id, btn) {
+            fetch(`/UserNotification/MarkAsRead/${id}`, {
+                method: 'POST'
+            })
+            .then(res => {
+                if (res.ok) {
+                    btn.remove();
+                    btn.closest('.list-group-item').classList.add('text-muted');
+                    btn.closest('.list-group-item').querySelector('.badge')?.remove();
+                }
+            });
+        }
+    </script>
+}

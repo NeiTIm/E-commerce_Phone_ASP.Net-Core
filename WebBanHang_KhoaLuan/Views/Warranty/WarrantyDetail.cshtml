@@ -83,6 +83,7 @@
                                 statusClass = "bg-secondary";
                                 break;
                         }
+                        <p>note thời hạn bảo hành fix lại trạng thái</p>
                     }
                     <p>
                         <strong>Trạng thái:</strong>
@@ -103,8 +104,12 @@
             <p>
                 <strong>Trạng thái yêu cầu:</strong>
                 <span class="badge @(Model.ClaimStatus == "Pending" ? "bg-info" : Model.ClaimStatus == "Approved" ? "bg-success" : Model.ClaimStatus == "Rejected" ? "bg-danger" : "bg-secondary")">
-                    @Model.ClaimStatus
+                    @(Model.ClaimStatus == "Pending" ? "Đang chờ duyệt" :
+                        Model.ClaimStatus == "Approved" ? "Đã phê duyệt" :
+                        Model.ClaimStatus == "Rejected" ? "Bị từ chối" :
+                        Model.ClaimStatus)
                 </span>
+
             </p>
             <p><strong>Nhân viên xử lý:</strong> @Model.ClaimedBy</p>
 

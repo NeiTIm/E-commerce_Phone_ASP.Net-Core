@@ -1,0 +1,142 @@
+﻿@model IEnumerable<ProductModel>
+@{
+    ViewData["title"] = "Danh sách sản phẩm";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="text-primary"><i class="fa fa-box"></i> Danh sách sản phẩm</h3>
+      
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped" id="my-table">
+            <thead class="bg-primary text-white text-center">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên sản phẩm</th>
+                   
+                    <th>Hình ảnh</th>
+                    <th>Video</th>
+                    
+                   
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center">@item.ProductID</td>
+                        <td>@item.Name</td>
+           
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center flex-column align-items-center">
+                                <a asp-action="AddImages" class="btn btn-info btn-sm mb-1" asp-controller="ProductImage" asp-route-id="@item.ProductID">
+                                    <i class="fa fa-image"></i> Thêm ảnh
+                                </a>
+                                <a asp-action="ViewImages" class="btn btn-info btn-sm" asp-controller="ProductImage" asp-route-id="@item.ProductID">
+                                    <img src="~/media/products/@item.Image" width="40px" height="40px" class="rounded shadow-sm mb-2" />
+                                </a>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            @if (!string.IsNullOrEmpty(item.VideoUrl))
+                            {
+                                <a href="@item.VideoUrl" target="_blank" class="btn btn-info btn-sm">
+                                    <i class="fa fa-video"></i> Xem Video
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có video</span>
+                            }
+                        </td>
+                     
+                     
+                       
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Thêm thư viện jQuery (nếu chưa có) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Thêm CSS và JS cho DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Thêm các plugin cho nút xuất dữ liệu (Excel, PDF, Print) -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo DataTable cho bảng #my-table
+                  $('#my-table').DataTable({
+            language: {
+                "lengthMenu": "Hiển thị _MENU_ sản phẩm mỗi trang",
+                "zeroRecords": "Không tìm thấy sản phẩm nào",
+                "info": "Hiển thị trang _PAGE_ trong _PAGES_",
+                "infoEmpty": "Không có sản phẩm nào",
+                "infoFiltered": "(lọc từ _MAX_ sản phẩm)",
+                "search": "Tìm kiếm:",
+                "paginate": {
+                    "first": "Đầu",
+                    "last": "Cuối",
+                    "next": "Tiếp",
+                    "previous": "Trước"
+                }
+            },
+            paging: true,
+            searching: true,
+            ordering: true,
+            info: true,
+            responsive: true,
+
+            // Xuất dữ liệu
+            dom: 'Bfrtip',
+            buttons: [
+                {
+                    extend: 'copy',
+                    text: 'Sao chép',
+                    className: 'btn btn-secondary'
+                },
+                {
+                    extend: 'excel',
+                    text: 'Xuất Excel',
+                    className: 'btn btn-success'
+                },
+                {
+                    extend: 'pdf',
+                    text: 'Xuất PDF',
+                    className: 'btn btn-danger'
+                },
+                {
+                    extend: 'print',
+                    text: 'In',
+                    className: 'btn btn-info'
+                }
+            ],
+
+            // Cấu hình các cột: disable tìm kiếm & sắp xếp cho Hình ảnh & Video
+            columnDefs: [
+                { targets: [2, 3], searchable: false, orderable: false } // Chỉ cột Hình ảnh (2) & Video (3)
+            ]
+        });
+
+
+         
+        });
+    </script>
+}

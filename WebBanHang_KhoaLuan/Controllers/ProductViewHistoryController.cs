@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models;
-using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
 
 namespace WebBanHang_KhoaLuan.Controllers

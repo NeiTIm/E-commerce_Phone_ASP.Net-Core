@@ -1,49 +1,4 @@
-﻿@* @model WebBanHang_KhoaLuan.Models.ProductModel
-
-<h2>Thông số kỹ thuật của sản phẩm @Model.Name</h2>
-
-<!-- Hiển thị thông tin sản phẩm -->
-<div id="productInfo">
-    <table class="table table-bordered">
-        <tr>
-            <th>Mô tả</th>
-            <td>@Model.Description</td>
-        </tr>
-        <tr>
-            <th>Thông số kỹ thuật</th>
-            <td>@Model.ProductSpecifications</td>
-        </tr>
-        <tr>
-            <th>Hiệu năng</th>
-            <td>@Model.ProductPerformance</td>
-        </tr>
-        <tr>
-            <th>Camera</th>
-            <td>@Model.ProductCamera</td>
-        </tr>
-        <tr>
-            <th>Pin và Sạc</th>
-            <td>@Model.ProductBattery</td>
-        </tr>
-        <tr>
-            <th>Tính năng nổi bật</th>
-            <td>@Model.SpecialFeatures</td>
-        </tr>
-        <tr>
-            <th>Các chức năng khác</th>
-            <td>@Model.OtherFeatures</td>
-        </tr>
-    </table>
-
-    <!-- Nút chỉnh sửa thông tin -->
-    <a href="@Url.Action("EditParameter", "Product", new { id = Model.ProductID })" class="btn btn-primary">Sửa</a>
-</div>
-
-<!-- Nút quay lại danh sách -->
-<a href="@Url.Action("Index", "Product")" class="btn btn-secondary mt-4">
-    <i class="fa fa-arrow-left"></i> Quay lại danh sách sản phẩm
-</a>
- *@
+﻿@* 
 @model WebBanHang_KhoaLuan.Models.ProductModel
 
 <h2>Thông số kỹ thuật của sản phẩm @Model.Name</h2>
@@ -152,3 +107,4 @@
         });
     });
 </script>
+ *@

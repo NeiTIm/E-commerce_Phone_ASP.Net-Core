@@ -1,0 +1,19 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+<h5 class="text-primary">Tính năng nổi bật - @Model.Name</h5>
+
+@if (Model.ProductSpecialFeatures?.Any() == true)
+{
+    <ul class="list-group">
+        @foreach (var feat in Model.ProductSpecialFeatures)
+        {
+            <li class="list-group-item">
+                <strong>@feat.FeatureName:</strong> @feat.Description
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Không có tính năng nổi bật nào.</p>
+}

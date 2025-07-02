@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 using WebBanHang_KhoaLuan.Models;
-using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {

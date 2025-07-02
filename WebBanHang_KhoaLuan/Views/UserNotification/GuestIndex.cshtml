@@ -1,0 +1,40 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.NotificationModel>
+@{
+    ViewData["Title"] = "Thông báo mới";
+}
+<div style="margin-top:100px !important">
+    <h2 class="mt-4">📢 Thông báo dành cho bạn</h2>
+    <p class="text-muted">Bạn chưa đăng nhập. Đây là các thông báo chung cho tất cả khách truy cập.</p>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Không có thông báo nào hiển thị.</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var n in Model)
+            {
+                <div class="list-group-item">
+                    <div class="fw-bold">@n.Title</div>
+                    <div>@n.Message</div>
+
+                    @if (!string.IsNullOrEmpty(n.ImageUrl))
+                    {
+                        <img src="@n.ImageUrl" alt="ảnh thông báo" style="max-width: 150px;" />
+                    }
+
+                    @if (!string.IsNullOrEmpty(n.Link))
+                    {
+                        <p class="mt-2">
+                            <a href="@n.Link" target="_blank">Xem chi tiết</a>
+                        </p>
+                    }
+
+                    <small class="text-muted">Gửi lúc: @n.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                </div>
+            }
+        </div>
+    }
+</div>
+

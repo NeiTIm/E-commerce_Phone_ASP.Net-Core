@@ -7,6 +7,7 @@ using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Service.Emails;
 using Microsoft.EntityFrameworkCore;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {

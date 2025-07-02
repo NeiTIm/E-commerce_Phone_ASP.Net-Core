@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿
+
+<!DOCTYPE html>
 <html lang="vi" id="theme" data-theme="light">
 <head>
     <meta charset="utf-8" />
@@ -115,6 +117,41 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-info-circle"></i> Vòng quay may mắn</a>
                         </li>
+                       
+
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" asp-area="" asp-controller="UserNotification" asp-action="Index">
+                                <i class="fas fa-info-circle"></i> Thông báo
+                                @* Hiển thị số lượng thông báo chưa đọc *@
+                                @using Microsoft.AspNetCore.Identity
+                                @using WebBanHang_KhoaLuan.Models.Reponsitory
+                                @inject SignInManager<AppUserModel> SignInManager
+                                @inject UserManager<AppUserModel> UserManager
+                                @inject AppDbContext _context
+
+                                @{
+                                    int unreadCount = 0;
+
+                                    if (SignInManager.IsSignedIn(User))
+                                    {
+                                        var userId = UserManager.GetUserId(User);
+                                        unreadCount = _context.NotificationUsers
+                                        .Where(n => n.UserId == userId && !n.IsRead)
+                                        .Count();
+                                    }
+                                }
+                                @if (unreadCount > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                        @unreadCount
+                                        <span class="visually-hidden">thông báo chưa đọc</span>
+                                    </span>
+                                }
+                            </a>
+                        </li>
+
+
+
                         <li class="nav-item">
                             <a class="nav-link" asp-action="Index" asp-controller="Cart">
                                 <i class="fa fa-shopping-cart"></i> Giỏ hàng
@@ -126,6 +163,9 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite"><i class="fa fa-heart"></i> Danh sách yêu thích</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-action="Index" asp-controller="Compare"><i class="fa fa-heart"></i> Danh sách so sánh</a>
                         </li>
                         <partial name="_LoginPartial.cshtml" />
                         <li class="nav-item">
@@ -200,6 +240,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     <script>
         // Chuyển đổi chủ đề
         function toggleTheme() {
@@ -408,6 +449,8 @@
             if (e.key === 'Enter') sendMessage();
         });
     </script>
+   
+
     <script src="~/js/search.js"></script>
     @await RenderSectionAsync("Scripts", required: false);
 </body>

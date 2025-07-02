@@ -4,8 +4,8 @@ using WebBanHang_KhoaLuan.Models;
 using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
-using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Areas.Admin.Models.ViewModel;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {

@@ -1,0 +1,30 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+<h5 class="text-primary">Chi tiết Camera - @Model.Name</h5>
+
+@foreach (var cam in Model.ProductCameras ?? new List<WebBanHang_KhoaLuan.Models.ProductCameraModel>())
+{
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Camera trước:</dt>
+        <dd class="col-sm-8">@cam.FrontCameraSpecs</dd>
+
+        <dt class="col-sm-4">Quay video trước:</dt>
+        <dd class="col-sm-8">@cam.FrontVideoRecording</dd>
+
+        <dt class="col-sm-4">Camera sau:</dt>
+        <dd class="col-sm-8">@cam.RearCameraSpecs</dd>
+
+        <dt class="col-sm-4">Quay video sau:</dt>
+        <dd class="col-sm-8">@cam.RearVideoRecording</dd>
+
+        <dt class="col-sm-4">Tính năng bổ sung:</dt>
+        <dd class="col-sm-8">@cam.AdditionalFeatures</dd>
+
+        <dt class="col-sm-4">Số lượng camera sau:</dt>
+        <dd class="col-sm-8">@cam.CameraCount</dd>
+
+        <dt class="col-sm-4">Ghi chú:</dt>
+        <dd class="col-sm-8">@cam.Notes</dd>
+    </dl>
+    <hr />
+}

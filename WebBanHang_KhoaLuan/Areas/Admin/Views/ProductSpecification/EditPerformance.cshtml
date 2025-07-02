@@ -1,0 +1,286 @@
+﻿@model WebBanHang_KhoaLuan.Models.ProductModel
+
+@{
+    ViewData["Title"] = "Sửa hiệu năng sản phẩm";
+    var performanceList = Model.ProductPerformances?.ToList() ?? new List<WebBanHang_KhoaLuan.Models.ProductPerformanceModel>();
+
+    if (performanceList.Count == 0)
+    {
+        performanceList.Add(new WebBanHang_KhoaLuan.Models.ProductPerformanceModel());
+    }
+}
+
+<style>
+    .performance-form-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .performance-header {
+        color: #007bff;
+        font-size: 1.75rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .performance-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+    }
+
+        .performance-section:hover {
+            transform: translateY(-2px);
+        }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+    .form-control {
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        padding: 10px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #6c757d;
+            opacity: 0.7;
+        }
+
+    .btn-add-performance {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+        .btn-add-performance:hover {
+            background-color: #218838;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 2rem;
+    }
+
+    .btn-back, .btn-save {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-back {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+    }
+
+        .btn-back:hover {
+            background-color: #5a6268;
+        }
+
+    .btn-save {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-save:hover {
+            background-color: #0056b3;
+        }
+
+    
+
+    }
+</style>
+
+<div class="performance-form-container">
+    <h3 class="performance-header">
+        <i class="fas fa-cogs"></i> Sửa hiệu năng cho: <strong>@Model.Name</strong>
+    </h3>
+
+    <form asp-action="EditPerformance" asp-controller="ProductSpecification" asp-area="Admin" method="post">
+        <input type="hidden" name="id" value="@Model.ProductID" />
+
+        <div id="performance-sections">
+            @for (int i = 0; i < performanceList.Count; i++)
+            {
+                <div class="performance-section">
+                    <h5>Hiệu năng @(@i + 1)</h5>
+                    <input type="hidden" name="performances[@i].Id" value="@performanceList[i].Id" />
+                    <input type="hidden" name="performances[@i].ProductID" value="@Model.ProductID" />
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label for="cpu-@i">CPU</label>
+                            <input type="text" id="cpu-@i" name="performances[@i].CPU" value="@performanceList[i].CPU"
+                                   class="form-control" placeholder="Nhập thông tin CPU" required />
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label for="ram-@i">RAM</label>
+                            <input type="text" id="ram-@i" name="performances[@i].RAM" value="@performanceList[i].RAM"
+                                   class="form-control" placeholder="VD: 8GB" />
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label for="rom-@i">ROM</label>
+                            <input type="text" id="rom-@i" name="performances[@i].InternalStorage" value="@performanceList[i].InternalStorage"
+                                   class="form-control" placeholder="VD: 256GB" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label for="storage-type-@i">Storage Type</label>
+                            <input type="text" id="storage-type-@i" name="performances[@i].StorageType" value="@performanceList[i].StorageType"
+                                   class="form-control" placeholder="VD: SSD" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="gpu-@i">GPU</label>
+                            <input type="text" id="gpu-@i" name="performances[@i].GPU" value="@performanceList[i].GPU"
+                                   class="form-control" placeholder="VD: NVIDIA RTX 3060" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="chip-fabrication-@i">Chip Fabrication</label>
+                            <input type="text" id="chip-fabrication-@i" name="performances[@i].ChipFabrication" value="@performanceList[i].ChipFabrication"
+                                   class="form-control" placeholder="VD: 7nm" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group">
+                            <label for="benchmark-@i">Benchmark</label>
+                            <input type="number" id="benchmark-@i" name="performances[@i].BenchmarkScore" value="@performanceList[i].BenchmarkScore"
+                                   class="form-control" placeholder="VD: 12000" min="0" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="os-@i">HĐH</label>
+                            <input type="text" id="os-@i" name="performances[@i].OSVersion" value="@performanceList[i].OSVersion"
+                                   class="form-control" placeholder="VD: Windows 11" />
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label for="notes-@i">Ghi chú</label>
+                            <input type="text" id="notes-@i" name="performances[@i].Notes" value="@performanceList[i].Notes"
+                                   class="form-control" placeholder="Ghi chú thêm" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button type="button" class="btn-add-performance" onclick="addPerformanceSection()">
+            <i class="fas fa-plus"></i> Thêm hiệu năng
+        </button>
+
+        <div class="action-buttons">
+            <a asp-action="Index" asp-controller="ProductSpecification" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Quay lại danh sách
+            </a>
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> Lưu thay đổi
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    let performanceCount = @performanceList.Count;
+
+    function addPerformanceSection() {
+        const container = document.getElementById('performance-sections');
+        const newSection = document.createElement('div');
+        newSection.className = 'performance-section';
+        newSection.innerHTML = `
+            <h5>Hiệu năng ${performanceCount + 1}</h5>
+            <input type="hidden" name="performances[${performanceCount}].Id" value="0" />
+            <input type="hidden" name="performances[${performanceCount}].ProductID" value="@Model.ProductID" />
+
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label for="cpu-${performanceCount}">CPU</label>
+                    <input type="text" id="cpu-${performanceCount}" name="performances[${performanceCount}].CPU"
+                           class="form-control" placeholder="Nhập thông tin CPU" required />
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="ram-${performanceCount}">RAM</label>
+                    <input type="text" id="ram-${performanceCount}" name="performances[${performanceCount}].RAM"
+                           class="form-control" placeholder="VD: 8GB" />
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="rom-${performanceCount}">ROM</label>
+                    <input type="text" id="rom-${performanceCount}" name="performances[${performanceCount}].InternalStorage"
+                           class="form-control" placeholder="VD: 256GB" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label for="storage-type-${performanceCount}">Storage Type</label>
+                    <input type="text" id="storage-type-${performanceCount}" name="performances[${performanceCount}].StorageType"
+                           class="form-control" placeholder="VD: SSD" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="gpu-${performanceCount}">GPU</label>
+                    <input type="text" id="gpu-${performanceCount}" name="performances[${performanceCount}].GPU"
+                           class="form-control" placeholder="VD: NVIDIA RTX 3060" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="chip-fabrication-${performanceCount}">Chip Fabrication</label>
+                    <input type="text" id="chip-fabrication-${performanceCount}" name="performances[${performanceCount}].ChipFabrication"
+                           class="form-control" placeholder="VD: 7nm" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label for="benchmark-${performanceCount}">Benchmark</label>
+                    <input type="number" id="benchmark-${performanceCount}" name="performances[${performanceCount}].BenchmarkScore"
+                           class="form-control" placeholder="VD: 12000" min="0" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="os-${performanceCount}">HĐH</label>
+                    <input type="text" id="os-${performanceCount}" name="performances[${performanceCount}].OSVersion"
+                           class="form-control" placeholder="VD: Windows 11" />
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="notes-${performanceCount}">Ghi chú</label>
+                    <input type="text" id="notes-${performanceCount}" name="performances[${performanceCount}].Notes"
+                           class="form-control" placeholder="Ghi chú thêm" />
+                </div>
+            </div>
+        `;
+        container.appendChild(newSection);
+        performanceCount++;
+    }
+</script>

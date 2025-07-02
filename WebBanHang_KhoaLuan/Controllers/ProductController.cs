@@ -4,7 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Text.Json;
 using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
+
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModels;
 
@@ -250,6 +252,10 @@ namespace WebBanHang_KhoaLuan.Controllers
             var product = await _dataContext.Products
                 .Include(p => p.Brand)
                 .Include(p => p.Category)
+                .Include(p => p.ProductBatteries)
+                .Include(p => p.ProductCameras)
+                .Include(p => p.ProductPerformances)
+                .Include(p => p.ProductSpecialFeatures)
                 .Include(p => p.Variants)
                 .Include(p => p.Discounts)
                 .Include(p => p.ProductImages)

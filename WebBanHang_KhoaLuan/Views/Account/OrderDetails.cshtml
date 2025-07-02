@@ -28,29 +28,59 @@
                 <li class="list-group-item"><strong>Phương thức thanh toán:</strong> @Model.Order.PaymentMethod</li>
                 <li class="list-group-item">
                     <strong>Trạng thái:</strong>
-                    @switch (Model.Order.Status)
+                    @{
+                        string badge = "bg-secondary";
+                        string label = "Không xác định";
+                        bool showCancel = false;
+                        bool requireApproval = false;
+
+                        switch (Model.Order.Status)
+                        {
+                            case 1:
+                                badge = "bg-success";
+                                label = "Đơn hàng mới";
+                                showCancel = true;
+                                break;
+                            case 2:
+                                badge = "bg-info";
+                                label = "Đang xử lý";
+                                requireApproval = true;
+                                break;
+                            case 3:
+                                badge = "bg-warning";
+                                label = "Đang giao";
+                                requireApproval = true;
+                                break;
+                            case 4:
+                                badge = "bg-primary";
+                                label = "Hoàn thành";
+                                break;
+                            case 5:
+                                badge = "bg-danger";
+                                label = "Đã hủy";
+                                break;
+                            case 6:
+                                badge = "bg-dark";
+                                label = "Bị từ chối";
+                                requireApproval = true;
+                                break;
+                        }
+                    }
+
+                    <span class="badge @badge text-white">@label</span>
+
+                    @* Nếu là đơn hàng mới, cho phép người dùng tự hủy *@
+                    @if (showCancel)
                     {
-                        case 1:
-                            <span class="badge bg-success text-white">Đơn hàng mới</span>
-                            break;
-                        case 2:
-                            <span class="badge bg-info text-white">Đang xử lý</span>
-                            break;
-                        case 3:
-                            <span class="badge bg-warning text-white">Đang giao</span>
-                            break;
-                        case 4:
-                            <span class="badge bg-primary text-white">Hoàn thành</span>
-                            break;
-                        case 5:
-                            <span class="badge bg-danger text-white">Đã hủy</span>
-                            break;
-                        case 6:
-                            <span class="badge bg-dark text-white">Bị từ chối</span>
-                            break;
-                        default:
-                            <span class="badge bg-secondary text-white">Không xác định</span>
-                            break;
+                        <form id="cancel-order-form" class="mt-2">
+                            <input type="hidden" name="orderCode" value="@Model.Order.OrderCode" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đơn hàng</button>
+                        </form>
+                    }
+                    @* Nếu yêu cầu phê duyệt khi trạng thái không cho phép tự hủy *@
+                    else if (requireApproval && Model.Order.Status != 5)
+                    {
+                        <div class="mt-2 text-warning"><i class="fa fa-info-circle"></i> Đơn hàng không thể tự hủy. Vui lòng liên hệ bộ phận hỗ trợ. Hotline 0852393831</div>
                     }
                 </li>
             </ul>
@@ -145,32 +175,58 @@
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-    document.querySelectorAll('.toggle-details').forEach(button => {
-        button.addEventListener('click', () => {
-            const target = document.querySelector(button.getAttribute('data-target'));
-            target.classList.toggle('show');
-            button.textContent = target.classList.contains('show') ? 'Thu gọn' : 'Mở rộng';
-        });
-    });
 
-    document.querySelector('.export-pdf').addEventListener('click', () => {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4'
+@section Scripts {
+    <script>
+        $(document).on('submit', '#cancel-order-form', function (e) {
+            e.preventDefault();
+            const orderCode = $(this).find('input[name="orderCode"]').val();
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("CancelOrder", "Order")',
+                data: { orderCode },
+                success: function (res) {
+                    if (res.success) {
+                        Swal.fire("Thành công", res.message, "success").then(() => location.reload());
+                    } else {
+                        Swal.fire("Lỗi", res.message, "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Lỗi", "Không thể xử lý yêu cầu.", "error");
+                }
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        document.querySelectorAll('.toggle-details').forEach(button => {
+            button.addEventListener('click', () => {
+                const target = document.querySelector(button.getAttribute('data-target'));
+                target.classList.toggle('show');
+                button.textContent = target.classList.contains('show') ? 'Thu gọn' : 'Mở rộng';
+            });
         });
 
-        html2canvas(document.querySelector('.order-details-container')).then(canvas => {
-            const imgData = canvas.toDataURL('image/png');
-            const imgProps = doc.getImageProperties(imgData);
-            const pdfWidth = doc.internal.pageSize.getWidth();
-            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-            doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-            doc.save('don_hang_' + '@Model.Order.OrderCode' + '.pdf');
+        document.querySelector('.export-pdf').addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            html2canvas(document.querySelector('.order-details-container')).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const imgProps = doc.getImageProperties(imgData);
+                const pdfWidth = doc.internal.pageSize.getWidth();
+                const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+                doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                doc.save('don_hang_' + '@Model.Order.OrderCode' + '.pdf');
+            });
         });
-    });
-</script>
+    </script>
+
+}

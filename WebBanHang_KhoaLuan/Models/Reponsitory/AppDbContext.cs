@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 
 
-namespace WebBanHang_KhoaLuan.Models.Repository
+namespace WebBanHang_KhoaLuan.Models.Reponsitory
 {
 	public class AppDbContext : IdentityDbContext<AppUserModel>
 	{
@@ -18,7 +18,7 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<ProductImageModel> ProductImages { get; set; }// hình ảnh của sản phẩm
         public DbSet<ProductVariantModel> ProductVariants { get; set; }// biến thể sản phẩm
         public DbSet<ProductVariantImageModel> ProductVariantImages { get; set; }// hình ảnh của biến thể sản phẩm
-        public DbSet<ProductQuantityModel> ProductQuantities { get; set; }
+     
         public DbSet<SliderModel> Sliders { get; set; }// thanh trượt hiển thị sản phẩm nổi bật
 
         public DbSet<OrderDetailModel> OrderDetails { get; set; }// chi tiết đơn hàng
@@ -46,6 +46,15 @@ namespace WebBanHang_KhoaLuan.Models.Repository
         public DbSet<SupplierModel> Suppliers { get; set; }//nhà cung cấp
         public DbSet<InventoryTransactionModel> InventoryTransactions { get; set; } // giao dịch kho
         public DbSet<DiscountModel> Discounts { get; set; }//giảm giá
-
+        //
+        public DbSet<CompareModel> Compare { get; set; }// so sánh
+        //
+        public DbSet<ProductPerformanceModel> ProductPerformances { get; set; }// hiệu năng sản phẩm
+        public DbSet<ProductBatteryModel> ProductBatteries { get; set; } // hiệu năng pin sản phẩm
+        public DbSet<ProductCameraModel> ProductCameras { get; set; } // camera sản phẩm
+        public DbSet<ProductSpecialFeaturesModel> ProductSpecialFeatures { get; set; } // tính năng đặc biệt sản phẩm
+        //
+        public DbSet<NotificationModel> Notifications { get; set; }// thông báo cho người dùng
+        public DbSet<NotificationUserModel> NotificationUsers { get; set; }// thông báo cho người dùng
     }
 }

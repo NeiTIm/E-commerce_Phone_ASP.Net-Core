@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
-using WebBanHang_KhoaLuan.Models.Repository;
+using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
@@ -26,6 +26,21 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
             _webHostEnviroment = webHostEnvironment;
             _userManager = userManager;
             _roleManager = roleManager;
+        }
+
+        public async Task<IActionResult> Index(int pg = 1)
+        {
+            // Lấy danh sách sản phẩm từ cơ sở dữ liệu, bao gồm Category và Brand
+            var products = _context.Products
+                                       .OrderByDescending(p => p.ProductID) // Sắp xếp sản phẩm theo ProductID giảm dần
+                                       .Include(p => p.Category)
+                                       .Include(p => p.Brand)
+                                       .Include(p => p.Discounts)
+                                       .Include(p => p.InventoryTransactions);
+
+
+
+            return View(products);
         }
 
         // Action để hiển thị trang quản lý giảm giá

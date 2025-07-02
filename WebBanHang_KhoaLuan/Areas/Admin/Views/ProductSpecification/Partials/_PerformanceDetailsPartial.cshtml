@@ -1,0 +1,29 @@
+﻿<!-- View: Views/ProductSpecification/Partials/_PerformanceDetailsPartial.cshtml -->
+@model WebBanHang_KhoaLuan.Models.ProductModel
+
+@foreach (var perf in Model.ProductPerformances ?? new List<WebBanHang_KhoaLuan.Models.ProductPerformanceModel>())
+{
+    <dl class="row">
+        <dt class="col-sm-4">CPU:</dt>
+        <dd class="col-sm-8">@perf.CPU</dd>
+
+        <dt class="col-sm-4">RAM:</dt>
+        <dd class="col-sm-8">@perf.RAM</dd>
+
+        <dt class="col-sm-4">ROM:</dt>
+        <dd class="col-sm-8">@perf.InternalStorage</dd>
+
+        <dt class="col-sm-4">GPU:</dt>
+        <dd class="col-sm-8">@perf.GPU</dd>
+
+        <dt class="col-sm-4">Chip:</dt>
+        <dd class="col-sm-8">@perf.ChipFabrication</dd>
+
+        <dt class="col-sm-4">HĐH:</dt>
+        <dd class="col-sm-8">@perf.OSVersion</dd>
+
+        <dt class="col-sm-4">Ghi chú:</dt>
+        <dd class="col-sm-8">@perf.Notes</dd>
+    </dl>
+    <hr />
+}
