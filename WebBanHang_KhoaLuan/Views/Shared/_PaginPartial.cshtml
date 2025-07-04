@@ -1,39 +1,46 @@
 ﻿@model WebBanHang_KhoaLuan.Models.Paginate
-<div class="container">
-    @if (Model.TotalPages > 0) // Nếu có trang để hiển thị
-    {
-        <ul class="pagination justify-content-end">
+@{
+    var recPager = ViewBag.RecommendationPager as Paginate;
+    string currentSort = ViewData["Sort"] as string ?? "";
+}
 
-            @if (Model.CurrentPage > 1) // Hiển thị nút "Đầu tiên" và "Trước" nếu không phải trang đầu tiên
+@if (recPager != null && recPager.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Phân trang gợi ý sản phẩm">
+        <ul class="pagination justify-content-center">
+            @if (recPager.CurrentPage > 1)
             {
                 <li class="page-item">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-pg="1">Đầu tiên</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.CurrentPage - 1)">Trước</a>
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pg="@ViewBag.Pager.CurrentPage"
+                       asp-route-recommendationPage="@(recPager.CurrentPage - 1)"
+                       asp-route-sort="@currentSort">Trước</a>
                 </li>
             }
 
-            @for (var pge = Model.StartPage; pge <= Model.EndPage; pge++) // Vòng lặp hiển thị các số trang trong phạm vi
+            @for (int i = 1; i <= recPager.TotalPages; i++)
             {
-                <li class="page-item @(pge==Model.CurrentPage ? "active" : "")">
-                    <a class="page-link" asp-action="Index" asp-route-pg="@pge">@pge</a>
+                <li class="page-item @(i == recPager.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pg="@ViewBag.Pager.CurrentPage"
+                       asp-route-recommendationPage="@i"
+                       asp-route-sort="@currentSort">@i</a>
                 </li>
             }
 
-            @if (Model.CurrentPage < Model.TotalPages) // Hiển thị nút "Tiếp theo" và "Cuối cùng" nếu không phải trang cuối cùng
+            @if (recPager.CurrentPage < recPager.TotalPages)
             {
                 <li class="page-item">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.CurrentPage+1)">Tiếp theo</a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" asp-action="Index"
-                       asp-route-pg="@(Model.TotalPages)">Cuối cùng</a>
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pg="@ViewBag.Pager.CurrentPage"
+                       asp-route-recommendationPage="@(recPager.CurrentPage + 1)"
+                       asp-route-sort="@currentSort">Sau</a>
                 </li>
             }
         </ul>
-    }
-</div>
+    </nav>
+}
+

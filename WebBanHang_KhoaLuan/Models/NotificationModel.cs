@@ -53,7 +53,8 @@ namespace WebBanHang_KhoaLuan.Models
         // Trạng thái đã gửi hay chưa (dùng kết hợp với ScheduledAt)
         public bool? IsSent { get; set; }
         public ICollection<NotificationUserModel> NotificationUsers { get; set; }
-       
+        public ICollection<NotificationTargetUserModel> TargetUsers { get; set; }
+
     }
 
 

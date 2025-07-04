@@ -62,25 +62,7 @@
             public ICollection<ProductPerformanceModel>? ProductPerformances { get; set; } = new List<ProductPerformanceModel>();
             public ICollection<ProductSpecialFeaturesModel>? ProductSpecialFeatures { get; set; } = new List<ProductSpecialFeaturesModel>();
             public ICollection<InventoryTransactionModel>? InventoryTransactions { get; set; } = new List<InventoryTransactionModel>();
-        // Thông số kỹ thuật sản phẩm
-        //public string? ProductSpecifications { get; set; }
-        //    // Ví dụ: "6.1 inch Super Retina XDR OLED, Độ phân giải: 2532 x 1170 px, Mật độ điểm ảnh: 460 ppi, Độ sáng tối đa: 800 nits"
-
-        //// Hiệu năng sản phẩm
-        //public string? ProductPerformance { get; set; }
-        //// Ví dụ: "Chip xử lý: Apple A15 Bionic, RAM: 4 GB LPDDR4X, Bộ nhớ trong: 128 GB, 256 GB, 512 GB"
-
-        //// Thông số camera sản phẩm
-        //public string? ProductCamera { get; set; }
-        //// Ví dụ: "Camera sau: 12 MP, khẩu độ f/1.6, Cảm biến lớn 1,7 µm, Quay video 4K HDR với Dolby Vision, Camera trước: 12 MP, khẩu độ f/2.2"
-
-        //// Thông số pin và sạc sản phẩm
-        //public string? ProductBattery { get; set; }
-        //// Ví dụ: "Dung lượng pin: 3,227 mAh, Thời gian phát video: lên đến 19 giờ, Thời gian phát nhạc: lên đến 75 giờ, Sạc nhanh: 20W"
-
-        //// Các tính năng nổi bật (Face ID, Cinematic Mode,...)
-        //public string? SpecialFeatures { get; set; }
-        //// Ví dụ: "Face ID, Cinematic Mode, Photographic Styles, Chế độ quay video 4K với Dolby Vision"
+       
 
         // Các chức năng khác
         public string? OtherFeatures { get; set; }

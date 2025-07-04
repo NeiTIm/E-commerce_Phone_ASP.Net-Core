@@ -21,6 +21,8 @@ public class UserNotificationController : Controller
         {
             // KH chưa đăng nhập → xem public notifications
             var guestNoti = await _context.Notifications
+                .Include(n => n.NotificationUsers)
+                .Include(n => n.TargetUsers)
                 .Where(n => n.SentToUnauthenticated == true
                          && n.IsSent == true
                          && (n.ExpiredAt == null || n.ExpiredAt > DateTime.Now))

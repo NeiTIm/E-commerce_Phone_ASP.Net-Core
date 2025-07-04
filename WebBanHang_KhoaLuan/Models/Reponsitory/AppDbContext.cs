@@ -56,5 +56,6 @@ namespace WebBanHang_KhoaLuan.Models.Reponsitory
         //
         public DbSet<NotificationModel> Notifications { get; set; }// thông báo cho người dùng
         public DbSet<NotificationUserModel> NotificationUsers { get; set; }// thông báo cho người dùng
+        public DbSet<NotificationTargetUserModel> TargetUsers { get; set; }// thông báo cho người dùng mục tiêu
     }
 }

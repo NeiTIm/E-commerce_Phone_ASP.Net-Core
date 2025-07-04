@@ -39,10 +39,30 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 
             return View(notifications);
         }
+       
+    
+
+
+        [HttpGet]
+        public async Task<IActionResult> CreateNotification()
+        {
+            var users = await _context.Users
+              
+                .Select(u => new SelectListItem
+                {
+                    Value = u.Id,
+                    Text = u.UserName
+                }).ToListAsync();
+
+            ViewBag.Users = users;
+            return View();
+        }
         [HttpPost]
         public async Task<IActionResult> CreateNotification(NotificationModel model, [FromForm] List<string> SelectedUserIds, IFormFile ImageFile)
         {
-             // Lưu ảnh nếu có
+
+
+            // Lưu ảnh nếu có
             if (ImageFile != null && ImageFile.Length > 0)
             {
                 var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/media/notification");
@@ -60,12 +80,30 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                 model.ImageUrl = "/media/notification/" + uniqueFileName;
             }
 
-  
+
 
             model.CreatedAt = DateTime.Now;
-            model.IsSent = true;
+
+            // Nếu là gửi sau thì không gửi ngay
+            model.IsSent = model.ScheduledAt == null || model.ScheduledAt <= DateTime.Now;
+
+            // Ghi vào bảng Notification trước để lấy được ID
             _context.Notifications.Add(model);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(); // model.Id có giá trị tại đây
+                                               // Ghi danh sách người nhận (nếu có)
+            if (SelectedUserIds != null && SelectedUserIds.Any())
+            {
+                foreach (var uid in SelectedUserIds)
+                {
+                    _context.TargetUsers.Add(new NotificationTargetUserModel
+                    {
+                        NotificationId = model.Id,
+                        UserId = uid
+                    });
+                }
+                await _context.SaveChangesAsync(); // ghi target
+            }
+
 
             var notificationDto = new
             {
@@ -76,174 +114,74 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                 createdAt = model.CreatedAt
             };
 
-            // Nếu gửi cá nhân
+            // Nếu cần gửi ngay
+            if ((bool)model.IsSent)
+
+            {
+                await SendNotificationAsync(model);
+                await _context.SaveChangesAsync(); // lưu NotificationUsers
+            }
+
+
+            await _context.SaveChangesAsync();
+            return RedirectToAction("Index");
+        }
+
+        public async Task SendNotificationAsync(NotificationModel model)
+        {
+            var notificationDto = new
+            {
+                title = model.Title,
+                message = model.Message,
+                imageUrl = model.ImageUrl,
+                link = model.Link,
+                createdAt = model.CreatedAt
+            };
+
+            // Nếu là gửi cá nhân
             if (model.IsPersonal && !string.IsNullOrEmpty(model.TargetUserId))
             {
-                var user = await _context.Users.FindAsync(model.TargetUserId);
-                if (user != null)
+                _context.NotificationUsers.Add(new NotificationUserModel
                 {
-                    _context.NotificationUsers.Add(new NotificationUserModel
-                    {
-                        NotificationId = model.Id,
-                        UserId = user.Id,
-                        IsRead = false,
-                        ReceivedAt = DateTime.UtcNow
-                    });
+                    NotificationId = model.Id,
+                    UserId = model.TargetUserId,
+                    IsRead = false,
+                    ReceivedAt = model.ScheduledAt ?? DateTime.UtcNow
+                });
 
-                    await _hub.Clients.Group($"user_{user.Id}")
-                        .SendAsync("ReceiveNotification", notificationDto);
-                }
+                await _hub.Clients.Group($"user_{model.TargetUserId}")
+                    .SendAsync("ReceiveNotification", notificationDto);
             }
-            // Nếu gửi danh sách user được chọn
-            else if (model.SentToAuthenticated && SelectedUserIds.Any())
+            else
             {
-                foreach (var userId in SelectedUserIds)
+                // Lấy danh sách người dùng từ bảng phụ
+                var userIds = await _context.TargetUsers
+                    .Where(x => x.NotificationId == model.Id)
+                    .Select(x => x.UserId)
+                    .ToListAsync();
+
+                foreach (var userId in userIds)
                 {
                     _context.NotificationUsers.Add(new NotificationUserModel
                     {
                         NotificationId = model.Id,
                         UserId = userId,
                         IsRead = false,
-                        ReceivedAt = DateTime.UtcNow
+                        ReceivedAt = model.ScheduledAt ?? DateTime.UtcNow
                     });
 
                     await _hub.Clients.Group($"user_{userId}")
                         .SendAsync("ReceiveNotification", notificationDto);
                 }
             }
-            // Gửi toàn bộ khách đăng nhập
-            else if (model.SentToAuthenticated)
-            {
-                var allUsers = await _context.Users.ToListAsync();
-                foreach (var user in allUsers)
-                {
-                    _context.NotificationUsers.Add(new NotificationUserModel
-                    {
-                        NotificationId = model.Id,
-                        UserId = user.Id,
-                        IsRead = false,
-                        ReceivedAt = DateTime.UtcNow
-                    });
 
-                    await _hub.Clients.Group($"user_{user.Id}")
-                        .SendAsync("ReceiveNotification", notificationDto);
-                }
-            }
-
-            // Gửi cho khách chưa đăng nhập
+            // Gửi cho người chưa đăng nhập nếu có
             if (model.SentToUnauthenticated)
             {
                 await _hub.Clients.All.SendAsync("ReceiveNotification", notificationDto);
             }
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction("Index");
-        }
-
-        //[HttpPost]
-        //public async Task<IActionResult> CreateNotification(NotificationModel model)
-        //{
-        //    model.CreatedAt = DateTime.Now;
-        //    model.IsSent = true; // gửi ngay
-        //    _context.Notifications.Add(model);
-        //    await _context.SaveChangesAsync();
-
-        //    // Gửi thông báo realtime
-        //    var notificationDto = new
-        //    {
-        //        title = model.Title,
-        //        message = model.Message,
-        //        imageUrl = model.ImageUrl,
-        //        link = model.Link,
-        //        createdAt = model.CreatedAt
-        //    };
-
-        //    // Gửi cá nhân
-        //    if (model.IsPersonal && !string.IsNullOrEmpty(model.TargetUserId))
-        //    {
-        //        var targetUser = await _context.Users.FindAsync(model.TargetUserId);
-        //        if (targetUser != null)
-        //        {
-        //            // Lưu trạng thái đã nhận
-        //            _context.NotificationUsers.Add(new NotificationUserModel
-        //            {
-        //                NotificationId = model.Id,
-        //                UserId = targetUser.Id,
-        //                IsRead = false,
-        //                ReceivedAt = DateTime.UtcNow
-        //            });
-
-        //            // Gửi realtime
-        //            await _hub.Clients.Group($"user_{targetUser.Id}")
-        //                .SendAsync("ReceiveNotification", notificationDto);
-        //        }
-        //    }
-        //    // Gửi theo nhóm
-        //    //else if (!string.IsNullOrEmpty(model.TargetGroup))
-        //    //{
-        //    //    var groupUsers = await _context.Users
-        //    //        .Where(u => u.Group == model.TargetGroup) // Bạn cần có cột Group trong AppUserModel
-        //    //        .ToListAsync();
-
-        //    //    foreach (var user in groupUsers)
-        //    //    {
-        //    //        _context.NotificationUsers.Add(new NotificationUserModel
-        //    //        {
-        //    //            NotificationId = model.Id,
-        //    //            UserId = user.Id,
-        //    //            IsRead = false,
-        //    //            ReceivedAt = DateTime.UtcNow
-        //    //        });
-        //    //    }
-
-        //    //    await _hub.Clients.Group($"group_{model.TargetGroup}")
-        //    //        .SendAsync("ReceiveNotification", notificationDto);
-        //    //}
-        //    // Gửi toàn bộ người dùng (có thể phân biệt logged/unlogged)
-        //    else
-        //    {
-        //        if (model.SentToAuthenticated)
-        //        {
-        //            var allUsers = await _context.Users.ToListAsync();
-        //            foreach (var user in allUsers)
-        //            {
-        //                _context.NotificationUsers.Add(new NotificationUserModel
-        //                {
-        //                    NotificationId = model.Id,
-        //                    UserId = user.Id,
-        //                    IsRead = false,
-        //                    ReceivedAt = DateTime.UtcNow
-        //                });
-
-        //                await _hub.Clients.Group($"user_{user.Id}")
-        //                    .SendAsync("ReceiveNotification", notificationDto);
-        //            }
-        //        }
-
-        //        if (model.SentToUnauthenticated)
-        //        {
-        //            // Khách chưa đăng nhập không có userId
-        //            await _hub.Clients.All.SendAsync("ReceiveNotification", notificationDto);
-        //        }
-        //    }
-
-        //    await _context.SaveChangesAsync();
-        //    return RedirectToAction("Index", "Notification");
-        //}
-
-
-        [HttpGet]
-        public async Task<IActionResult> CreateNotification()
-        {
-            var users = await _context.Users
-                .Select(u => new SelectListItem
-                {
-                    Value = u.Id,
-                    Text = u.UserName
-                }).ToListAsync();
-
-            ViewBag.Users = users;
-            return View();
+            model.IsSent = true;
         }
 
 

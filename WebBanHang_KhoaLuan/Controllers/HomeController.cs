@@ -9,7 +9,7 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
-
+using WebBanHang_KhoaLuan.Service.Recommendation;
 using WebBanHang_KhoaLuan.Service.Users;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
@@ -17,18 +17,19 @@ namespace WebBanHang_KhoaLuan.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly PersonalizedProductService _recommendation;
         private readonly AppDbContext _dataContext;
 
         private readonly ILogger<HomeController> _logger;
 
         private readonly UserManager<AppUserModel> _userManager;
 
-        public HomeController(ILogger<HomeController> logger, AppDbContext context, UserManager<AppUserModel> userManager)
+        public HomeController(ILogger<HomeController> logger, AppDbContext context, UserManager<AppUserModel> userManager, PersonalizedProductService recommendation)
         {
             _logger = logger;
             _dataContext = context;
             _userManager = userManager;
-
+            _recommendation = recommendation;
         }
         private async Task<(List<ProductModel> Products, Paginate Pager, List<SliderModel> Sliders, List<ProductModel> BestSellers, List<ProductModel> TopDiscountedProducts)> GetPaginatedData(
       IQueryable<ProductModel> query, int pg = 1, int pageSize = 6)
@@ -84,7 +85,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             // Lấy ALL sản phẩm có mức giảm giá lớn nhất
             var topDiscountedProducts = allDiscountedProducts
-                .Take(Range.All) // Lấy 12 sản phẩm có mức giảm giá lớn nhất
+                .Take(Range.All) 
                 .Select(p => p.Product) // Lấy lại thông tin sản phẩm
                 .ToList();
 
@@ -95,58 +96,72 @@ namespace WebBanHang_KhoaLuan.Controllers
         }
 
 
-        public async Task<IActionResult> Index(int pg = 1, string sort = "")
+        public async Task<IActionResult> Index(int pg = 1, string sort = "", int recommendationPage = 1, int recommendationPageSize = 6)
         {
-            // Lấy giỏ hàng từ session
-            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            var cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            ViewBag.CartItemCount = cartItems.Sum(x => x.Quantity);
 
-            // Tính tổng số lượng sản phẩm trong giỏ hàng
-            int cartItemCount = cartItems.Sum(x => x.Quantity);
-
-            // Lưu số lượng sản phẩm trong ViewBag để hiển thị trên giao diện
-            ViewBag.CartItemCount = cartItemCount;
-
-            // Lấy thông tin người dùng đã đăng nhập
             var user = await _userManager.GetUserAsync(User);
+            List<ProductModel> personalizedProducts;
+            int totalRecommendationCount = 0;
+
             if (user != null)
             {
                 ViewData["UserName"] = user.UserName;
                 ViewData["UserEmail"] = user.Email;
-                // Lấy gợi ý tìm kiếm cá nhân hóa
-                var searchSuggestions = await GetSearchSuggestions(user);
-                ViewBag.SearchSuggestions = searchSuggestions;
+
+                ViewBag.SearchSuggestions = await GetSearchSuggestions(user);
+
+                // 👉 Lấy tổng số lượng sản phẩm gợi ý
+                var allPersonalized = await _recommendation.GetPersonalizedProducts(user.Id);
+                totalRecommendationCount = allPersonalized.Count;
+
+                // Phân trang gợi ý sản phẩm
+                personalizedProducts = allPersonalized
+                    .Skip((recommendationPage - 1) * recommendationPageSize)
+                    .Take(recommendationPageSize)
+                    .ToList();
+            }
+            else
+            {
+                var guestRecommendations = await _recommendation.GetGuestRecommendations();
+                totalRecommendationCount = guestRecommendations.Count;
+
+                personalizedProducts = guestRecommendations
+                    .Skip((recommendationPage - 1) * recommendationPageSize)
+                    .Take(recommendationPageSize)
+                    .ToList();
             }
 
-            // Truy vấn sản phẩm và bao gồm bảng Discounts
+            // Gửi phân trang cho gợi ý
+            ViewBag.PersonalizedProducts = personalizedProducts;
+            ViewBag.RecommendationPager = new Paginate(totalRecommendationCount, recommendationPage, recommendationPageSize);
+
+            // Truy vấn sản phẩm chính (không thay đổi phần này)
             var query = _dataContext.Products
-                .Include(p => p.Discounts) // Bao gồm bảng Discounts
-                .Include(p => p.Category)  // Bao gồm Category nếu cần
-                .Include(p => p.Brand)     // Bao gồm Brand nếu cần
+                .Include(p => p.Discounts)
+                .Include(p => p.Category)
+                .Include(p => p.Brand)
                 .AsQueryable();
 
-            // Áp dụng sắp xếp nếu có
-            if (!string.IsNullOrEmpty(sort))
+            switch (sort?.ToLower())
             {
-                switch (sort.ToLower())
-                {
-                    case "price":
-                        query = query.OrderBy(p => p.Price);
-                        break;
-                    case "price-desc":
-                        query = query.OrderByDescending(p => p.Price);
-                        break;
-                    case "name":
-                        query = query.OrderBy(p => p.Name);
-                        break;
-                    default:
-                        query = query.OrderBy(p => p.ProductID);
-                        break;
-                }
+                case "price":
+                    query = query.OrderBy(p => p.Price);
+                    break;
+                case "price-desc":
+                    query = query.OrderByDescending(p => p.Price);
+                    break;
+                case "name":
+                    query = query.OrderBy(p => p.Name);
+                    break;
+                default:
+                    query = query.OrderBy(p => p.ProductID);
+                    break;
             }
 
             var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
 
-            // Truyền dữ liệu đến view
             ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
@@ -155,6 +170,121 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             return View(products);
         }
+
+        public async Task<IActionResult> VoucherProducts(int pg = 1)
+        {
+            var currentDate = DateTime.Now;
+
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+            ViewBag.CartItemCount = cartItemCount;
+
+            // Thông tin người dùng
+            var user = await _userManager.GetUserAsync(User);
+            if (user != null)
+            {
+                ViewData["UserName"] = user.UserName;
+                ViewData["UserEmail"] = user.Email;
+            }
+
+            // Truy vấn các sản phẩm đang áp dụng voucher
+            var query = _dataContext.VoucherProducts
+                .Include(vp => vp.Product).ThenInclude(p => p.Category)
+                .Include(vp => vp.Product).ThenInclude(p => p.Brand)
+                .Include(vp => vp.Product).ThenInclude(p => p.Discounts)
+                .Include(vp => vp.Voucher)
+                .Where(vp => vp.Voucher.StartDate <= currentDate &&
+                             (vp.Voucher.EndDate == null || vp.Voucher.EndDate >= currentDate))
+                .Select(vp => vp.Product)
+                .Distinct()
+                .OrderBy(p => p.Name)
+                .AsQueryable();
+
+            // Gọi phân trang và các dữ liệu liên quan
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+
+            ViewBag.BestSellers = bestSellers;
+            ViewBag.Pager = pager;
+            ViewBag.Sliders = sliders;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+
+            return View("VoucherProducts", products); // Dùng chung view Sort.cshtml
+        }
+
+
+        public async Task<IActionResult> NewProducts(int pg = 1)
+        {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+            ViewBag.CartItemCount = cartItemCount;
+
+            // Thông tin người dùng
+            var user = await _userManager.GetUserAsync(User);
+            if (user != null)
+            {
+                ViewData["UserName"] = user.UserName;
+                ViewData["UserEmail"] = user.Email;
+            }
+
+            // Truy vấn sản phẩm mới (tạo gần đây nhất)
+            var query = _dataContext.Products
+                .Include(p => p.Discounts)
+                .Include(p => p.Category)
+                .Include(p => p.Brand)
+                .OrderByDescending(p => p.CreatedDate) // sản phẩm mới nhất trước
+                .AsQueryable();
+
+            // Gọi hàm phân trang và lấy các dữ liệu phụ
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+
+            // Truyền dữ liệu sang View
+            ViewBag.BestSellers = bestSellers;
+            ViewBag.Pager = pager;
+            ViewBag.Sliders = sliders;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+
+            return View("NewProducts", products); 
+        }
+
+        public async Task<IActionResult> Discounted(int pg = 1)
+        {
+            // Lấy giỏ hàng từ session
+            List<CartItemModel> cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            int cartItemCount = cartItems.Sum(x => x.Quantity);
+            ViewBag.CartItemCount = cartItemCount;
+
+            // Thông tin user
+            var user = await _userManager.GetUserAsync(User);
+            if (user != null)
+            {
+                ViewData["UserName"] = user.UserName;
+                ViewData["UserEmail"] = user.Email;
+            }
+
+            // Truy vấn sản phẩm có giảm giá
+            var query = _dataContext.Products
+                .Include(p => p.Discounts)
+                .Include(p => p.Category)
+                .Include(p => p.Brand)
+                .Where(p => p.Discounts.Any(d =>
+                    d.DiscountStartDate <= DateTime.Now &&
+                    (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now)))
+                .AsQueryable();
+
+            // Phân trang và lấy các dữ liệu phụ
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+
+            // Truyền dữ liệu sang View
+            ViewBag.BestSellers = bestSellers;
+            ViewBag.Pager = pager;
+            ViewBag.Sliders = sliders;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+
+            return View("Discounted", products); 
+        }
+
 
         public async Task<IActionResult> Sort(int pg = 1, string sort = "", string priceFilter = "")
         {

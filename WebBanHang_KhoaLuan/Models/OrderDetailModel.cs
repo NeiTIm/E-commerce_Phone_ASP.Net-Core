@@ -28,8 +28,7 @@ namespace WebBanHang_KhoaLuan.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal? Discount { get; set; }
 
-        // Removed redundant fields: ProductName, ProductImage, ProductVariantImage, VariantDescription
-        // These can be accessed via Product and ProductVariant navigation properties
+    
 
        
         public string? UserId { get; set; }

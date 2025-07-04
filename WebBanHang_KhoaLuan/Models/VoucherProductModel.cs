@@ -15,5 +15,5 @@ public class VoucherProductModel
     public int ProductID { get; set; }
 
     [ForeignKey("ProductID")]
-    public virtual ProductModel Product { get; set; } // <-- thay bằng ProductModel thay vì Product
+    public virtual ProductModel Product { get; set; } 
 }

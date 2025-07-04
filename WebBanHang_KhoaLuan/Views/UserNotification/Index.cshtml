@@ -1,71 +1,158 @@
-﻿@model List<WebBanHang_KhoaLuan.Models.NotificationUserModel>
+﻿
+@model List<WebBanHang_KhoaLuan.Models.NotificationUserModel>
+
 @{
     ViewData["Title"] = "Thông báo của bạn";
+    var now = DateTime.Now;
+
+    // Ánh xạ NotificationType sang tiếng Việt
+    var notificationTypeDisplay = new Dictionary<NotificationType, string>
+    {
+        { NotificationType.Promotion, "Khuyến mãi" },
+        { NotificationType.NewProduct, "Sản phẩm mới" },
+        { NotificationType.SystemUpdate, "Cập nhật hệ thống" },
+        { NotificationType.Reminder, "Nhắc nhở" },
+        { NotificationType.Custom, "Tùy chỉnh" }
+    };
 }
-<div style="margin-top:100px !important">
-<h2 class="mt-4">📢 Thông báo của bạn</h2>
 
-<a asp-action="Index" asp-route-onlyUnread="false" class="btn btn-outline-primary me-2">Tất cả</a>
-<a asp-action="Index" asp-route-onlyUnread="true" class="btn btn-outline-secondary">Chưa đọc</a>
+<div style="margin-top: 100px !important">
+    <h2 class="mt-4">📢 Thông báo của bạn</h2>
 
-<hr />
-
-@if (!Model.Any())
-{
-    <p class="text-muted">Bạn chưa có thông báo nào.</p>
-}
-else
-{
-    <div class="list-group">
-        @foreach (var item in Model)
-        {
-            var n = item.Notification;
-            <div class="list-group-item d-flex justify-content-between align-items-start @(item.IsRead ? "text-muted" : "")">
-                <div class="ms-2 me-auto">
-                    <div class="fw-bold">
-                        @n.Title
-                        @if (!item.IsRead)
-                        {
-                            <span class="badge bg-danger">Mới</span>
-                        }
-                    </div>
-                    <div>@n.Message</div>
-
-                    @if (!string.IsNullOrEmpty(n.ImageUrl))
-                    {
-                        <img src="@n.ImageUrl" alt="ảnh thông báo" style="max-width: 150px; margin-top: 5px;" />
-                    }
-
-                    @if (!string.IsNullOrEmpty(n.Link))
-                    {
-                        <p class="mt-2">
-                            <a href="@n.Link" target="_blank">Xem chi tiết</a>
-                        </p>
-                    }
-
-                    <small class="text-muted">Nhận lúc: @item.ReceivedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
-                </div>
-                @if (!item.IsRead)
-                {
-                    <button class="btn btn-sm btn-outline-success" onclick="markAsRead(@item.Id, this)">Đánh dấu đã đọc</button>
-                }
-            </div>
-        }
+    <!-- Nút lọc -->
+    <div class="d-flex mb-3">
+        <a asp-action="Index" asp-route-onlyUnread="false" class="btn btn-outline-primary me-2">Tất cả</a>
+        <a asp-action="Index" asp-route-onlyUnread="true" class="btn btn-outline-secondary me-2">Chưa đọc</a>
+        <span class="ms-auto text-muted">Tổng: @Model.Count thông báo</span>
     </div>
-}
+
+    <hr />
+
+    @{
+        // Lọc thông báo hợp lệ
+        var validNotifications = Model
+        .Where(item =>
+        item.Notification != null &&
+        (item.Notification.ScheduledAt == null || item.Notification.ScheduledAt <= now) &&
+        (item.Notification.ExpiredAt == null || item.Notification.ExpiredAt > now))
+        .OrderByDescending(item => item.ReceivedAt)
+        .ToList();
+    }
+
+    @if (!validNotifications.Any())
+    {
+        <p class="text-muted">Không có thông báo nào khả dụng tại thời điểm này.</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var item in validNotifications)
+            {
+                var n = item.Notification;
+                // Màu sắc và biểu tượng theo loại thông báo
+                var typeInfo = n.Type switch
+                {
+                    NotificationType.Promotion => (Icon: "🎉", Color: "text-primary"),
+                    NotificationType.NewProduct => (Icon: "🆕", Color: "text-success"),
+                    NotificationType.SystemUpdate => (Icon: "⚙️", Color: "text-warning"),
+                    NotificationType.Reminder => (Icon: "⏰", Color: "text-info"),
+                    NotificationType.Custom => (Icon: "✨", Color: "text-secondary"),
+                    _ => (Icon: "📢", Color: "text-secondary")
+                };
+
+                <div class="list-group-item d-flex justify-content-between align-items-start @(item.IsRead ? "bg-light text-muted" : "bg-white")">
+                    <div class="ms-2 me-auto">
+                        <!-- Tiêu đề và loại thông báo -->
+                        <div class="fw-bold @typeInfo.Color">
+                            @typeInfo.Icon @n.Title
+                            @if (!item.IsRead)
+                            {
+                                <span class="badge bg-danger ms-2">Mới</span>
+                            }
+                            @if (n.IsPersonal)
+                            {
+                                <span class="badge bg-info ms-2">Cá nhân</span>
+                            }
+                        </div>
+
+                        <!-- Nội dung -->
+                        <div>@n.Message</div>
+
+                        <!-- Hình ảnh -->
+                        @if (!string.IsNullOrEmpty(n.ImageUrl))
+                        {
+                            <img src="@n.ImageUrl" alt="Ảnh thông báo" class="img-fluid rounded mt-2" style="max-width: 150px;" />
+                        }
+
+                        <!-- Liên kết -->
+                        @if (!string.IsNullOrEmpty(n.Link))
+                        {
+                            <p class="mt-2">
+                                <a href="@n.Link" target="_blank" class="btn btn-sm btn-outline-primary">Xem chi tiết</a>
+                            </p>
+                        }
+
+                        <!-- Thông tin bổ sung -->
+                        <small class="text-muted">
+                            Nhận lúc: @item.ReceivedAt.ToString("dd/MM/yyyy HH:mm") |
+                            Loại: @notificationTypeDisplay[n.Type]
+                            @if (!string.IsNullOrEmpty(n.TargetGroup))
+                            {
+                                <span>| Nhóm: @n.TargetGroup</span>
+                            }
+                            @if (n.ExpiredAt.HasValue)
+                            {
+                                <span>| Hết hạn: @n.ExpiredAt.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                            }
+                        </small>
+                    </div>
+
+                    <!-- Nút đánh dấu đã đọc -->
+                    @if (!item.IsRead)
+                    {
+                        <button class="btn btn-sm btn-outline-success" onclick="markAsRead(@item.Id, this)">Đánh dấu đã đọc</button>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Phân trang (nếu cần) -->
+        @if (validNotifications.Count > 10)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled"><a class="page-link" href="#">Trước</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">Sau</a></li>
+                </ul>
+            </nav>
+        }
+    }
 </div>
+
 @section Scripts {
     <script>
         function markAsRead(id, btn) {
             fetch(`/UserNotification/MarkAsRead/${id}`, {
-                method: 'POST'
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
             })
             .then(res => {
                 if (res.ok) {
                     btn.remove();
-                    btn.closest('.list-group-item').classList.add('text-muted');
-                    btn.closest('.list-group-item').querySelector('.badge')?.remove();
+                    const item = btn.closest('.list-group-item');
+                    item.classList.add('bg-light', 'text-muted');
+                    item.querySelector('.badge.bg-danger')?.remove();
+                } else {
+                    alert('Không thể đánh dấu đã đọc. Vui lòng thử lại.');
                 }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Đã xảy ra lỗi. Vui lòng thử lại.');
             });
         }
     </script>

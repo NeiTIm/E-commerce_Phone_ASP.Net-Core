@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 
-
 #nullable disable
 
 namespace WebBanHang_KhoaLuan.Migrations
@@ -848,6 +847,30 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.NotificationTargetUserModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("NotificationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NotificationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TargetUsers");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.NotificationUserModel", b =>
@@ -1932,6 +1955,25 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("Sender");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.NotificationTargetUserModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.NotificationModel", "Notification")
+                        .WithMany("TargetUsers")
+                        .HasForeignKey("NotificationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WebBanHang_KhoaLuan.Models.AppUserModel", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.NotificationUserModel", b =>
                 {
                     b.HasOne("WebBanHang_KhoaLuan.Models.NotificationModel", "Notification")
@@ -2178,6 +2220,8 @@ namespace WebBanHang_KhoaLuan.Migrations
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.NotificationModel", b =>
                 {
                     b.Navigation("NotificationUsers");
+
+                    b.Navigation("TargetUsers");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.OrderDetailModel", b =>

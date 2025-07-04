@@ -9,18 +9,53 @@ using WebBanHang_KhoaLuan.Models.Repository;
 
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
 using WebBanHang_KhoaLuan.Models.ViewModels;
+using WebBanHang_KhoaLuan.Service.Recommendation;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
     public class ProductController : Controller
     {
+       
         private readonly AppDbContext _dataContext;
         private readonly UserManager<AppUserModel> _userManager;
-        public ProductController(AppDbContext context, UserManager<AppUserModel> userManager)
+        public ProductController(AppDbContext context, UserManager<AppUserModel> userManager )
         {
             _dataContext = context;
             _userManager = userManager;
+          
         }
+
+
+
+
+
+
+        public async Task<IActionResult> VoucherProducts()
+        {
+            var currentDate = DateTime.Now;
+
+            // Query products with active vouchers
+            var products = await _dataContext.VoucherProducts
+                .Include(vp => vp.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(vp => vp.Product)
+                    .ThenInclude(p => p.Brand)
+                .Include(vp => vp.Product)
+                    .ThenInclude(p => p.Discounts)
+                .Include(vp => vp.Voucher)
+                .Where(vp => vp.Voucher.StartDate <= currentDate &&
+                            (vp.Voucher.EndDate == null || vp.Voucher.EndDate >= currentDate))
+                .Select(vp => vp.Product)
+                .Distinct()
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+
+            return View(products);
+        }
+
+
+
+
 
         // Tính trung bình số sao của sản phẩm
         public async Task<double> GetAverageRating(int productId)
@@ -312,6 +347,8 @@ namespace WebBanHang_KhoaLuan.Controllers
         }
 
 
+
+
         //public async Task<IActionResult> Details(int Id)
         //{
         //    // Lấy giỏ hàng từ session
@@ -485,7 +522,6 @@ namespace WebBanHang_KhoaLuan.Controllers
 
         public IActionResult BestSellers()
         {
-
 
             return View();
         }

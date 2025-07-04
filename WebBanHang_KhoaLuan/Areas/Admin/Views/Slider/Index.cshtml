@@ -1,0 +1,111 @@
+﻿@model IEnumerable<SliderModel>
+@{
+    ViewData["Title"] = "Danh sách Slider";
+    Paginate pager = new Paginate();
+    int pageNo = 0;
+    if (ViewBag.Pager != null)
+    {
+        pager = ViewBag.Pager;
+        pageNo = pager.CurrentPage;
+    }
+}
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fa-solid fa-images"></i> Danh sách Slider</h4>
+            <a asp-action="Create" asp-controller="Slider" class="btn btn-light">
+                <i class="fa-solid fa-plus"></i> Thêm Slider
+            </a>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover table-bordered text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col"><i class="fa-solid fa-image"></i> Tên Slider</th>
+                        <th scope="col"><i class="fa-solid fa-file-alt"></i> Mô tả</th>
+                        <th scope="col"><i class="fa-solid fa-photo-film"></i> Ảnh</th>
+                        <th scope="col"><i class="fa-solid fa-link"></i> Link</th>  <!-- Cột Link mới -->
+                        <th scope="col"><i class="fa-solid fa-toggle-on"></i> Trạng thái</th>
+                        <th scope="col"><i class="fa-solid fa-cogs"></i> Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Name</td>
+                            <td>@Html.Raw(item.Description)</td>
+                            <td>
+                                <img src="~/media/slider/@item.Image" class="img-thumbnail" width="150" height="80" />
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Link))
+                                {
+                                    <a href="@item.Link" class="btn btn-info btn-sm" target="_blank">
+                                        <i class="fa-solid fa-link"></i> Xem Link
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Không có link</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Status == 1)
+                                {
+                                    <span class="badge bg-success"><i class="fa-solid fa-eye"></i> Hiển thị</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger"><i class="fa-solid fa-eye-slash"></i> Ẩn</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-controller="Slider" asp-route-Id="@item.Id" class="btn btn-warning btn-sm">
+                                    <i class="fa-solid fa-pen"></i> Sửa
+                                </a>
+                                <a asp-action="Delete" asp-controller="Slider" asp-route-Id="@item.Id" class="btn btn-danger btn-sm confirmDeletion">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <partial name="_PaginPartial" model="@pager" />
+        </div>
+    </div>
+</div>
+
+<!-- Thêm một chút CSS để đẹp hơn -->
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .img-thumbnail {
+        border-radius: 10px;
+        border: 1px solid #ddd;
+    }
+
+    .badge {
+        font-size: 0.875rem;
+    }
+
+    .btn-info {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+    }
+
+        .btn-info:hover {
+            background-color: #138496;
+            border-color: #117a8b;
+        }
+</style>

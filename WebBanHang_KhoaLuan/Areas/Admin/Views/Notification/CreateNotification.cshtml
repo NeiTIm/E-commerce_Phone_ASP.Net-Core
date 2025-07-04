@@ -1,106 +1,133 @@
 ﻿@model WebBanHang_KhoaLuan.Models.NotificationModel
+@using WebBanHang_KhoaLuan.Models.Enums
+
 @{
     ViewData["Title"] = "Tạo thông báo mới";
     var users = ViewBag.Users as List<SelectListItem>;
-}
-<h2 class="mt-4">Tạo thông báo mới</h2>
 
-<form asp-action="CreateNotification" method="post" class="mt-4" enctype="multipart/form-data">
+    // Ánh xạ NotificationType sang tiếng Việt
+    var notificationTypeDisplay = new Dictionary<NotificationType, string>
+    {
+        { NotificationType.Promotion, "Khuyến mãi" },
+        { NotificationType.NewProduct, "Sản phẩm mới" },
+        { NotificationType.SystemUpdate, "Cập nhật hệ thống" },
+        { NotificationType.Reminder, "Nhắc nhở" },
+        { NotificationType.Custom, "Tùy chỉnh" }
+    };
+}
+
+<h2 class="mt-4">📢 Tạo thông báo mới</h2>
+
+<form asp-action="CreateNotification" method="post" enctype="multipart/form-data" class="mt-4">
     <div class="form-group mb-3">
-        <label for="Title">Tiêu đề</label>
+        <label asp-for="Title" class="form-label">Tiêu đề</label>
         <input asp-for="Title" class="form-control" required />
         <span asp-validation-for="Title" class="text-danger"></span>
     </div>
 
     <div class="form-group mb-3">
-        <label for="Message">Nội dung</label>
+        <label asp-for="Message" class="form-label">Nội dung</label>
         <textarea asp-for="Message" class="form-control" rows="4" required></textarea>
         <span asp-validation-for="Message" class="text-danger"></span>
     </div>
 
     <div class="form-group mb-3">
-        <label for="ImageFile">Tải ảnh thông báo</label>
+        <label for="ImageFile" class="form-label">Tải ảnh thông báo (nếu có)</label>
         <input type="file" name="ImageFile" class="form-control" accept="image/*" />
+        <small class="text-muted">Hỗ trợ định dạng: JPG, PNG, GIF (tối đa 5MB).</small>
     </div>
 
     <div class="form-group mb-3">
-        <label for="Link">Link điều hướng (tuỳ chọn)</label>
-        <input asp-for="Link" class="form-control" />
+        <label asp-for="Link" class="form-label">Liên kết (nếu có)</label>
+        <input asp-for="Link" class="form-control" placeholder="https://..." />
         <span asp-validation-for="Link" class="text-danger"></span>
     </div>
 
     <div class="form-group mb-3">
-        <label for="ExpiredAt">Ngày hết hạn (nếu có)</label>
+        <label asp-for="ExpiredAt" class="form-label">Ngày hết hạn (nếu có)</label>
         <input asp-for="ExpiredAt" class="form-control" type="datetime-local" />
         <span asp-validation-for="ExpiredAt" class="text-danger"></span>
     </div>
 
     <div class="form-group mb-3">
-        <label for="Type">Loại thông báo</label>
-        <select asp-for="Type" class="form-control" asp-items="Html.GetEnumSelectList<WebBanHang_KhoaLuan.Models.Enums.NotificationType>()"></select>
+        <label asp-for="ScheduledAt" class="form-label">⏰ Lên lịch gửi thông báo (nếu có)</label>
+        <input asp-for="ScheduledAt" class="form-control" type="datetime-local" />
+        <span asp-validation-for="ScheduledAt" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Type" class="form-label">Loại thông báo</label>
+        <select asp-for="Type" class="form-control">
+            @foreach (var type in notificationTypeDisplay)
+            {
+                <option value="@type.Key">@type.Value</option>
+            }
+        </select>
         <span asp-validation-for="Type" class="text-danger"></span>
     </div>
 
-    <div class="form-check mb-2">
+    <div class="form-check mb-3">
         <input asp-for="SentToAuthenticated" class="form-check-input" id="sendToAuth" onchange="toggleUserSelect()" />
-        <label class="form-check-label">Gửi đến khách đã đăng nhập</label>
+        <label class="form-check-label" for="sendToAuth">Gửi đến khách đã đăng nhập</label>
     </div>
 
-    <div id="userSelectContainer" style="display:none;">
-        <label>Chọn người dùng cụ thể (nếu không muốn gửi tất cả):</label>
-        <select class="form-control" name="SelectedUserIds" multiple>
+    <div id="userSelectContainer" style="display:none;" class="mb-3">
+        <label class="form-label">Chọn người dùng cụ thể (tùy chọn):</label>
+        <select class="form-control" name="SelectedUserIds" multiple size="5">
             @foreach (var user in users)
             {
                 <option value="@user.Value">@user.Text</option>
             }
         </select>
+        <small class="text-muted">Giữ phím Ctrl để chọn nhiều người dùng. Nếu không chọn, sẽ gửi đến tất cả khách đã đăng nhập.</small>
     </div>
 
-    <div class="form-check mb-2">
-        <input asp-for="SentToUnauthenticated" class="form-check-input" />
-        <label asp-for="SentToUnauthenticated" class="form-check-label">Gửi đến khách chưa đăng nhập</label>
+    <div class="form-check mb-3">
+        <input asp-for="SentToUnauthenticated" class="form-check-input" id="sendToUnauth" />
+        <label class="form-check-label" for="sendToUnauth">Gửi đến khách chưa đăng nhập</label>
     </div>
 
-    <div class="form-check mb-2">
-        <input asp-for="IsPersonal" class="form-check-input" id="IsPersonalCheckbox" onclick="togglePersonalTarget()" />
-        <label asp-for="IsPersonal" class="form-check-label">Gửi cá nhân</label>
+    <div class="form-check mb-3">
+        <input asp-for="IsPersonal" class="form-check-input" id="IsPersonalCheckbox" onchange="togglePersonalTarget()" />
+        <label class="form-check-label" for="IsPersonalCheckbox">Gửi cá nhân</label>
     </div>
 
     <div class="form-group mb-3" id="targetUserSection" style="display:none;">
-        <label for="TargetUserId">Mã người nhận (UserId)</label>
-        <input asp-for="TargetUserId" class="form-control" />
+        <label asp-for="TargetUserId" class="form-label">Mã người nhận cá nhân</label>
+        <input asp-for="TargetUserId" class="form-control" placeholder="Nhập ID người dùng" />
         <span asp-validation-for="TargetUserId" class="text-danger"></span>
     </div>
 
-    @* Nếu sau này dùng gửi theo nhóm thì mở phần này *@
+    @* Phần nhóm người nhận (bỏ comment nếu cần) *@
     @*<div class="form-group mb-3">
-        <label for="TargetGroup">Nhóm người nhận (tuỳ chọn)</label>
-        <input asp-for="TargetGroup" class="form-control" />
+        <label asp-for="TargetGroup" class="form-label">Nhóm người nhận (tùy chọn)</label>
+        <input asp-for="TargetGroup" class="form-control" placeholder="Ví dụ: vip, new-user" />
         <span asp-validation-for="TargetGroup" class="text-danger"></span>
     </div>*@
 
-    <button type="submit" class="btn btn-primary">Gửi thông báo</button>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    <div class="d-flex mt-4">
+        <button type="submit" class="btn btn-primary me-2">Gửi thông báo</button>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    </div>
 </form>
 
 @section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     <script>
         function togglePersonalTarget() {
             const isChecked = document.getElementById("IsPersonalCheckbox").checked;
             document.getElementById("targetUserSection").style.display = isChecked ? "block" : "none";
         }
 
-        // Hiển thị lại nếu đã có chọn khi submit lỗi
-        document.addEventListener("DOMContentLoaded", function () {
-            togglePersonalTarget();
-        });
-    </script>
-    <script>
         function toggleUserSelect() {
             const checked = document.getElementById("sendToAuth").checked;
             document.getElementById("userSelectContainer").style.display = checked ? "block" : "none";
         }
 
-        document.addEventListener('DOMContentLoaded', toggleUserSelect);
+        document.addEventListener("DOMContentLoaded", function () {
+            togglePersonalTarget();
+            toggleUserSelect();
+        });
     </script>
 }

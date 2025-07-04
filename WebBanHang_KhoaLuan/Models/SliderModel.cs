@@ -15,9 +15,8 @@ namespace WebBanHang_KhoaLuan.Models
 		public int? Status {  get; set; }
 		public string Image {  get; set; }
 		[NotMapped]
-		[FileExtension]
-	
-		public IFormFile? ImageUpload { get; set; }
+        [FileExtension]
+        public IFormFile? ImageUpload { get; set; }
         // Thêm trường Link đơn giản
         public string? Link { get; set; }  // Trường Link để lưu URL
 
