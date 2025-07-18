@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using WebBanHang_KhoaLuan.Migrations;
 using WebBanHang_KhoaLuan.Models;
+using WebBanHang_KhoaLuan.Models.Enums;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
 
@@ -97,6 +99,37 @@ namespace WebBanHang_KhoaLuan.Controllers
                         LastLoginDate = DateTime.Now
                     };
                     _dataContext.UserSpinTickets.Add(spinTicket);
+                    // ✅ Tạo thông báo chào mừng + mã voucher
+                    var welcomeNotification = new NotificationModel
+                    {
+                        Title = "Chào mừng đến với TTD Shop!",
+                        Message = "Bạn đã nhận được mã giảm giá 50% cho đơn hàng đầu tiên: FIRSTACCOUNT5",
+                        CreatedAt = DateTime.Now,
+                        Type = NotificationType.Promotion,
+                        SentToAuthenticated = true,
+                        IsPersonal = true,
+                        TargetUserId = users.Id,
+                        NotificationUsers = new List<NotificationUserModel>
+                        {
+                            new NotificationUserModel
+                            {
+                                UserId = users.Id,
+                                IsRead = false,
+                                ReceivedAt = DateTime.UtcNow
+                            }
+                        }
+                    };
+                    _dataContext.Notifications.Add(welcomeNotification);
+                    // ✅ Gán voucher ID 1010 cho người dùng mới
+                    var userVoucher = new UserVoucherModel
+                    {
+                        UserID = users.Id,
+                        VoucherID = 1010,
+                        ReceivedDate = DateTime.Now,
+                        Status = "Chưa sử dụng"
+                    };
+                    _dataContext.UserVouchers.Add(userVoucher);
+
                     await _dataContext.SaveChangesAsync();
 
                     return RedirectToAction("Login", "Account");
@@ -352,58 +385,100 @@ namespace WebBanHang_KhoaLuan.Controllers
 
         public async Task<IActionResult> GoogleResponse()
         {
-
-            var result = await HttpContext
-               .AuthenticateAsync(GoogleDefaults.AuthenticationScheme);
+            var result = await HttpContext.AuthenticateAsync(GoogleDefaults.AuthenticationScheme);
             if (!result.Succeeded)
             {
-                //Nếu xác thực ko thành công quay về trang login
                 return RedirectToAction("Login");
             }
-            var claims = result.Principal.Identities.FirstOrDefault().Claims.Select(claim => new
+
+            var claims = result.Principal.Identities.FirstOrDefault()?.Claims.Select(claim => new
             {
-                claim.Issuer,
-                claim.OriginalIssuer,
                 claim.Type,
                 claim.Value
             });
-            // return Json(claims);
-            var email = claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
-            string UserName = email;
-           
-            //check xem user có tồn tại không
+
+            var email = claims?.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+            string userName = email;
+
             var existingUser = await _userManager.FindByEmailAsync(email);
             if (existingUser == null)
             {
-                //nếu user không tồn tại trong db thì tạo user mới với password hashed mặc định 1-9
                 var passwordHasher = new PasswordHasher<AppUserModel>();
-                var hasedPassword = passwordHasher.HashPassword(null, "123456789");
-                //tạo user mới 
-                var newUser = new AppUserModel { UserName = UserName, Email = email, };
-                newUser.PasswordHash = hasedPassword;
-                var CreateUserResult = await _userManager.CreateAsync(newUser);
-                if (!CreateUserResult.Succeeded)
+                var hashedPassword = passwordHasher.HashPassword(null, "123456789");
+
+                var newUser = new AppUserModel
                 {
-                    TempData["error"] = "Đăng ký tài khoản thất bai vui lòng thử lại sau";
+                    UserName = userName,
+                    Email = email,
+                    PasswordHash = hashedPassword
+                };
+
+                var createUserResult = await _userManager.CreateAsync(newUser);
+                if (!createUserResult.Succeeded)
+                {
+                    TempData["error"] = "Đăng ký tài khoản thất bại, vui lòng thử lại sau.";
                     return RedirectToAction("Login", "Account");
                 }
-                else
+
+                // ✅ Gán vai trò Customer
+                await _userManager.AddToRoleAsync(newUser, "Customer");
+
+                // ✅ Thêm lượt quay đầu tiên
+                var spinTicket = new UserSpinTicketModel
                 {
-                    // Gán vai trò "Customer" cho người dùng mới
-                    var addRoleResult = await _userManager.AddToRoleAsync(newUser, "Customer");
-                    await _signInManager.SignInAsync(newUser, isPersistent: false);
-                    TempData["success"] = "Đăng ký tài khoản thành công";
-                    return RedirectToAction("Index", "Home");
+                    UserID = newUser.Id,
+                    Tickets = 1,
+                    LastLoginDate = DateTime.Now
+                };
+                _dataContext.UserSpinTickets.Add(spinTicket);
+
+                // ✅ Tạo thông báo cá nhân với mã voucher
+                var welcomeNotification = new NotificationModel
+                {
+                    Title = "Chào mừng bạn đến với TTD Shop!",
+                    Message = "Bạn đã nhận được mã giảm giá 50% cho đơn hàng đầu tiên: FIRSTACCOUNT5",
+                    CreatedAt = DateTime.Now,
+                    Type = NotificationType.Promotion,
+                    SentToAuthenticated = true,
+                    IsPersonal = true,
+                    TargetUserId = newUser.Id,
+                    NotificationUsers = new List<NotificationUserModel>
+            {
+                new NotificationUserModel
+                {
+                    UserId = newUser.Id,
+                    IsRead = false,
+                    ReceivedAt = DateTime.UtcNow
                 }
+            }
+                };
+                _dataContext.Notifications.Add(welcomeNotification);
+                // ✅ Gán voucher ID 1010 cho người dùng mới
+                var userVoucher = new UserVoucherModel
+                {
+                    UserID = newUser.Id,
+                    VoucherID = 1010,
+                    ReceivedDate = DateTime.Now,
+                    Status = "Chưa sử dụng"
+                };
+                _dataContext.UserVouchers.Add(userVoucher);
+                // ✅ Lưu thay đổi
+                await _dataContext.SaveChangesAsync();
+
+                // ✅ Đăng nhập
+                await _signInManager.SignInAsync(newUser, isPersistent: false);
+                TempData["success"] = "Đăng ký tài khoản thành công";
+                return RedirectToAction("Index", "Home");
             }
             else
             {
-                //User đã tồn tại thì đăng nhập luôn vs existingUser
+                // ✅ Nếu user đã tồn tại -> đăng nhập luôn
                 await _signInManager.SignInAsync(existingUser, isPersistent: false);
                 TempData["success"] = "Đăng nhập thành công";
+                return RedirectToAction("Index", "Home");
             }
-            return RedirectToAction("Index", "Home");
         }
+
         public async Task LoginByFacebook()
         {
             // Kích hoạt xác thực Facebook

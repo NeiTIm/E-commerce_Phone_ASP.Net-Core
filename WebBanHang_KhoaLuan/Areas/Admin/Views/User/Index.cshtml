@@ -1,11 +1,8 @@
 ﻿@{
     ViewData["title"] = "Danh sách tài khoản";
 }
-<h3 class="mb-4"><i class="fa-solid fa-users"></i> Danh sách tài khoản</h3>
 
-@* <a class="btn btn-success mb-3" asp-action="Create" asp-controller="User">
-    <i class="fa-solid fa-user-plus"></i> Thêm tài khoản
-</a> *@
+<h3 class="mb-4"><i class="fa-solid fa-users"></i> Danh sách tài khoản</h3>
 
 <table class="table table-hover table-bordered" id="usersTable">
     <thead class="table-dark">
@@ -20,12 +17,12 @@
     </thead>
     <tbody>
         @{
-            int stt = 1;  // Khởi tạo biến số thứ tự
+            int stt = 1;
         }
         @foreach (var userWithRoles in Model)
         {
             <tr>
-                <td>@stt</td>  <!-- Hiển thị số thứ tự -->
+                <td>@stt</td>
                 <td>@userWithRoles.User.UserName</td>
                 <td>@userWithRoles.User.Email</td>
                 <td>@userWithRoles.User.PhoneNumber</td>
@@ -37,22 +34,58 @@
                     <a asp-action="Delete" asp-controller="User" asp-route-Id="@userWithRoles.User.Id" class="btn btn-danger btn-sm confirmDeletion">
                         <i class="fa-solid fa-trash"></i> Xóa
                     </a>
+                    <button type="button" class="btn btn-info btn-sm view-user-detail"
+                            data-bs-toggle="modal"
+                            data-bs-target="#userDetailModal"
+                            data-username="@userWithRoles.User.UserName"
+                            data-email="@userWithRoles.User.Email"
+                            data-phone="@userWithRoles.User.PhoneNumber"
+                            data-role="@userWithRoles.RoleName"
+                            data-fullname="@userWithRoles.User.FullName"
+                            data-address="@userWithRoles.User.Address"
+                            data-image="@userWithRoles.User.ImageUserProfile">
+                        <i class="fa-solid fa-eye"></i> Chi tiết
+                    </button>
+
                 </td>
             </tr>
-            {
-                stt++;  // Tăng số thứ tự cho lần lặp tiếp theo
-            }
+            stt++;
         }
     </tbody>
 </table>
 
+<!-- Modal -->
+<div class="modal fade" id="userDetailModal" tabindex="-1" aria-labelledby="userDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="userDetailModalLabel">Thông tin chi tiết người dùng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <img id="detailImage" src="" alt="Ảnh đại diện" class="img-thumbnail rounded-circle" style="width: 120px; height: 120px;" />
+                </div>
+                <p><strong>Họ tên:</strong> <span id="detailFullName"></span></p>
+                <p><strong>Tên đăng nhập:</strong> <span id="detailUserName"></span></p>
+                <p><strong>Email:</strong> <span id="detailEmail"></span></p>
+                <p><strong>Số điện thoại:</strong> <span id="detailPhone"></span></p>
+                <p><strong>Địa chỉ:</strong> <span id="detailAddress"></span></p>
+                <p><strong>Vai trò:</strong> <span id="detailRole"></span></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 
    
+
     <!-- DataTables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
@@ -81,8 +114,25 @@
                     e.preventDefault();
                 }
             });
+
+                 $(".view-user-detail").on("click", function () {
+            var username = $(this).data("username");
+            var email = $(this).data("email");
+            var phone = $(this).data("phone");
+            var role = $(this).data("role");
+            var fullname = $(this).data("fullname");
+            var address = $(this).data("address");
+            var image = $(this).data("image");
+
+            $("#detailUserName").text(username);
+            $("#detailEmail").text(email);
+            $("#detailPhone").text(phone);
+            $("#detailRole").text(role);
+            $("#detailFullName").text(fullname);
+            $("#detailAddress").text(address);
+            $("#detailImage").attr("src", image ? image : "/images/profile-pictures/default-avatar.png");
+        });
+
         });
     </script>
 }
-
-

@@ -180,9 +180,13 @@ namespace WebBanHang_KhoaLuan.Controllers
                     TempData["error"] = "Người dùng không hợp lệ.";
                     return RedirectToAction("Index", "Home");
                 }
-                // Kiểm tra đã mua sản phẩm
-                isVerifiedPurchase = await _dataContext.Orders
-                    .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId));
+                if (await _dataContext.Orders
+                    .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId)))
+                {
+                    isVerifiedPurchase = true;
+                }
+
+
             }
             else if (string.IsNullOrEmpty(guestName))
             {

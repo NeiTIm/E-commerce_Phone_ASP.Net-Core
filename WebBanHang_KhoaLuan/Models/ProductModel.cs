@@ -69,5 +69,6 @@
             // Ví dụ: "Sạc nhanh 20W, Màn hình 120Hz, Chống bám vân tay, Chống ồn chủ động"
 
             public int? WarrantyPeriod { get; set; }  // Thời gian bảo hành mặc định cho sản phẩm (tính bằng tháng)
-        }
+            public bool? IsFeatured { get; set; } // Đánh dấu sản phẩm là nổi bật hay không
+    }
     }

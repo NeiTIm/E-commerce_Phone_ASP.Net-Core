@@ -1,5 +1,29 @@
 ﻿
+@* Hiển thị số lượng thông báo chưa đọc *@
+                                @using Microsoft.AspNetCore.Identity
+                                @using WebBanHang_KhoaLuan.Models.Reponsitory
+                                @inject SignInManager<AppUserModel> SignInManager
+                                @inject UserManager<AppUserModel> UserManager
+                                @inject AppDbContext _context
 
+@{
+    int unreadCount = 0;
+
+    if (SignInManager.IsSignedIn(User))
+    {
+        var userId = UserManager.GetUserId(User);
+        unreadCount = _context.NotificationUsers
+        .Where(n => n.UserId == userId && !n.IsRead)
+        .Count();
+    }
+}
+@if (unreadCount > 0)
+{
+    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+        @unreadCount
+        <span class="visually-hidden">thông báo chưa đọc</span>
+    </span>
+}
 <!DOCTYPE html>
 <html lang="vi" id="theme" data-theme="light">
 <head>
@@ -112,41 +136,19 @@
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang chủ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-info-circle"></i> Giới thiệu</a>
+                            <a class="nav-link" asp-area="" asp-controller="Recommendation" asp-action="Index"><i class="fas fa-info-circle"></i> Giới thiệu</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-info-circle"></i> Vòng quay may mắn</a>
                         </li>
-                       
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="ChatBotAgent" asp-action="SendToChatbot"><i class="fas fa-info-circle"></i> Chat</a>
+                        </li>
 
                         <li class="nav-item">
                             <a class="nav-link position-relative" asp-area="" asp-controller="UserNotification" asp-action="Index">
                                 <i class="fas fa-info-circle"></i> Thông báo
-                                @* Hiển thị số lượng thông báo chưa đọc *@
-                                @using Microsoft.AspNetCore.Identity
-                                @using WebBanHang_KhoaLuan.Models.Reponsitory
-                                @inject SignInManager<AppUserModel> SignInManager
-                                @inject UserManager<AppUserModel> UserManager
-                                @inject AppDbContext _context
-
-                                @{
-                                    int unreadCount = 0;
-
-                                    if (SignInManager.IsSignedIn(User))
-                                    {
-                                        var userId = UserManager.GetUserId(User);
-                                        unreadCount = _context.NotificationUsers
-                                        .Where(n => n.UserId == userId && !n.IsRead)
-                                        .Count();
-                                    }
-                                }
-                                @if (unreadCount > 0)
-                                {
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                        @unreadCount
-                                        <span class="visually-hidden">thông báo chưa đọc</span>
-                                    </span>
-                                }
+                               
                             </a>
                         </li>
 
@@ -214,12 +216,7 @@
                     </ul>
                 </div>
                 <div class="col-md-4">
-                    <h5>Nhận bản tin</h5>
-                    <p>Đăng ký để nhận ưu đãi đặc biệt và cập nhật mới nhất.</p>
-                    <form class="newsletter-form d-flex">
-                        <input class="form-control me-2" type="email" placeholder="Email của bạn" aria-label="Email">
-                        <button class="btn btn-primary" type="submit">Đăng ký</button>
-                    </form>
+                
                     <h5 class="mt-3">Theo dõi chúng tôi</h5>
                     <div class="social-icons">
                         <a href="#"><i class="fab fa-facebook-f"></i></a>

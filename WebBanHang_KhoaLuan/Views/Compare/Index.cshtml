@@ -132,8 +132,46 @@ else
         </table>
     </div>
 }
+<div style="max-width: 600px; margin: 30px auto; font-family: Arial;">
+    <h2>💬 Chatbot hỗ trợ mua điện thoại</h2>
+
+    <input id="userInput" type="text" placeholder="Nhập câu hỏi của bạn..." style="width: 100%; padding: 10px;" />
+    <button onclick="sendChat()" style="margin-top: 10px; padding: 10px 20px;">Gửi</button>
+
+    <div id="responseBox" style="margin-top: 20px; background: #f1f1f1; padding: 15px; border-radius: 5px;"></div>
+</div>
+
+
+
 
 @section Scripts {
+    <script>
+        async function sendChat() {
+            const input = document.getElementById("userInput");
+            const message = input.value.trim();
+            const responseBox = document.getElementById("responseBox");
+
+            if (message === "") {
+                responseBox.innerHTML = "❗ Vui lòng nhập câu hỏi.";
+                return;
+            }
+
+            responseBox.innerHTML = "⏳ Đang xử lý...";
+            input.disabled = true;
+
+            try {
+                const response = await fetch(`/api/chat/ask?message=${encodeURIComponent(message)}`);
+                const data = await response.json();
+                responseBox.innerHTML = `<strong>Phản hồi:</strong><br>${data.reply}`;
+            } catch (err) {
+                responseBox.innerHTML = "⚠️ Có lỗi xảy ra. Vui lòng thử lại.";
+            } finally {
+                input.disabled = false;
+                input.value = "";
+            }
+        }
+    </script>
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function () {

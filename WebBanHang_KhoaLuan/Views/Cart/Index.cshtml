@@ -118,15 +118,39 @@
                     </div>
 
                     <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="checkout-form">
-                    
+                        <input type="hidden" id="fullAddress" name="FullAddress" />
+
                         <div class="form-group">
                             <label for="phoneNumber">Số Điện Thoại</label>
                             <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
                         </div>
+
                         <div class="form-group">
-                            <label for="address">Địa Chỉ Giao Hàng</label>
-                            <input type="text" id="address" name="address" class="form-control" value="@Model.Address" required />
+                            <label for="province">Tỉnh/Thành phố</label>
+                            <select id="province" class="form-select" required>
+                                <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                            </select>
                         </div>
+
+                        <div class="form-group">
+                            <label for="district">Quận/Huyện</label>
+                            <select id="district" class="form-select" disabled required>
+                                <option value="">-- Chọn Quận/Huyện --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ward">Phường/Xã</label>
+                            <select id="ward" class="form-select" disabled required>
+                                <option value="">-- Chọn Phường/Xã --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">Địa chỉ cụ thể</label>
+                            <input type="text" id="address" name="address" class="form-control" value="@Model?.Address" placeholder="Số nhà, tên đường..." required />
+                        </div>
+
                         <div class="cart-actions">
                             <a class="btn btn-clear" asp-controller="Cart" asp-action="Clear">Xóa Giỏ Hàng</a>
                             @if (User.Identity?.IsAuthenticated ?? false)
@@ -135,6 +159,7 @@
                             }
                         </div>
                     </form>
+
 
                   @*   <div class="payment-options">
                         <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
@@ -165,6 +190,96 @@
 </section>
 
 @section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const provinceSelect = document.getElementById("province");
+            const districtSelect = document.getElementById("district");
+            const wardSelect = document.getElementById("ward");
+            const addressInput = document.getElementById("address");
+            const fullAddressInput = document.getElementById("fullAddress");
+            const form = document.querySelector(".checkout-form");
+
+            // Load tỉnh
+            fetch("https://provinces.open-api.vn/api/?depth=1")
+                .then(res => res.json())
+                .then(data => {
+                    data.forEach(p => {
+                        provinceSelect.innerHTML += `<option value="${p.code}">${p.name}</option>`;
+                    });
+                });
+
+            provinceSelect.addEventListener("change", function () {
+                const provinceCode = this.value;
+                districtSelect.innerHTML = '<option value="">Quận/Huyện</option>';
+                wardSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+                districtSelect.disabled = true;
+                wardSelect.disabled = true;
+
+                if (provinceCode) {
+                    fetch(`https://provinces.open-api.vn/api/p/${provinceCode}?depth=2`)
+                        .then(res => res.json())
+                        .then(data => {
+                            data.districts.forEach(d => {
+                                districtSelect.innerHTML += `<option value="${d.code}">${d.name}</option>`;
+                            });
+                            districtSelect.disabled = false;
+                            updateAddress();
+                        });
+                } else {
+                    updateAddress();
+                }
+            });
+
+            districtSelect.addEventListener("change", function () {
+                const districtCode = this.value;
+                wardSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+                wardSelect.disabled = true;
+
+                if (districtCode) {
+                    fetch(`https://provinces.open-api.vn/api/d/${districtCode}?depth=2`)
+                        .then(res => res.json())
+                        .then(data => {
+                            data.wards.forEach(w => {
+                                wardSelect.innerHTML += `<option value="${w.code}">${w.name}</option>`;
+                            });
+                            wardSelect.disabled = false;
+                            updateAddress();
+                        });
+                } else {
+                    updateAddress();
+                }
+            });
+
+            wardSelect.addEventListener("change", updateAddress);
+
+            function updateAddress() {
+                const province = provinceSelect.options[provinceSelect.selectedIndex]?.text ?? "";
+                const district = districtSelect.options[districtSelect.selectedIndex]?.text ?? "";
+                const ward = wardSelect.options[wardSelect.selectedIndex]?.text ?? "";
+
+                const currentSpecific = addressInput.value.split(',')[0]; // lấy số nhà
+                const autoAddress = [currentSpecific, ward, district, province]
+                    .filter(part => part && part.trim() !== "")
+                    .join(", ");
+
+                addressInput.value = autoAddress;
+            }
+
+            // ✅ Xác nhận khi submit
+            form.addEventListener("submit", function (e) {
+                updateAddress(); // cập nhật lại địa chỉ nếu cần
+                const finalAddress = addressInput.value;
+
+                const confirmSubmit = confirm("Bạn có chắc muốn đặt hàng với địa chỉ sau?\n\n" + finalAddress);
+                if (!confirmSubmit) {
+                    e.preventDefault(); // Hủy gửi form nếu người dùng chọn "Hủy"
+                } else {
+                    fullAddressInput.value = finalAddress;
+                }
+            });
+        });
+    </script>
+
     <script>
         $(".btn-apply-coupon").click(function () {
             var coupon_value = $(".coupon-value").val().trim();
@@ -214,92 +329,5 @@
             });
         });
     </script>
-@*     <script>
-        // Existing coupon code script...
 
-        // Add form submission handler
-        $(".checkout-form").submit(function (e) {
-            e.preventDefault();
-
-            var phoneNumber = $("#phoneNumber").val();
-            var address = $("#address").val();
-
-            // Basic validation
-            if (!phoneNumber || !address) {
-                Swal.fire({
-                    text: "Vui lòng điền đầy đủ thông tin giao hàng!",
-                    icon: "warning",
-                    showConfirmButton: true
-                });
-                return;
-            }
-
-            // Phone number validation
-            var phoneRegex = /^[0-9]{10}$/;
-            if (!phoneRegex.test(phoneNumber)) {
-                Swal.fire({
-                    text: "Số điện thoại không hợp lệ!",
-                    icon: "warning",
-                    showConfirmButton: true
-                });
-                return;
-            }
-
-            // Get voucher code if applied
-            var voucherCode = $(".coupon-value").val();
-
-            // Prepare checkout data
-            var checkoutData = {
-                phoneNumber: phoneNumber,
-                address: address,
-                voucherCode: voucherCode,
-                paymentMethod: "COD" // Default to Cash on Delivery
-            };
-
-            // Show loading
-            Swal.fire({
-                title: 'Đang xử lý đơn hàng...',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-
-            // Send checkout request
-            $.ajax({
-                url: '@Url.Action("Checkout", "Checkout")',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(checkoutData),
-                success: function (response) {
-                    if (response.success) {
-                        Swal.fire({
-                            title: 'Thành công!',
-                            text: response.message,
-                            icon: 'success',
-                            showConfirmButton: true
-                        }).then((result) => {
-                            // Redirect to order confirmation page
-                            window.location.href = '/Account/OrderDetail/' + response.orderId;
-                        });
-                    } else {
-                        Swal.fire({
-                            title: 'Lỗi!',
-                            text: response.message,
-                            icon: 'error',
-                            showConfirmButton: true
-                        });
-                    }
-                },
-                error: function (xhr, status, error) {
-                    Swal.fire({
-                        title: 'Lỗi!',
-                        text: 'Có lỗi xảy ra trong quá trình đặt hàng. Vui lòng thử lại!',
-                        icon: 'error',
-                        showConfirmButton: true
-                    });
-                }
-            });
-        });
-    </script> *@
 }
