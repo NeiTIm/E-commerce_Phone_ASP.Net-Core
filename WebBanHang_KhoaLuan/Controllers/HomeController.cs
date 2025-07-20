@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OpenAI_API.Moderation;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.Repository;
@@ -96,7 +97,16 @@ namespace WebBanHang_KhoaLuan.Controllers
         }
 
 
-        public async Task<IActionResult> Index(int pg = 1, string sort = "", int recommendationPage = 1, int recommendationPageSize = 6)
+        public async Task<IActionResult> Index(
+         int pg = 1,
+         int recommendationPage = 1,
+         int recommendationPageSize = 6,
+         List<int> BrandIDs = null,
+         List<int> CategoryIDs = null,
+         int? MinPrice = null,
+         int? MaxPrice = null,
+         bool? OnlyInStock = null
+        )
         {
             var cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
             ViewBag.CartItemCount = cartItems.Sum(x => x.Quantity);
@@ -111,12 +121,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                 ViewData["UserEmail"] = user.Email;
 
                 ViewBag.SearchSuggestions = await GetSearchSuggestions(user);
-
-                // 👉 Lấy tổng số lượng sản phẩm gợi ý
                 var allPersonalized = await _recommendation.GetPersonalizedProducts(user.Id);
                 totalRecommendationCount = allPersonalized.Count;
 
-                // Phân trang gợi ý sản phẩm
                 personalizedProducts = allPersonalized
                     .Skip((recommendationPage - 1) * recommendationPageSize)
                     .Take(recommendationPageSize)
@@ -133,43 +140,115 @@ namespace WebBanHang_KhoaLuan.Controllers
                     .ToList();
             }
 
-            // Gửi phân trang cho gợi ý
             ViewBag.PersonalizedProducts = personalizedProducts;
             ViewBag.RecommendationPager = new Paginate(totalRecommendationCount, recommendationPage, recommendationPageSize);
 
-            // Truy vấn sản phẩm chính (không thay đổi phần này)
+            // ✅ Xác định đã lọc chưa
+            bool isFiltered = (BrandIDs != null && BrandIDs.Any())
+                           || (CategoryIDs != null && CategoryIDs.Any())
+                           || MinPrice.HasValue
+                           || MaxPrice.HasValue
+                           || OnlyInStock == true;
+            ViewBag.IsFiltered = isFiltered;
+
+            // Query ban đầu
             var query = _dataContext.Products
                 .Include(p => p.Discounts)
                 .Include(p => p.Category)
                 .Include(p => p.Brand)
                 .AsQueryable();
 
-            switch (sort?.ToLower())
+            // Nếu có lọc => áp dụng lọc
+            if (isFiltered)
             {
-                case "price":
-                    query = query.OrderBy(p => p.Price);
-                    break;
-                case "price-desc":
-                    query = query.OrderByDescending(p => p.Price);
-                    break;
-                case "name":
-                    query = query.OrderBy(p => p.Name);
-                    break;
-                default:
-                    query = query.OrderBy(p => p.ProductID);
-                    break;
+                if (BrandIDs != null && BrandIDs.Any())
+                    query = query.Where(p => BrandIDs.Contains(p.BrandID));
+
+                if (CategoryIDs != null && CategoryIDs.Any())
+                    query = query.Where(p => CategoryIDs.Contains(p.CategoryID));
+
+                if (MinPrice.HasValue)
+                    query = query.Where(p => p.Price >= MinPrice.Value);
+
+                if (MaxPrice.HasValue)
+                    query = query.Where(p => p.Price <= MaxPrice.Value);
+
+                if (OnlyInStock == true)
+                    query = query.Where(p => p.Quantity > 0);
             }
 
+            // Trả về data
             var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
 
-            ViewData["Sort"] = sort;
             ViewBag.BestSellers = bestSellers;
             ViewBag.Pager = pager;
             ViewBag.Sliders = sliders;
             ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            ViewBag.Brands = _dataContext.Brands.ToList();
+            ViewBag.Categories = _dataContext.Categories.ToList();
 
             return View(products);
         }
+
+        public async Task<IActionResult> Filter(ProductFilterViewModel filter, int pg = 1, List<int> BrandIDs = null,
+         List<int> CategoryIDs = null,
+         int? MinPrice = null,
+         int? MaxPrice = null,
+         bool? OnlyInStock = null)
+        {
+            // 👉 Lấy dữ liệu giỏ hàng
+            var cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+            ViewBag.CartItemCount = cartItems.Sum(x => x.Quantity);
+            // ✅ Xác định đã lọc chưa
+            bool isFiltered = (BrandIDs != null && BrandIDs.Any())
+            || (CategoryIDs != null && CategoryIDs.Any())
+                           || MinPrice.HasValue
+                           || MaxPrice.HasValue
+                           || OnlyInStock == true;
+            ViewBag.IsFiltered = isFiltered;
+            // 👉 Truy vấn sản phẩm theo bộ lọc
+            var query = _dataContext.Products
+                .Include(p => p.Brand)
+                .Include(p => p.Category)
+                .Include(p => p.Discounts)
+                .AsQueryable();
+
+            // 👉 Áp dụng điều kiện lọc
+            if (filter.BrandIDs != null && filter.BrandIDs.Any())
+                query = query.Where(p => filter.BrandIDs.Contains(p.BrandID));
+
+            if (filter.CategoryIDs != null && filter.CategoryIDs.Any())
+                query = query.Where(p => filter.CategoryIDs.Contains(p.CategoryID));
+
+            if (filter.MinPrice.HasValue)
+                query = query.Where(p => p.Price >= filter.MinPrice.Value);
+
+            if (filter.MaxPrice.HasValue)
+                query = query.Where(p => p.Price <= filter.MaxPrice.Value);
+
+            if (filter.OnlyInStock == true)
+                query = query.Where(p => p.Quantity > 0);
+
+            
+
+            // 👉 Phân trang và lấy dữ liệu slider, bestseller, discounted
+            var (products, pager, sliders, bestSellers, topDiscountedProducts) = await GetPaginatedData(query, pg);
+
+            // 👉 Truyền các dữ liệu phụ cần thiết cho view
+        
+            ViewBag.Pager = pager;
+            ViewBag.Filter = filter;
+            ViewBag.Sliders = sliders;
+            ViewBag.BestSellers = bestSellers;
+            ViewBag.TopDiscountedProducts = topDiscountedProducts;
+            ViewBag.Brands = _dataContext.Brands.ToList();
+            ViewBag.Categories = _dataContext.Categories.ToList();
+
+            return View("Index", products);
+        }
+
+
+
 
         public async Task<IActionResult> VoucherProducts(int pg = 1)
         {
