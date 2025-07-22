@@ -10,6 +10,11 @@ namespace WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel
         [EmailAddress]
         public string Email { get; set; }
 
+       
+      
+        [Display(Name = "Mật khẩu hiện tại")]
+        public string? CurrentPassword { get; set; }
+
         // Mật khẩu mới
         [Required(ErrorMessage = "Yêu cầu nhập Mật khẩu")]
         [StringLength(40, MinimumLength = 6, ErrorMessage = "Mật khẩu phải từ 6 ký tự trở lên và không được vượt quá 40 ký tự," +
@@ -21,7 +26,7 @@ namespace WebBanHang_KhoaLuan.Models.ViewModel.AccountViewModel
 
         [Required(ErrorMessage = "Xác nhận mật khẩu là bắt buộc")]
         [DataType(DataType.Password)]
-        [Compare("ConfirmNewPassword", ErrorMessage = "Mật khẩu và xác nhận mật khẩu không khớp")]
+        [Compare("NewPassword", ErrorMessage = "Mật khẩu và xác nhận mật khẩu không khớp")]
         [Display(Name = "Xác nhận mật khẩu")]
         public string ConfirmNewPassword { get; set; }
 

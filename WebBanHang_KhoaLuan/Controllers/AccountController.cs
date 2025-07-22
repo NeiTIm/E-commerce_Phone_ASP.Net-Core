@@ -326,6 +326,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             return View(new ChangePasswordViewModel { Email=username});
 
         }
+
         [HttpPost]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
@@ -715,6 +716,44 @@ namespace WebBanHang_KhoaLuan.Controllers
             ViewBag.Roles = roles; // Đưa vai trò vào ViewBag để truyền dữ liệu cho view
             return View(user);
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePassword(ChangePasswordViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+           
+
+            var passwordCheck = await _userManager.CheckPasswordAsync(user, model.CurrentPassword);
+            if (!passwordCheck)
+            {
+                TempData["error"] = "Mật khẩu hiện tại không đúng.";
+                return RedirectToAction("Profile");
+            }
+            if (model.NewPassword != model.ConfirmNewPassword)
+            {
+                TempData["error"] = "Mật khẩu và xác nhận mật khẩu không khớp.";
+                return RedirectToAction("Profile");
+            }
+
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+            if (result.Succeeded)
+            {
+                TempData["success"] = "Mật khẩu đã được thay đổi.";
+            }
+            else
+            {
+                TempData["error"] = "Mật khẩu phải dài trên 6 kí tự có IN HOA có số 0...9 và có kí tự đặc biệt";
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -1,0 +1,45 @@
+﻿@using WebBanHang_KhoaLuan.Models.VnPay
+@model PaymentResponseModel
+@{
+    ViewData["Title"] = "Thanh toán VNPay thành công";
+}
+
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">    
+        <div class="col-md-8">
+            <div class="card shadow-lg border-success">
+                <div class="card-header bg-success text-white text-center">
+                    <h4 class="mb-0">🎉 Thanh toán VNPay thành công!</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item">
+                            <strong>Mã đơn hàng:</strong> @Model.OrderId
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Thông tin đơn hàng:</strong> @Uri.UnescapeDataString(Model.OrderDescription)
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Phương thức thanh toán:</strong> @Model.PaymentMethod
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Tổng tiền:</strong> @Model.PaymentMethod VND
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Mã giao dịch:</strong> @Model.TransactionId
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Mã thanh toán:</strong> @Model.PaymentId
+                        </li>
+                       
+                    </ul>
+                    <div class="text-center">
+                        <a asp-action="History" asp-controller="Account" class="btn btn-outline-success mt-3">
+                            Xem lịch sử đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

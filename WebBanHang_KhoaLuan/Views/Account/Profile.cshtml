@@ -158,7 +158,32 @@
                             </div>
                         </div>
                     </div>
+                    <!-- Đổi mật khẩu -->
+                    <div class="mb-3">
+                        <strong>Mật khẩu:</strong> ********
+                        <button type="button"
+                                class="btn btn-link btn-sm ms-2"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#editPassword">
+                            <i class="bi bi-pencil"></i> Đổi mật khẩu
+                        </button>
+                        <div id="editPassword" class="collapse mt-2">
+                            <form asp-action="UpdatePassword" method="post">
+                                @Html.AntiForgeryToken()
 
+                                <input name="CurrentPassword" class="form-control" placeholder="Mật khẩu hiện tại" type="password" />
+
+                                <input name="NewPassword" class="form-control" placeholder="Mật khẩu mới" type="password" />
+
+                                <input name="ConfirmNewPassword" class="form-control" placeholder="Xác nhận mật khẩu" type="password" />
+
+                                <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+                            </form>
+
+
+
+                        </div>
+                    </div>
 
                       
 

@@ -8,6 +8,8 @@ using WebBanHang_KhoaLuan.Models.Repository;
 using WebBanHang_KhoaLuan.Service.Emails;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
+using WebBanHang_KhoaLuan.Service.VnPay;
+using System.Net;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
@@ -17,23 +19,58 @@ namespace WebBanHang_KhoaLuan.Controllers
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly AppDbContext _dataContext;
         private readonly IEmailSender _emailSender;
-
+        private readonly IVnPayService _vnPayService;
         public CheckoutController(AppDbContext dataContext, UserManager<AppUserModel> userManager,
-            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender)
+            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, IVnPayService vnPayService)
         {
             _dataContext = dataContext;
             _userManager = userManager;
             _webHostEnvironment = webHostEnvironment;
             _emailSender = emailSender;
+            _vnPayService = vnPayService;
         }
-
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> PaymentCallbackVnpay()
         {
-            return View();
+            var response = _vnPayService.PaymentExecute(Request.Query);
+
+            if (response.VnPayResponseCode == "00") // giao dịch thành công
+            {
+                var newVnpayInsert = new VnPayModel
+                {
+                    OrderId = response.OrderId,
+                    PaymentMethod = response.PaymentMethod,
+                    OrderDescription = response.OrderDescription,
+                    TransactionId = response.TransactionId,
+                    PaymentId = response.PaymentId,
+                    CreatedDate = DateTime.Now,
+                };
+
+                _dataContext.Add(newVnpayInsert);
+                await _dataContext.SaveChangesAsync();
+
+                // ✅ Lấy lại dữ liệu từ Session (đã lưu trước đó khi gửi request VnPay)
+                var phoneNumber = HttpContext.Session.GetString("PhoneNumber") ?? "Chưa cung cấp";
+                var address = HttpContext.Session.GetString("Address") ?? "Chưa cung cấp";
+
+
+
+                var paymentMethod = response.PaymentMethod;
+                var paymentId = response.PaymentId;
+
+                await Checkout(response.OrderId, phoneNumber, address, paymentMethod);
+            }
+            else
+            {
+                TempData["success"] = "Giao dịch Vnpay không thành công.";
+                return RedirectToAction("Index", "Cart");
+            }
+
+            return View(response);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Checkout(string OrderId, string phoneNumber, string address)
+        public async Task<IActionResult> Checkout(string OrderId, string phoneNumber, string address, string paymentMethod)
         {
             // Xử lý thông tin cơ bản
             var userInfo = await ProcessUserInput(phoneNumber, address);
@@ -61,7 +98,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             var orderTotals = CalculateOrderTotals(cartItems, appliedVoucher, appliedVoucherProducts);
 
             // Tạo và lưu đơn hàng
-            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId, appliedVoucher);
+            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId, appliedVoucher,paymentMethod,address);
             await SaveOrder(orderItem);
 
             // Cập nhật lượt quay cho người dùng
@@ -73,18 +110,15 @@ namespace WebBanHang_KhoaLuan.Controllers
             // Xóa giỏ hàng và gửi email xác nhận
             ClearCart();
             await SendConfirmationEmail(orderItem, userInfo, cartItems);
-
             TempData["success"] = "Đơn hàng đã được tạo, vui lòng chờ duyệt đơn hàng";
             return RedirectToAction("History", "Account");
         }
 
         private async Task<(string UserEmail, string UserName, AppUserModel User)> ProcessUserInput(string phoneNumber, string address)
         {
-            if (string.IsNullOrEmpty(phoneNumber)) phoneNumber = "Chưa cung cấp";
-            if (string.IsNullOrEmpty(address)) address = "Chưa cung cấp";
 
             HttpContext.Session.SetString("PhoneNumber", phoneNumber);
-            address = Request.Form["address"];
+            HttpContext.Session.SetString("Address", address);
 
             var userEmail = User.FindFirstValue(ClaimTypes.Email);
             var userName = User.FindFirstValue(ClaimTypes.Name);
@@ -93,11 +127,12 @@ namespace WebBanHang_KhoaLuan.Controllers
             if (user != null)
             {
                 phoneNumber = user.PhoneNumber ?? phoneNumber;
-                //address = user.Address ?? address; // Bỏ ghi chú nếu muốn sử dụng địa chỉ của người dùng
+                address = user.Address ?? address;
             }
 
             return (userEmail, userName, user);
         }
+
 
         private string GenerateOrderCode()
         {
@@ -162,7 +197,7 @@ namespace WebBanHang_KhoaLuan.Controllers
         }
 
         private OrderModel CreateOrderModel(string orderCode, (string UserEmail, string UserName, AppUserModel User) userInfo,
-            (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) totals, string orderId, VoucherModel appliedVoucher)
+            (decimal TotalAmount, decimal TotalDiscount, decimal ShippingCost) totals, string orderId, VoucherModel appliedVoucher, string paymentMethod, string address)
         {
             return new OrderModel
             {
@@ -171,8 +206,15 @@ namespace WebBanHang_KhoaLuan.Controllers
                 UserName = userInfo.UserName,
                 UserEmail = userInfo.UserEmail,
                 PhoneNumber = userInfo.User?.PhoneNumber ?? "Chưa cung cấp",
-                Address = Request.Form["address"].ToString() ?? "Chưa cung cấp",
-                PaymentMethod = string.IsNullOrEmpty(orderId) ? "COD" : orderId,
+                Address = string.IsNullOrWhiteSpace(address) ? "Chưa cung cấp" : address,
+                PaymentMethod = paymentMethod switch
+                {
+                   
+                    "VnPay" => $"VnPay - {orderId}",
+                    "Momo" => $"Momo - {orderId}",
+                    _ => $"COD"
+                },
+
                 Status = 1,
                 CreatedDate = DateTime.Now,
                 TotalAmount = totals.TotalAmount,
