@@ -25,12 +25,43 @@
             _ => "unknown"
         };
     }
+    public string GetStatusColor(int status)
+    {
+        return status switch
+        {
+            1 => "#f6c23e", // pending - yellow
+            2 => "#36b9cc", // processing - cyan
+            3 => "#4e73df", // shipped - blue
+            4 => "#1cc88a", // completed - green
+            5 => "#e74a3b", // cancelled - red
+            _ => "#858796"  // unknown - gray
+        };
+    }
+    public string FormatCurrency(decimal amount)
+    {
+        return amount.ToString("N0") + " đ";
+    }
+
+    public string GetPercentageChange(decimal current, decimal previous)
+    {
+        if (previous == 0) return "0%";
+        var change = ((current - previous) / previous) * 100;
+        return $"{(change > 0 ? "+" : "")}{change:F1}%";
+    }
 }
 
 @{
     var revenueList = ViewBag.MonthlyRevenue as List<dynamic>;
     var months = JsonConvert.SerializeObject(revenueList.Select(x => (string)x.Month));
     var revenues = JsonConvert.SerializeObject(revenueList.Select(x => (decimal)x.Revenue));
+
+    var categorySales = ViewBag.CategorySales as List<dynamic>;
+    var categories = JsonConvert.SerializeObject(categorySales.Select(x => (string)x.Category));
+    var categoryAmounts = JsonConvert.SerializeObject(categorySales.Select(x => (decimal)x.Sales));
+
+    var orderStatusDistribution = ViewBag.OrderStatusDistribution as List<dynamic>;
+    var statusCounts = JsonConvert.SerializeObject(orderStatusDistribution.Select(x => (int)x.Count));
+    var statusLabels = JsonConvert.SerializeObject(orderStatusDistribution.Select(x => GetStatusText((int)x.Status)));
 }
 
 <!DOCTYPE html>
@@ -38,109 +69,588 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>Dashboard - Trang quản trị</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.35.0/dist/apexcharts.min.css">
+    <style>
+        :root {
+            --primary: #4e73df;
+            --success: #1cc88a;
+            --info: #36b9cc;
+            --warning: #f6c23e;
+            --danger: #e74a3b;
+            --secondary: #858796;
+            --light: #f8f9fc;
+            --dark: #5a5c69;
+        }
+
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .card {
+            border: none;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 1rem 1.35rem;
+            font-weight: 600;
+            color: #4e73df;
+        }
+
+        .stats-card {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+            .stats-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1);
+            }
+
+        .stats-icon {
+            font-size: 1.5rem;
+            opacity: 0.3;
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+        }
+
+        .stats-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stats-label {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            padding: 0.35em 0.65em;
+            font-size: 0.75em;
+            font-weight: 700;
+            border-radius: 0.25rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background-color: #f6c23e;
+            color: #fff;
+        }
+
+        .status-processing {
+            background-color: #36b9cc;
+            color: #fff;
+        }
+
+        .status-shipped {
+            background-color: #4e73df;
+            color: #fff;
+        }
+
+        .status-completed {
+            background-color: #1cc88a;
+            color: #fff;
+        }
+
+        .status-cancelled {
+            background-color: #e74a3b;
+            color: #fff;
+        }
+
+        .progress {
+            height: 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .chart-container {
+            background: #fff;
+            border-radius: 0.35rem;
+            padding: 1.25rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+        }
+
+        .chart-title {
+            color: #4e73df;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .trend-up {
+            color: #1cc88a;
+        }
+
+        .trend-down {
+            color: #e74a3b;
+        }
+
+        .top-product-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e3e6f0;
+        }
+
+            .top-product-item:last-child {
+                border-bottom: none;
+            }
+
+        .product-rank {
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #4e73df;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+
+        .product-info {
+            flex-grow: 1;
+        }
+
+        .product-sales {
+            font-weight: bold;
+            color: var(--dark);
+        }
+    </style>
 </head>
 <body>
-    <div class="container py-4">
-        <div class="row g-4 mb-4">
-            <div class="col-md-3">
-                <div class="stats-card bg-primary text-white p-3 rounded">
-                    <div class="stats-icon"><i class="fas fa-box"></i></div>
-                    <div class="stats-number">@ViewBag.DashboardStats.TotalProducts</div>
-                    <p class="stats-label">Sản phẩm</p>
+    <div class="container-fluid py-4">
+        <h4 class="mb-4 text-gray-800">Tổng quan hệ thống</h4>
+
+        <!-- Thống kê nhanh -->
+        <div class="row mb-4">
+            <!-- Sản phẩm -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Tổng sản phẩm
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DashboardStats.TotalProducts</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-box fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <span class="badge bg-warning text-dark">@ViewBag.DashboardStats.OutOfStockProducts hết hàng</span>
+                            <span class="badge bg-danger">@ViewBag.DashboardStats.LowStockProducts sắp hết</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card bg-success text-white p-3 rounded">
-                    <div class="stats-icon"><i class="fas fa-shopping-cart"></i></div>
-                    <div class="stats-number">@ViewBag.DashboardStats.TotalOrders</div>
-                    <p class="stats-label">Đơn hàng</p>
+
+            <!-- Đơn hàng -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Đơn hàng hôm nay
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DashboardStats.TodayOrders</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs">
+                            <span class="@(ViewBag.DashboardStats.ThisMonthOrders > ViewBag.DashboardStats.LastMonthOrders ? "trend-up" : "trend-down")">
+                                <i class="fas fa-arrow-@(ViewBag.DashboardStats.ThisMonthOrders > ViewBag.DashboardStats.LastMonthOrders ? "up" : "down")"></i>
+                                @GetPercentageChange(ViewBag.DashboardStats.ThisMonthOrders, ViewBag.DashboardStats.LastMonthOrders)
+                            </span>
+                            so với tháng trước
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card bg-warning text-white p-3 rounded">
-                    <div class="stats-icon"><i class="fas fa-dollar-sign"></i></div>
-                    <div class="stats-number">@ViewBag.DashboardStats.TotalRevenue.ToString("N0")</div>
-                    <p class="stats-label">Doanh thu</p>
+
+            <!-- Doanh thu -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Doanh thu tháng này
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@FormatCurrency(ViewBag.DashboardStats.ThisMonthRevenue)</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs">
+                            <span class="@(ViewBag.DashboardStats.ThisMonthRevenue > ViewBag.DashboardStats.LastMonthRevenue ? "trend-up" : "trend-down")">
+                                <i class="fas fa-arrow-@(ViewBag.DashboardStats.ThisMonthRevenue > ViewBag.DashboardStats.LastMonthRevenue ? "up" : "down")"></i>
+                                @GetPercentageChange(ViewBag.DashboardStats.ThisMonthRevenue, ViewBag.DashboardStats.LastMonthRevenue)
+                            </span>
+                            so với tháng trước
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="stats-card bg-info text-white p-3 rounded">
-                    <div class="stats-icon"><i class="fas fa-users"></i></div>
-                    <div class="stats-number">@ViewBag.DashboardStats.TotalUsers</div>
-                    <p class="stats-label">Người dùng</p>
+
+            <!-- Người dùng -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Người dùng mới
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DashboardStats.NewUsersThisMonth</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs">
+                            Tổng @ViewBag.DashboardStats.TotalUsers người dùng
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="chart-container mb-4">
-            <h5 class="chart-title">Doanh thu theo tháng</h5>
-            <canvas id="monthlyRevenueChart"></canvas>
+        <!-- Biểu đồ và thống kê -->
+        <div class="row">
+            <!-- Biểu đồ doanh thu -->
+            <div class="col-xl-8 col-lg-7">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Doanh thu theo tháng</h6>
+                        <div class="dropdown no-arrow">
+                            <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow animated--fade-in"
+                                aria-labelledby="dropdownMenuLink">
+                                <li><a class="dropdown-item" href="#" id="exportRevenue">Xuất dữ liệu</a></li>
+                                <li><a class="dropdown-item" href="#" id="refreshRevenue">Làm mới</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-area">
+                            <div id="revenueChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phân phối trạng thái đơn hàng -->
+            <div class="col-xl-4 col-lg-5">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary">Trạng thái đơn hàng</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-pie pt-4 pb-2">
+                            <div id="orderStatusChart"></div>
+                        </div>
+                        <div class="mt-4 text-center small">
+                            @foreach (var status in ViewBag.OrderStatusDistribution)
+                            {
+                                <span class="mr-2">
+                                    <i class="fas fa-circle" style="color: @GetStatusColor((int)status.Status)"></i> @GetStatusText((int)status.Status)
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="table-card mt-4">
-            <div class="table-header h5 mb-3">10 Đơn hàng gần đây</div>
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Mã</th>
-                            <th>Khách hàng</th>
-                            <th>Ngày</th>
-                            <th>Trạng thái</th>
-                            <th>Tổng tiền</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var order in ViewBag.RecentOrders)
-                        {
-                            <tr>
-                                <td>@order.OrderCode</td>
-                                <td>@order.CustomerName</td>
-                                <td>@order.CreatedDate.ToString("dd/MM/yyyy")</td>
-                                <td>
-                                    <span class="badge bg-secondary status-@GetStatusClass(order.Status)">
-                                        @GetStatusText(order.Status)
-                                    </span>
-                                </td>
-                                <td>@order.TotalAmount.ToString("N0") đ</td>
-                            </tr>
+        <!-- Hàng hóa và đơn hàng -->
+        <div class="row">
+            <!-- Sản phẩm bán chạy -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Sản phẩm bán chạy</h6>
+                    </div>
+                    <div class="card-body">
+                        @{
+                            int rank = 1;
+                            foreach (var product in ViewBag.TopProducts)
+                            {
+                                <div class="top-product-item">
+                                    <div class="product-rank">@rank</div>
+                                    <div class="product-info">
+                                        <div class="text-sm font-weight-bold">@product.ProductName</div>
+                                        <div class="text-xs">Đã bán: @product.TotalSold</div>
+                                    </div>
+                                    <div class="product-sales">@FormatCurrency(product.TotalRevenue)</div>
+                                </div>
+                                rank++;
+                            }
                         }
-                    </tbody>
-                </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh mục bán chạy -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Doanh thu theo danh mục</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="categoryChart"></div>
+                        <div class="mt-3">
+                            @foreach (var category in ViewBag.CategorySales)
+                            {
+                                <div class="mb-1">
+                                    <div class="text-xs font-weight-bold">@category.Category</div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" role="progressbar"
+                                             style="width: @((category.Sales / ViewBag.CategorySales[0].Sales) * 100)%"
+                                             aria-valuenow="@category.Sales" aria-valuemin="0"
+                                             aria-valuemax="@ViewBag.CategorySales[0].Sales">
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-right">@FormatCurrency(category.Sales)</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Đơn hàng gần đây -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Đơn hàng gần đây</h6>
+                <a href="/Admin/Orders" class="btn btn-sm btn-primary">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Ngày đặt</th>
+                                <th>Trạng thái</th>
+                                <th>Tổng tiền</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in ViewBag.RecentOrders)
+                            {
+                                <tr>
+                                    <td>@order.OrderCode</td>
+                                    <td>@order.CustomerName</td>
+                                    <td>@order.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <span class="status-badge status-@GetStatusClass(order.Status)">
+                                            @GetStatusText(order.Status)
+                                        </span>
+                                    </td>
+                                    <td class="text-right">@FormatCurrency(order.TotalAmount)</td>
+                                    <td class="text-center">
+                                        <a href="/Admin/Orders/Details/@order.OrderId" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.35.0/dist/apexcharts.min.js"></script>
+
     <script>
-        const ctx = document.getElementById('monthlyRevenueChart').getContext('2d');
-        const monthlyRevenueChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: @Html.Raw(months),
-                datasets: [{
-                    label: 'Doanh thu (VND)',
-                    data: @Html.Raw(revenues),
-                    backgroundColor: '#2563eb'
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false }
+        // Biểu đồ doanh thu
+        var revenueOptions = {
+            series: [{
+                name: "Doanh thu",
+                data: @Html.Raw(revenues)
+            }],
+            chart: {
+                type: 'area',
+                height: 350,
+                zoom: {
+                    enabled: true
                 },
-                scales: {
-                    y: {
-                        beginAtZero: true
+                toolbar: {
+                    show: true
+                }
+            },
+            colors: ['#4e73df'],
+            dataLabels: {
+                enabled: false
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 2
+            },
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.7,
+                    opacityTo: 0.3,
+                    stops: [0, 100]
+                }
+            },
+            xaxis: {
+                categories: @Html.Raw(months),
+                labels: {
+                    style: {
+                        colors: '#858796'
+                    }
+                }
+            },
+            yaxis: {
+                labels: {
+                    formatter: function(value) {
+                        return value.toLocaleString() + ' đ';
+                    },
+                    style: {
+                        colors: '#858796'
+                    }
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: function(value) {
+                        return value.toLocaleString() + ' đ';
+                    }
+                }
+            },
+            grid: {
+                borderColor: '#e3e6f0',
+                strokeDashArray: 5
+            }
+        };
+
+        var revenueChart = new ApexCharts(document.querySelector("#revenueChart"), revenueOptions);
+        revenueChart.render();
+
+        // Biểu đồ trạng thái đơn hàng
+        var orderStatusOptions = {
+            series: @Html.Raw(statusCounts),
+            chart: {
+                type: 'donut',
+                height: 300
+            },
+            colors: ['#f6c23e', '#36b9cc', '#4e73df', '#1cc88a', '#e74a3b'],
+            labels: @Html.Raw(statusLabels),
+            dataLabels: {
+                enabled: false
+            },
+            legend: {
+                show: false
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        labels: {
+                            show: true,
+                            total: {
+                                show: true,
+                                label: 'Tổng đơn',
+                                formatter: function(w) {
+                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0)
+                                }
+                            }
+                        }
                     }
                 }
             }
+        };
+
+        var orderStatusChart = new ApexCharts(document.querySelector("#orderStatusChart"), orderStatusOptions);
+        orderStatusChart.render();
+
+        // Biểu đồ danh mục
+        var categoryOptions = {
+            series: [{
+                name: 'Doanh thu',
+                data: @Html.Raw(categoryAmounts)
+            }],
+            chart: {
+                type: 'bar',
+                height: 250
+            },
+            colors: ['#36b9cc'],
+            plotOptions: {
+                bar: {
+                    borderRadius: 4,
+                    horizontal: true,
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            xaxis: {
+                categories: @Html.Raw(categories),
+                labels: {
+                    formatter: function(value) {
+                        return value.toLocaleString() + ' đ';
+                    }
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: function(value) {
+                        return value.toLocaleString() + ' đ';
+                    }
+                }
+            }
+        };
+
+        var categoryChart = new ApexCharts(document.querySelector("#categoryChart"), categoryOptions);
+        categoryChart.render();
+
+        // Làm mới biểu đồ doanh thu
+        $('#refreshRevenue').click(function() {
+            $.get('/Admin/Dashboard/GetChartData', function(data) {
+                revenueChart.updateSeries([{
+                    data: data.dailySales.map(item => item.Sales)
+                }]);
+
+                revenueChart.updateOptions({
+                    xaxis: {
+                        categories: data.dailySales.map(item => item.Date)
+                    }
+                });
+            });
         });
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
