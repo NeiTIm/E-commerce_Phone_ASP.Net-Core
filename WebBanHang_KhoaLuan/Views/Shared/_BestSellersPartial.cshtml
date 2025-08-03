@@ -2,114 +2,141 @@
     var bestSellers = ViewBag.BestSellers as List<ProductModel>;
 }
 
-    <link href="~/css/bestsellers.css" rel="stylesheet" / >
+<link href="~/css/bestsellers.css" rel="stylesheet" />
 
 <!-- Carousel sản phẩm bán chạy -->
 @if (bestSellers != null && bestSellers.Count > 0)
 {
-    <section class="best-sellers-section">
-     
-        <h2 class="section-title">Sản Phẩm Bán Chạy Nhất</h2>
-        <div id="bestseller-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
-            <!-- Indicators -->
-            <div class="carousel-indicators">
-                @for (int i = 0; i < (bestSellers.Count + 3) / 4; i++)
-                {
-                    <button type="button" data-bs-target="#bestseller-carousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @(i+1)"></button>
-                }
-            </div>
+    <section class="best-sellers-section py-5">
+        <div class="container">
+            <h2 class="section-title mb-5">Sản Phẩm Bán Chạy Nhất</h2>
 
+            <div id="bestseller-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+                <!-- Slides -->
+                <div class="carousel-inner px-3 px-md-5">
+                    @for (int i = 0; i < bestSellers.Count; i += 4)
+                    {
+                        var itemsForSlide = bestSellers.Skip(i).Take(4).ToList();
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="row g-4 justify-content-center">
+                                @foreach (var item in itemsForSlide)
+                                {
+                                    <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                                        <div class="product-card">
+                                            <a href="javascript:void(0);" class="view-product" data-productid="@item.ProductID">
+                                                <div class="product-image">
+                                                    <img data-src="/media/products/@item.Image"
+                                                         alt="@item.Name"
+                                                         class="img-fluid lazyload"
+                                                         loading="lazy" />
 
+                                                    @if (item.SoldQuantity > 0)
+                                                    {
+                                                        <div class="sold-badge">Đã bán @item.SoldQuantity</div>
+                                                    }
 
-            <!-- Slides -->
-            <div class="carousel-inner">
-                @for (int i = 0; i < bestSellers.Count; i += 4)
-                {
-                    var itemsForSlide = bestSellers.Skip(i).Take(4).ToList();
-                    <div class="carousel-item @(i == 0 ? "active" : "")">
-                        <div class="row g-4">
-                            @foreach (var item in itemsForSlide)
-                            {
-                                <div class="col-lg-3 col-md-6 col-sm-12">
-                                    <a href="javascript:void(0);" class="view-product" data-productid="@item.ProductID">
-                                    <div class="product-card">
-                                        <div class="product-image">
-                                            <img data-src="/media/products/@item.Image"
-                                                 alt="@item.Name"
-                                                 class="img-fluid lazyload"
-                                                 loading="lazy" />
+                                                    @{
+                                                        var activeDiscount = item.Discounts?.FirstOrDefault(d =>
+                                                        d.DiscountStartDate <= DateTime.Now &&
+                                                        (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
 
-                                            <div class="sold-badge">Đã bán: @item.SoldQuantity</div>
-                                        </div>
-                                        <div class="product-info">
-                                            <h5 class="product-name">@item.Name</h5>
-                                                <!-- Hiển thị giá gốc và giá giảm -->
-                                                <p class="product-price">
-                                                    <strong style="text-decoration: line-through;">
-                                                        @item.Price.ToString("#,##0 VNĐ")
-                                                    </strong>
-                                                </p>
+                                                        bool hasDiscount = activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0;
 
-                                             @*    <p class="product-price">
-                                                    <small>
-                                                        @item.DiscountPrice.Value.ToString("#,##0 VNĐ")
-                                                    </small>
-                                                </p> *@
+                                                        if (hasDiscount)
+                                                        {
+                                                            <div class="discount-flag">
+                                                                <span>Sale</span>
+                                                            </div>
+                                                        }
+                                                    }
+                                                </div>
+                                            </a>
 
-                                          
+                                            <div class="product-info">
+                                                <h5 class="product-name">
+                                                    <a href="javascript:void(0);" class="view-product text-decoration-none" data-productid="@item.ProductID">
+                                                        @item.Name
+                                                    </a>
+                                                </h5>
+
+                                                <div class="price-section">
+                                                    @{
+                                                        decimal finalPrice = hasDiscount ? activeDiscount.DiscountPrice.Value : item.Price;
+                                                        int discountPercent = 0;
+
+                                                        if (hasDiscount && item.Price > 0)
+                                                        {
+                                                            discountPercent = (int)Math.Round((item.Price - finalPrice) / item.Price * 100);
+                                                        }
+                                                    }
+
+                                                    @if (hasDiscount)
+                                                    {
+                                                        <div class="d-flex align-items-center flex-wrap">
+                                                            <span class="original-price me-2">@item.Price.ToString("#,##0")<span class="currency">đ</span></span>
+                                                            <span class="final-price">@finalPrice.ToString("#,##0")<span class="currency">đ</span></span>
+                                                        </div>
+
+                                                        @if (discountPercent > 0)
+                                                        {
+                                                            <div class="discount-percent">-@discountPercent%</div>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="final-price">@item.Price.ToString("#,##0")<span class="currency">đ</span></div>
+                                                    }
+                                                </div>
+
+                                               @*  <div class="product-actions mt-3">
+                                                    <a href="javascript:void(0);" class="btn btn-add-to-cart view-product" data-productid="@item.ProductID">
+                                                        <i class="fas fa-shopping-cart me-2"></i>Xem chi tiết
+                                                    </a>
+                                                </div> *@
+                                            </div>
                                         </div>
                                     </div>
-                                    </a>
-                                </div>
-                            }
+                                }
+                            </div>
                         </div>
-                    </div>
-                }
-            </div>
+                    }
+                </div>
 
-            <!-- Controls -->
-            <button class="carousel-control-prev" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
+                <!-- Controls -->
+                <button class="carousel-control-prev" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#bestseller-carousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
         </div>
     </section>
-
-   
 }
-
 
 <script src="~/js/lazyload.js"></script>
 <script>
     $(document).ready(function () {
-        // Khi nhấn vào bất kỳ liên kết "Xem Chi Tiết"
-      $(".view-product").click(function (event) {
-            event.preventDefault();  // Ngừng hành động mặc định (Chuyển hướng ngay lập tức)
+        // Xử lý khi nhấn vào sản phẩm
+        $(".view-product").click(function (e) {
+            e.preventDefault();
+            var productId = $(this).data("productid");
 
-            var productId = $(this).data("productid");  // Lấy productId từ data-productid
+            // Hiệu ứng loading
+            $(this).html('<i class="fas fa-spinner fa-spin me-2"></i>Đang chuyển...');
 
-            // Gửi yêu cầu Ajax đến phương thức AddToViewHistory
+            // Gửi yêu cầu Ajax
             $.ajax({
-                url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',  // Địa chỉ API
+                url: '@Url.Action("AddToViewHistory", "ProductViewHistory")',
                 type: 'POST',
                 data: { productId: productId },
-                success: function (response) {
-                    // Kiểm tra kết quả trả về từ Ajax
-                    if (response.success) {
-                        // Hiển thị thông báo thành công
-                        alert(response.message);
-                    }
-
-                    // Sau khi đã gửi yêu cầu Ajax thành công, chuyển hướng đến trang chi tiết sản phẩm
+                success: function () {
                     window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
                 },
                 error: function () {
-                    // Xử lý lỗi nếu có
-                    alert("Đã xảy ra lỗi khi lưu lịch sử xem sản phẩm.");
+                    window.location.href = '@Url.Action("Details", "Product")' + "?id=" + productId;
                 }
             });
         });

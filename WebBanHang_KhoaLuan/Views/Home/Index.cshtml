@@ -21,12 +21,44 @@
             <partial name="_SliderPartial" />
         </div>
     </div>
-
+    <!-- About Section -->
+    <section class="about">
+        <div class="container">
+            <h2 class="section-title">Về TTShop</h2>
+            <div class="about-content">
+                <p>TTShop là địa chỉ uy tín hàng đầu trong lĩnh vực bán lẻ điện thoại di động với hơn 10 năm kinh nghiệm. Chúng tôi cam kết mang đến cho khách hàng những sản phẩm chính hãng với giá tốt nhất thị trường.</p>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Hàng Chính Hãng</h3>
+                    <p>100% sản phẩm được bảo hành chính hãng từ 12-24 tháng</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <h3>Giá Tốt Nhất</h3>
+                    <p>Hoàn tiền 200% nếu phát hiện giá cao hơn nơi khác</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Giao Hàng Nhanh</h3>
+                    <p>Miễn phí vận chuyển toàn quốc với đơn hàng từ 3 triệu</p>
+                </div>
+            </div>
+        </div>
+    </section>
     <!-- Best Sellers -->
     <div class="row mb-3">
         <div class="col-12">
             @Html.Partial("_BestSellersPartial")
         </div>
+      
         <div id="discounted-products">
             @Html.Partial("_DiscountProductPartial")
         </div>
@@ -150,9 +182,14 @@
                                         </div>
                                         <div class="product-info">
                                             <h5 class="product-name">@item.Name</h5>
-                                            <p class="product-price">
+
+                                            <div class="product-price">
                                                 @{
-                                                    var activeDiscount = item.Discounts?.FirstOrDefault(d => d.DiscountStartDate <= DateTime.Now && (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
+                                                    var activeDiscount = item.Discounts?.FirstOrDefault(d =>
+                                                    d.DiscountStartDate <= DateTime.Now &&
+                                                    (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now)
+                                                    );
+
                                                     decimal finalPrice = (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
                                                     ? activeDiscount.DiscountPrice.Value
                                                     : item.Price;
@@ -160,22 +197,27 @@
 
                                                 @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
                                                 {
-                                                    <strong style="text-decoration: line-through;">
-                                                        @item.Price.ToString("#,##0 VNĐ")
-                                                    </strong>
-                                                    <strong class="text-success ms-2">
-                                                        @finalPrice.ToString("#,##0 VNĐ")
-                                                    </strong>
+                                                    <span class="product-sale-price text-danger fw-bold">
+                                                        @finalPrice.ToString("#,##0")<small>đ</small>
+                                                    </span>
+                                                    <span class="product-old-price">
+                                                        @item.Price.ToString("#,##0")<small>đ</small>
+                                                    </span>
                                                 }
                                                 else
                                                 {
-                                                    <strong>@item.Price.ToString("#,##0 VNĐ")</strong>
+                                                    <span class="product-sale-price fw-bold">
+                                                        @item.Price.ToString("#,##0")<small>đ</small>
+                                                    </span>
                                                 }
-                                            </p>
+                                            </div>
 
+                                            <div class="single-rating">
+                                                <span class="stars">@item.StarRatingDisplay</span>
+                                            </div>
                                             <p class="product-meta">Danh mục: @item.Category?.Name</p>
                                             <p class="product-meta">Thương hiệu: @item.Brand?.Name</p>
-
+                                           
                                             @if (item.Quantity > 0)
                                             {
                                                 <a class="btn btn-add-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@item.ProductID">
@@ -224,7 +266,7 @@
                 {
                     @if (ViewBag.PersonalizedProducts != null && ViewBag.PersonalizedProducts.Count > 0)
                     {
-                        <h3 class="mt-4 mb-3"><i class="fas fa-brain text-info"></i> Gợi ý dành riêng cho bạn</h3>
+                        <h3 class="mt-4 mb-3"><i class="fas fa-brain text-info"></i> Khám phá thế giới điện thoại dành cho bạn</h3>
                         <div class="row g-4">
                             @foreach (var item in ViewBag.PersonalizedProducts)
                             {
@@ -325,8 +367,111 @@
             <div class="pagination mt-5">
                 @Html.Partial("_PaginPartial", pager)
             </div>
+
         </div>
-       
+        <!-- Why Choose Us -->
+        <section class="why-choose-us">
+            <div class="container">
+                <h2 class="section-title">Tại Sao Chọn TTShop?</h2>
+                <div class="reasons">
+                    <!-- Reason 1 -->
+                    <div class="reason">
+                        <div class="reason-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h3>Đổi Trả Dễ Dàng</h3>
+                        <p>Đổi trả trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất</p>
+                    </div>
+                    <!-- Reason 2 -->
+                    <div class="reason">
+                        <div class="reason-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3>Hỗ Trợ 24/7</h3>
+                        <p>Đội ngũ CSKH luôn sẵn sàng hỗ trợ qua Hotline, Zalo, Facebook</p>
+                    </div>
+                    <!-- Reason 3 -->
+                    <div class="reason">
+                        <div class="reason-icon">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h3>Showroom Trải Nghiệm</h3>
+                        <p>Hệ thống showroom tại Hà Nội, TP.HCM để khách hàng trải nghiệm sản phẩm</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Testimonials -->
+        <section class="testimonials">
+            <div class="container">
+                <h2 class="section-title">Khách Hàng Nói Về Chúng Tôi</h2>
+                <div class="testimonial-grid">
+                    <!-- Testimonial 1 -->
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"Tôi rất hài lòng với dịch vụ của TTShop. Sản phẩm nhận được là hàng chính hãng, đóng gói cẩn thận và giao hàng siêu nhanh. Tôi sẽ tiếp tục ủng hộ cửa hàng trong thời gian tới."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">
+                                <img src="~/images/profile-pictures/sontung_20250515154003.jpg" alt="Khách hàng">
+                            </div>
+                            <div class="author-info">
+                                <h4>Anh Tuấn</h4>
+                                <div class="author-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonial 2 -->
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"Mình mua iPhone 14 Pro Max tại TTShop, giá rẻ hơn nhiều nơi khác mà vẫn đảm bảo chính hãng. Nhân viên tư vấn nhiệt tình, hỗ trợ cài đặt và chuyển dữ liệu từ máy cũ sang máy mới rất chu đáo."</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">
+                                <img src="~/images/profile-pictures/default-avatar.png" alt="Khách hàng">
+                            </div>
+                            <div class="author-info">
+                                <h4>Chị Hương</h4>
+                                <div class="author-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonial 3 -->
+                    <div class="testimonial">
+                        <div class="testimonial-content">
+                            <p>"Lần đầu mua hàng online mà rất yên tâm. TTShop giao hàng đúng hẹn, sản phẩm nguyên seal, full phụ kiện. Đặc biệt được giảm thêm 500k khi mua kèm phụ kiện, quá hời!"</p>
+                        </div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">
+                                <img src="~/images/profile-pictures/sale_20250515202040.png" alt="Khách hàng">
+                            </div>
+                            <div class="author-info">
+                                <h4>Bạn Minh</h4>
+                                <div class="author-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 

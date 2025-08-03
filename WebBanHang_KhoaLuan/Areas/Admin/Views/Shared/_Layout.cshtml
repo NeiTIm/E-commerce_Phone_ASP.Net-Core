@@ -35,6 +35,7 @@
         <div class="toggle-btn me-3" id="toggleSidebar">
             <i class="fas fa-bars"></i>
         </div>
+        <div class="fw-bold fs-4 text-dark">TTShop CMS</div>
         <div class="ms-auto">
             <a class="btn btn-outline-primary" asp-area="" asp-controller="Home" asp-action="Index">
                 <i class="fas fa-home"></i> Về trang chủ
@@ -84,7 +85,11 @@
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="SupportChat" asp-action="Index"><i class="fas fa-comments"></i> Chat</a></li>
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Notification" asp-action="Index"><i class="fas fa-bell"></i> Thông báo</a></li>
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="fas fa-images"></i> Slider</a></li>
-                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Feedback" asp-action="Index"><i class="fas fa-images"></i> Feedback</a></li>
+                <a class="nav-link d-flex align-items-center gap-2" asp-area="Admin" asp-controller="Feedback" asp-action="Index">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>Feedback</span>
+                </a>
+
             }
 
             @* Nhân viên chỉ xem được Đơn hàng *@

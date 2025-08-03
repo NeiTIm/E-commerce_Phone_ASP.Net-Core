@@ -95,8 +95,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             return (products, pager, sliders, bestSellers, topDiscountedProducts);
         }
-
-
+  
         public async Task<IActionResult> Index(
          int pg = 1,
          int recommendationPage = 1,
@@ -312,6 +311,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                 .Include(p => p.Discounts)
                 .Include(p => p.Category)
                 .Include(p => p.Brand)
+                .Include(p => p.Ratings) 
                 .OrderByDescending(p => p.CreatedDate) // sản phẩm mới nhất trước
                 .AsQueryable();
 

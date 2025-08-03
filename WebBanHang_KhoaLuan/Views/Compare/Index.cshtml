@@ -132,20 +132,20 @@ else
         </table>
     </div>
 }
-<div style="max-width: 600px; margin: 30px auto; font-family: Arial;">
+@* <div style="max-width: 600px; margin: 30px auto; font-family: Arial;">
     <h2>💬 Chatbot hỗ trợ mua điện thoại</h2>
 
     <input id="userInput" type="text" placeholder="Nhập câu hỏi của bạn..." style="width: 100%; padding: 10px;" />
     <button onclick="sendChat()" style="margin-top: 10px; padding: 10px 20px;">Gửi</button>
 
     <div id="responseBox" style="margin-top: 20px; background: #f1f1f1; padding: 15px; border-radius: 5px;"></div>
-</div>
+</div> *@
 
 
 
 
 @section Scripts {
-    <script>
+   @*  <script>
         async function sendChat() {
             const input = document.getElementById("userInput");
             const message = input.value.trim();
@@ -170,7 +170,7 @@ else
                 input.value = "";
             }
         }
-    </script>
+    </script> *@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>

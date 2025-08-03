@@ -1,27 +1,31 @@
 ﻿@model List<WebBanHang_KhoaLuan.Models.MessageModel>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<link href="~/css/supportchat.css" rel="stylesheet" />
+
 <h2>Quản Lý Chat Hỗ Trợ</h2>
 
-<div style="display: flex;">
-    <div style="width: 30%; border-right: 1px solid #ccc; padding: 10px;">
+<div class="support-chat-container">
+    <div class="customer-list">
         <h3>Danh Sách Khách Hàng</h3>
-        <ul id="customerList" style="max-height: 400px; overflow-y: auto;">
+        <ul id="customerList">
             @foreach (var customer in ViewBag.Customers)
             {
                 <li data-customer-id="@customer.Id" onclick="selectCustomer('@customer.Id', '@customer.UserName')">
                     @customer.UserName
                     @if (ViewBag.UnreadMessages.ContainsKey(customer.Id) && ViewBag.UnreadMessages[customer.Id] > 0)
                     {
-                        <span style="color: red;">(@ViewBag.UnreadMessages[customer.Id] tin nhắn mới)</span>
+                        <span>(@ViewBag.UnreadMessages[customer.Id] tin nhắn mới)</span>
                     }
                 </li>
             }
         </ul>
     </div>
-    <div style="width: 70%; padding: 10px;">
+    <div class="chat-section">
         <h3>Cuộc Trò Chuyện <span id="selectedCustomer"></span></h3>
-        @if (ViewBag.IsAdmin)
+       @*  @if (ViewBag.IsAdmin)
         {
-            <div style="margin-bottom: 10px;">
+            <div>
                 <select id="supportUsers" onchange="assignConversation()">
                     <option value="">Chọn nhân viên hỗ trợ</option>
                     @foreach (var support in ViewBag.SupportUsers)
@@ -30,10 +34,10 @@
                     }
                 </select>
             </div>
-        }
-        <div id="chatMessages" style="height: 400px; overflow-y: auto; border: 1px solid #ccc; padding: 10px;"></div>
-        <div style="padding: 10px;">
-            <input type="text" id="chatInput" style="width: 80%;" placeholder="Nhập tin nhắn..." />
+        } *@
+        <div id="chatMessages"></div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." />
             <button onclick="sendMessage()">Gửi</button>
         </div>
     </div>
@@ -41,7 +45,6 @@
 
 <audio id="notificationSound" src="/sounds/notification.mp3" preload="auto"></audio>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>

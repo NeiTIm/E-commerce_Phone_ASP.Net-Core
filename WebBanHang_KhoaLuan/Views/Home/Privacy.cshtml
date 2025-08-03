@@ -1,6 +1,1084 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
-}
-<h1>@ViewData["Title"]</h1>
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTShop - Điện Thoại Chính Hãng Giá Tốt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
 
-<p>Use this page to detail your site's privacy policy.</p>
+        :root {
+            --primary-color: #0066cc;
+            --secondary-color: #ff6600;
+            --text-color: #333;
+            --light-gray: #f5f5f5;
+            --white: #fff;
+        }
+
+        body {
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+            .logo img {
+                height: 40px;
+            }
+
+            .logo h1 {
+                margin-left: 10px;
+                color: var(--primary-color);
+                font-size: 24px;
+            }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+        }
+
+            .contact-info div {
+                margin-left: 20px;
+                display: flex;
+                align-items: center;
+            }
+
+            .contact-info i {
+                margin-right: 5px;
+                color: var(--primary-color);
+            }
+
+        .search-cart {
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+            margin-right: 15px;
+        }
+
+            .search-box input {
+                padding: 8px 15px;
+                width: 200px;
+                border: 1px solid #ddd;
+                border-radius: 20px;
+                outline: none;
+            }
+
+            .search-box button {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: none;
+                color: var(--primary-color);
+                cursor: pointer;
+            }
+
+        .cart-icon {
+            position: relative;
+            font-size: 20px;
+            color: var(--primary-color);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--primary-color);
+        }
+
+            nav ul {
+                display: flex;
+                list-style: none;
+            }
+
+                nav ul li {
+                    position: relative;
+                }
+
+                    nav ul li a {
+                        color: var(--white);
+                        text-decoration: none;
+                        padding: 12px 20px;
+                        display: block;
+                        transition: all 0.3s;
+                    }
+
+                        nav ul li a:hover {
+                            background-color: rgba(255, 255, 255, 0.2);
+                        }
+
+        /* Banner */
+        .banner {
+            position: relative;
+            height: 400px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+            .banner img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .banner-content {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            color: var(--white);
+            max-width: 500px;
+        }
+
+            .banner-content h2 {
+                font-size: 36px;
+                margin-bottom: 15px;
+                text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            }
+
+            .banner-content p {
+                margin-bottom: 20px;
+                font-size: 18px;
+            }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 25px;
+            background-color: var(--secondary-color);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+            .btn:hover {
+                background-color: #e65c00;
+                transform: translateY(-2px);
+            }
+
+        /* About Section */
+        .about {
+            padding: 50px 0;
+            background-color: var(--light-gray);
+            text-align: center;
+        }
+
+        .section-title {
+            margin-bottom: 30px;
+            font-size: 28px;
+            color: var(--primary-color);
+            position: relative;
+            display: inline-block;
+        }
+
+            .section-title::after {
+                content: '';
+                position: absolute;
+                bottom: -10px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 80px;
+                height: 3px;
+                background-color: var(--secondary-color);
+            }
+
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            flex: 1;
+            min-width: 250px;
+            max-width: 300px;
+            padding: 20px;
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+            .feature:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .feature-icon {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        /* Products Section */
+        .products {
+            padding: 50px 0;
+        }
+
+        .product-categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            padding: 8px 20px;
+            background-color: var(--light-gray);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .category-btn.active, .category-btn:hover {
+                background-color: var(--primary-color);
+                color: var(--white);
+            }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+            .product-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .product-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+            .product-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.5s;
+            }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        .product-price {
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .product-old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 14px;
+            margin-left: 5px;
+        }
+
+        .product-rating {
+            color: #ffc107;
+            margin-bottom: 10px;
+        }
+
+        .product-actions {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .add-to-cart {
+            flex: 1;
+            padding: 8px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .add-to-cart:hover {
+                background-color: #0052a3;
+            }
+
+        .wishlist {
+            width: 40px;
+            margin-left: 10px;
+            background-color: var(--light-gray);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+            .wishlist:hover {
+                color: #ff0000;
+            }
+
+        /* Promotions */
+        .promotions {
+            padding: 50px 0;
+            background-color: var(--light-gray);
+        }
+
+        .promo-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .promo-card {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            background-color: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .promo-image {
+            height: 150px;
+            overflow: hidden;
+        }
+
+            .promo-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .promo-content {
+            padding: 20px;
+        }
+
+        .promo-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .promo-countdown {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+
+        /* Why Choose Us */
+        .why-choose-us {
+            padding: 50px 0;
+        }
+
+        .reasons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .reason {
+            flex: 1;
+            min-width: 250px;
+            max-width: 350px;
+            padding: 20px;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .reason-icon {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 50px 0;
+            background-color: var(--light-gray);
+        }
+
+        .testimonial-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        .testimonial {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            padding: 25px;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .testimonial-content {
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+        }
+
+            .author-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .author-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .author-rating {
+            color: #ffc107;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #222;
+            color: #ddd;
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column {
+            flex: 1;
+            min-width: 250px;
+        }
+
+            .footer-column h3 {
+                color: var(--white);
+                margin-bottom: 20px;
+                font-size: 18px;
+                position: relative;
+                padding-bottom: 10px;
+            }
+
+                .footer-column h3::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    width: 40px;
+                    height: 2px;
+                    background-color: var(--secondary-color);
+                }
+
+            .footer-column ul {
+                list-style: none;
+            }
+
+                .footer-column ul li {
+                    margin-bottom: 10px;
+                }
+
+                    .footer-column ul li a {
+                        color: #ddd;
+                        text-decoration: none;
+                        transition: all 0.3s;
+                    }
+
+                        .footer-column ul li a:hover {
+                            color: var(--secondary-color);
+                            padding-left: 5px;
+                        }
+
+        .contact-list li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .contact-list i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+            width: 20px;
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+            .social-links a {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 40px;
+                height: 40px;
+                background-color: #333;
+                color: var(--white);
+                border-radius: 50%;
+                transition: all 0.3s;
+            }
+
+                .social-links a:hover {
+                    background-color: var(--secondary-color);
+                    transform: translateY(-3px);
+                }
+
+        .map-container {
+            height: 200px;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+            .map-container iframe {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 14px;
+        }
+
+       
+     
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <img src="https://via.placeholder.com/40x40" alt="TTShop Logo">
+                    <h1>TTShop</h1>
+                </div>
+                <div class="contact-info">
+                    <div>
+                        <i class="fas fa-phone-alt"></i>
+                        <span>0123.456.789</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-envelope"></i>
+                        <span>support@ttshop.vn</span>
+                    </div>
+                </div>
+                <div class="search-cart">
+                    <div class="search-box">
+                        <input type="text" placeholder="Tìm kiếm...">
+                        <button><i class="fas fa-search"></i></button>
+                    </div>
+                    <div class="cart-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <div class="container">
+                <ul>
+                    <li><a href="#">Trang chủ</a></li>
+                    <li><a href="#">iPhone</a></li>
+                    <li><a href="#">Samsung</a></li>
+                    <li><a href="#">Xiaomi</a></li>
+                    <li><a href="#">Oppo</a></li>
+                    <li><a href="#">Phụ kiện</a></li>
+                    <li><a href="#">Khuyến mãi</a></li>
+                    <li><a href="#">Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Banner -->
+    <section class="banner">
+        <img src="https://via.placeholder.com/1200x400" alt="Banner TTShop">
+        <div class="banner-content">
+            <h2>iPhone 15 Pro Max - Đặt trước ngay!</h2>
+            <p>Giảm ngay 5 triệu đồng khi mua trước 30/09</p>
+            <a href="#" class="btn">Mua ngay</a>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about">
+        <div class="container">
+            <h2 class="section-title">Về TTShop</h2>
+            <div class="about-content">
+                <p>TTShop là địa chỉ uy tín hàng đầu trong lĩnh vực bán lẻ điện thoại di động với hơn 10 năm kinh nghiệm. Chúng tôi cam kết mang đến cho khách hàng những sản phẩm chính hãng với giá tốt nhất thị trường.</p>
+            </div>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Hàng Chính Hãng</h3>
+                    <p>100% sản phẩm được bảo hành chính hãng từ 12-24 tháng</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <h3>Giá Tốt Nhất</h3>
+                    <p>Hoàn tiền 200% nếu phát hiện giá cao hơn nơi khác</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Giao Hàng Nhanh</h3>
+                    <p>Miễn phí vận chuyển toàn quốc với đơn hàng từ 3 triệu</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products">
+        <div class="container">
+            <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+            <div class="product-categories">
+                <button class="category-btn active">Tất cả</button>
+                <button class="category-btn">iPhone</button>
+                <button class="category-btn">Samsung</button>
+                <button class="category-btn">Xiaomi</button>
+                <button class="category-btn">Oppo</button>
+                <button class="category-btn">Dưới 5 triệu</button>
+            </div>
+            <div class="product-grid">
+                <!-- Product 1 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://via.placeholder.com/300x300" alt="iPhone 15 Pro Max">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">iPhone 15 Pro Max 256GB</h3>
+                        <div class="product-price">29.990.000đ <span class="product-old-price">32.990.000đ</span></div>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span>(42)</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart">Thêm vào giỏ</button>
+                            <button class="wishlist"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 2 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Samsung Galaxy S23 Ultra">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Samsung Galaxy S23 Ultra 256GB</h3>
+                        <div class="product-price">24.990.000đ</div>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                            <span>(35)</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart">Thêm vào giỏ</button>
+                            <button class="wishlist"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 3 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Xiaomi Redmi Note 12">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Xiaomi Redmi Note 12 8GB/128GB</h3>
+                        <div class="product-price">5.490.000đ <span class="product-old-price">6.990.000đ</span></div>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span>(128)</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart">Thêm vào giỏ</button>
+                            <button class="wishlist"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 4 -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="https://via.placeholder.com/300x300" alt="Oppo Reno 10">
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">Oppo Reno 10 5G 8GB/256GB</h3>
+                        <div class="product-price">10.990.000đ</div>
+                        <div class="product-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span>(76)</span>
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart">Thêm vào giỏ</button>
+                            <button class="wishlist"><i class="far fa-heart"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promotions -->
+    <section class="promotions">
+        <div class="container">
+            <h2 class="section-title">Ưu Đãi Đặc Biệt</h2>
+            <div class="promo-cards">
+                <!-- Promo 1 -->
+                <div class="promo-card">
+                    <div class="promo-image">
+                        <img src="https://via.placeholder.com/400x150" alt="Khuyến mãi phụ kiện">
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Giảm 30% Phụ Kiện</h3>
+                        <p>Mua kèm phụ kiện chính hãng với điện thoại, giảm ngay 30% giá trị phụ kiện</p>
+                        <div class="promo-countdown">
+                            Kết thúc sau: <span id="countdown">02:15:33</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Promo 2 -->
+                <div class="promo-card">
+                    <div class="promo-image">
+                        <img src="https://via.placeholder.com/400x150" alt="Thu cũ đổi mới">
+                    </div>
+                    <div class="promo-content">
+                        <h3 class="promo-title">Thu Cũ Đổi Mới</h3>
+                        <p>Đổi điện thoại cũ lên đời mới, nhận ngay ưu đãi lên đến 5 triệu đồng</p>
+                        <div class="promo-countdown">
+                            Kết thúc sau: <span id="countdown">05:22:10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="why-choose-us">
+        <div class="container">
+            <h2 class="section-title">Tại Sao Chọn TTShop?</h2>
+            <div class="reasons">
+                <!-- Reason 1 -->
+                <div class="reason">
+                    <div class="reason-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3>Đổi Trả Dễ Dàng</h3>
+                    <p>Đổi trả trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất</p>
+                </div>
+                <!-- Reason 2 -->
+                <div class="reason">
+                    <div class="reason-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Hỗ Trợ 24/7</h3>
+                    <p>Đội ngũ CSKH luôn sẵn sàng hỗ trợ qua Hotline, Zalo, Facebook</p>
+                </div>
+                <!-- Reason 3 -->
+                <div class="reason">
+                    <div class="reason-icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h3>Showroom Trải Nghiệm</h3>
+                    <p>Hệ thống showroom tại Hà Nội, TP.HCM để khách hàng trải nghiệm sản phẩm</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="section-title">Khách Hàng Nói Về Chúng Tôi</h2>
+            <div class="testimonial-grid">
+                <!-- Testimonial 1 -->
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        <p>"Tôi rất hài lòng với dịch vụ của TTShop. Sản phẩm nhận được là hàng chính hãng, đóng gói cẩn thận và giao hàng siêu nhanh. Tôi sẽ tiếp tục ủng hộ cửa hàng trong thời gian tới."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://via.placeholder.com/50x50" alt="Khách hàng">
+                        </div>
+                        <div class="author-info">
+                            <h4>Anh Tuấn</h4>
+                            <div class="author-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Testimonial 2 -->
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        <p>"Mình mua iPhone 14 Pro Max tại TTShop, giá rẻ hơn nhiều nơi khác mà vẫn đảm bảo chính hãng. Nhân viên tư vấn nhiệt tình, hỗ trợ cài đặt và chuyển dữ liệu từ máy cũ sang máy mới rất chu đáo."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://via.placeholder.com/50x50" alt="Khách hàng">
+                        </div>
+                        <div class="author-info">
+                            <h4>Chị Hương</h4>
+                            <div class="author-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Testimonial 3 -->
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        <p>"Lần đầu mua hàng online mà rất yên tâm. TTShop giao hàng đúng hẹn, sản phẩm nguyên seal, full phụ kiện. Đặc biệt được giảm thêm 500k khi mua kèm phụ kiện, quá hời!"</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://via.placeholder.com/50x50" alt="Khách hàng">
+                        </div>
+                        <div class="author-info">
+                            <h4>Bạn Minh</h4>
+                            <div class="author-rating">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <!-- Column 1 -->
+                <div class="footer-column">
+                    <h3>Về TTShop</h3>
+                    <p>TTShop tự hào là địa chỉ mua sắm điện thoại di động uy tín hàng đầu Việt Nam với chất lượng dịch vụ tốt nhất.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-tiktok"></i></a>
+                        <a href="#"><i class="fab fa-zalo"></i></a>
+                    </div>
+                </div>
+                <!-- Column 2 -->
+                <div class="footer-column">
+                    <h3>Thông Tin Liên Hệ</h3>
+                    <ul class="contact-list">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Số 123, đường ABC, quận XYZ, TP.HCM</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone-alt"></i>
+                            <span>0123.456.789</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>support@ttshop.vn</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            <span>Mở cửa: 8:00 - 21:00 hàng ngày</span>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Column 3 -->
+                <div class="footer-column">
+                    <h3>Chính Sách</h3>
+                    <ul>
+                        <li><a href="#">Chính sách bảo hành</a></li>
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Chính sách vận chuyển</a></li>
+                        <li><a href="#">Chính sách thanh toán</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+                <!-- Column 4 -->
+                <div class="footer-column">
+                    <h3>Showroom</h3>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.123456789012!2d106.12345678901234!3d10.123456789012345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDA3JzI0LjQiTiAxMDbCsDA3JzI0LjQiRQ!5e0!3m2!1svi!2s!4v1234567890123!5m2!1svi!2s" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 TTShop. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple countdown timer for demo purposes
+        function updateCountdown() {
+            const countdowns = document.querySelectorAll('#countdown');
+            countdowns.forEach(countdown => {
+                let time = countdown.textContent.split(':');
+                let hours = parseInt(time[0]);
+                let minutes = parseInt(time[1]);
+                let seconds = parseInt(time[2]);
+
+                if (seconds > 0) {
+                    seconds--;
+                } else {
+                    if (minutes > 0) {
+                        minutes--;
+                        seconds = 59;
+                    } else {
+                        if (hours > 0) {
+                            hours--;
+                            minutes = 59;
+                            seconds = 59;
+                        }
+                    }
+                }
+
+                countdown.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            });
+        }
+
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>

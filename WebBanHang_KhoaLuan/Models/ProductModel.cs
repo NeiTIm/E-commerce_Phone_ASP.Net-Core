@@ -26,7 +26,23 @@
 
             [NotMapped]
             public double Rating { get; set; }
+        [NotMapped]
+        public double AverageRating => Ratings?.Any() == true ? Ratings.Average(r => r.Rating) : 0;
 
+        [NotMapped]
+        public string StarRatingDisplay
+        {
+            get
+            {
+                int fullStars = (int)AverageRating;
+                bool hasHalfStar = (AverageRating - fullStars) >= 0.5;
+
+                string stars = new string('★', fullStars);
+                if (hasHalfStar) stars += "½";
+
+                return $"{stars} {AverageRating:(0.0)}";
+            }
+        }
         public BrandModel? Brand { get; set; }
             public CategoryModel? Category { get; set; }
             public string? Slug { get; set; }

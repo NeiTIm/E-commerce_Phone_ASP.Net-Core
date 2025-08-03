@@ -1,10 +1,9 @@
-﻿
-@* Hiển thị số lượng thông báo chưa đọc *@
-                                @using Microsoft.AspNetCore.Identity
-                                @using WebBanHang_KhoaLuan.Models.Reponsitory
-                                @inject SignInManager<AppUserModel> SignInManager
-                                @inject UserManager<AppUserModel> UserManager
-                                @inject AppDbContext _context
+﻿@* Hiển thị số lượng thông báo chưa đọc *@
+@using Microsoft.AspNetCore.Identity
+@using WebBanHang_KhoaLuan.Models.Reponsitory
+@inject SignInManager<AppUserModel> SignInManager
+@inject UserManager<AppUserModel> UserManager
+@inject AppDbContext _context
 
 @{
     int unreadCount = 0;
@@ -13,16 +12,9 @@
     {
         var userId = UserManager.GetUserId(User);
         unreadCount = _context.NotificationUsers
-        .Where(n => n.UserId == userId && !n.IsRead)
-        .Count();
+            .Where(n => n.UserId == userId && !n.IsRead)
+            .Count();
     }
-}
-@if (unreadCount > 0)
-{
-    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-        @unreadCount
-        <span class="visually-hidden">thông báo chưa đọc</span>
-    </span>
 }
 <!DOCTYPE html>
 <html lang="vi" id="theme" data-theme="light">
@@ -30,82 +22,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TTShop-Shop điện thoại uy tín</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link href="~/css/layouthomepage.css" rel="stylesheet" />
-
-    <style>
-        #chatPopup {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            width: 300px;
-            max-height: 500px;
-            background: white;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            z-index: 1000;
-        }
-
-            #chatPopup .header {
-                background: #007bff;
-                color: white;
-                padding: 10px;
-                border-radius: 8px 8px 0 0;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-        #chatMessages {
-            max-height: 400px;
-            overflow-y: auto;
-            padding: 10px;
-        }
-
-        #chatInputContainer {
-            padding: 10px;
-            display: flex;
-            border-top: 1px solid #ccc;
-        }
-
-        #chatInput {
-            flex: 1;
-            margin-right: 10px;
-        }
-
-        .message {
-            margin: 5px 0;
-        }
-
-            .message.sent {
-                text-align: right;
-            }
-
-            .message.received {
-                text-align: left;
-            }
-
-        .message-header {
-            font-size: 0.8em;
-            color: #555;
-        }
-
-        .message-content {
-            background: #f1f1f1;
-            padding: 5px 10px;
-            border-radius: 5px;
-            display: inline-block;
-        }
-
-        .message.sent .message-content {
-            background: #007bff;
-            color: white;
-        }
-    </style>
+    <link href="~/css/custom-chat.css" rel="stylesheet" />
 </head>
 <body>
     <header>
@@ -117,61 +39,55 @@
                 </button>
                 <div class="collapse navbar-collapse" id="navbarContent">
                     <form class="d-flex search-bar mx-auto my-2 position-relative" method="get" action="@Url.Action("Search", "Home")" id="searchForm">
-                        <input class="form-control me-2" type="search" name="searchTerm" placeholder="Tìm kiếm điện thoại..." aria-label="Search" value="@ViewData["SearchTerm"]" id="searchTerm" oninput="showSuggestions()" onfocus="toggleSuggestions(true)" onblur="setTimeout(() => toggleSuggestions(false), 200)" />
-                        <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
-                        <ul id="suggestions" class="list-group shadow-sm" style="display:none; position: absolute; top: 100%; left: 0; width: 100%; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #dee2e6; z-index: 1000;">
+                        <input class="form-control" type="search" name="searchTerm" placeholder="Tìm kiếm điện thoại..." aria-label="Search" value="@ViewData["SearchTerm"]" id="searchTerm" oninput="showSuggestions()" onfocus="toggleSuggestions(true)" onblur="setTimeout(() => toggleSuggestions(false), 200)" />
+                        <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
+                        <ul id="suggestions" class="list-group shadow-sm" style="display:none; position: absolute; top: 100%; left: 0; width: 100%; max-height: 250px; overflow-y: auto; background: var(--bg-color); border: 1px solid var(--secondary-bg); z-index: 1050;">
                             @if (ViewBag.SearchSuggestions != null && ((List<string>)ViewBag.SearchSuggestions).Any())
                             {
-                                <p style="text-align:center">Lịch sử tìm kiếm</p>
+                                <li class="list-group-item text-center text-muted" style="font-weight: 500;">Lịch sử tìm kiếm</li>
                                 foreach (var suggestion in (List<string>)ViewBag.SearchSuggestions)
                                 {
                                     <li class="list-group-item list-group-item-action" style="cursor: pointer;" onclick="selectSuggestion('@suggestion')">@suggestion</li>
                                 }
-                                <li class="list-group-item list-group-item-action text-center" style="cursor: pointer;" onclick="clearSearchHistory()">Xóa lịch sử tìm kiếm</li>
+                                <li class="list-group-item list-group-item-action text-danger text-center" style="cursor: pointer;" onclick="clearSearchHistory()">Xóa lịch sử</li>
                             }
                         </ul>
                     </form>
                     <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Trang chủ</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-info-circle"></i> Giới thiệu</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Recommendation" asp-action="Index"><i class="fas fa-info-circle"></i> Giới thiệu</a>
+                            <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-sync-alt"></i> Vòng quay may mắn</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-info-circle"></i> Vòng quay may mắn</a>
+                        <li class="nav-item position-relative">
+                            <a class="nav-link" asp-area="" asp-controller="UserNotification" asp-action="Index"><i class="fas fa-bell"></i> Thông báo</a>
+                            @if (unreadCount > 0)
+                            {
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger p-2">
+                                    @unreadCount
+                                    <span class="visually-hidden">thông báo chưa đọc</span>
+                                </span>
+                            }
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="ChatBotAgent" asp-action="SendToChatbot"><i class="fas fa-info-circle"></i> Chat</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link position-relative" asp-area="" asp-controller="UserNotification" asp-action="Index">
-                                <i class="fas fa-info-circle"></i> Thông báo
-
-                            </a>
-                        </li>
-
-
-
-                        <li class="nav-item">
+                        <li class="nav-item position-relative">
                             <a class="nav-link" asp-action="Index" asp-controller="Cart">
-                                <i class="fa fa-shopping-cart"></i> Giỏ hàng
+                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
                                 @if (ViewBag.CartItemCount != null && (int)ViewBag.CartItemCount > 0)
                                 {
-                                    <span class="badge badge-pill badge-primary">@ViewBag.CartItemCount</span>
+                                    <span class="badge">@ViewBag.CartItemCount</span>
                                 }
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite"><i class="fa fa-heart"></i> Danh sách yêu thích</a>
+                            <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite"><i class="fas fa-heart"></i> Yêu thích</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="Index" asp-controller="Compare"><i class="fa fa-heart"></i> Danh sách so sánh</a>
+                            <a class="nav-link" asp-action="Index" asp-controller="Compare"><i class="fas fa-balance-scale"></i> So sánh</a>
                         </li>
                         <partial name="_LoginPartial.cshtml" />
                         <li class="nav-item">
-                            <span class="nav-link theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></span>
+                            <span class="nav-link theme-toggle" onclick="toggleTheme()"><i class="fas fa-adjust"></i></span>
                         </li>
                     </ul>
                 </div>
@@ -182,7 +98,8 @@
         <main role="main" class="pb-3">
             @Html.Partial("_NotificationPartial")
             @RenderBody()
-            <div id="chatPopup" style="display: none;" role="region" aria-label="Chat hỗ trợ khách hàng">
+
+            <div id="chatPopup" role="region" aria-label="Chat hỗ trợ khách hàng">
                 <div class="header">
                     <span>Chat Hỗ Trợ</span>
                     <button class="close-btn" onclick="toggleChat()" aria-label="Đóng chat">×</button>
@@ -193,41 +110,131 @@
                     <button id="sendBtn" aria-label="Gửi tin nhắn">Gửi</button>
                 </div>
             </div>
-            <button id="chatToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPopup"
-                    style="position: fixed; bottom: 20px; right: 20px; padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; z-index: 1000;">
-                Chat
+            <button id="chatToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPopup">
+                <i class="fas fa-comments"></i>
             </button>
         </main>
     </div>
     <footer class="footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <h5>Về TTShop</h5>
-                    <p>Cửa hàng điện thoại và phụ kiện hàng đầu với các ưu đãi không thể bỏ qua.</p>
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand d-flex align-items-center mb-3">
+                        <svg class="brand-icon me-2" width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor" />
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        <span class="fw-bold fs-4">TTShop</span>
+                    </div>
+                    <p class="footer-text mb-4">Chuyên cung cấp điện thoại di động, phụ kiện chính hãng và dịch vụ sửa chữa uy tín hàng đầu Việt Nam.</p>
+                    <div class="footer-contact">
+                        <h5 class="footer-title">Thông tin liên hệ</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                                <span>828 Sư Vạn Hạnh, Phường 12, Quận 10, Hồ Chí Minh, Việt Nam</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-phone-alt me-2 text-primary"></i>
+                                <span>Hotline: <a href="tel:0852393831">(028) 1234 5678</a></span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-envelope me-2 text-primary"></i>
+                                <span>Email: <a href="mailto:info@ttshop.vn">info@ttshop.vn</a></span>
+                            </li>
+                            <li>
+                                <i class="fas fa-clock me-2 text-primary"></i>
+                                <span>Giờ mở cửa: 8:00 - 22:00 (T2 - CN)</span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <h5>Liên kết nhanh</h5>
-                    <ul class="list-unstyled">
-                        <li><a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
-                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a></li>
-                        <li><a asp-area="" asp-controller="Contact" asp-action="Index">Liên hệ</a></li>
-                        <li><a asp-area="" asp-controller="Support" asp-action="Index">Hỗ trợ khách hàng</a></li>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Mua sắm</h5>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Điện thoại mới</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Điện thoại cũ</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Phụ kiện</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Khuyến mãi</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Sản phẩm bán chạy</a></li>
                     </ul>
                 </div>
-                <div class="col-md-4">
-
-                    <h5 class="mt-3">Theo dõi chúng tôi</h5>
-                    <div class="social-icons">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Chính sách</h5>
+                    <ul class="footer-links">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-angle-right me-2"></i>Bảo mật thông tin</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách bảo hành</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách đổi trả</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách vận chuyển</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Điều khoản dịch vụ</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Hỗ trợ</h5>
+                    <ul class="footer-links">
+                        <li><a asp-area="" asp-controller="Support" asp-action="Index"><i class="fas fa-angle-right me-2"></i>Trung tâm hỗ trợ</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Hướng dẫn mua hàng</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Thanh toán & trả góp</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Tra cứu bảo hành</a></li>
+                        <li><a asp-area="" asp-controller="Contact" asp-action="Index"><i class="fas fa-angle-right me-2"></i>Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5 class="footer-title">Đăng ký nhận tin</h5>
+                    <p class="footer-text mb-3">Nhận thông báo về khuyến mãi và sản phẩm mới</p>
+                    <form class="mb-4">
+                        <div class="input-group mb-3">
+                            <input type="email" class="form-control" placeholder="Email của bạn" aria-label="Email">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <h5 class="footer-title">Kết nối với chúng tôi</h5>
+                    <div class="social-icons d-flex gap-2">
+                        <a href="#" class="social-icon" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="Zalo">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-icon" aria-label="TikTok">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4">
+                        <h5 class="footer-title">Phương thức thanh toán</h5>
+                        <div class="payment-methods d-flex flex-wrap gap-2">
+                            <img src="~/media/logo/momo.jpg" alt="Momo" width="40" height="25">
+                            <img src="~/media/logo/vnpay.jpg" alt="VNPay" width="40" height="25">
+                        </div>
                     </div>
                 </div>
             </div>
-            <hr>
-            <p class="text-center">© 2025 TTShop. Bảo lưu tất cả quyền.</p>
+            <hr class="my-4">
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                        <p class="mb-0">© 2025 <strong>TTShop</strong>. Bảo lưu mọi quyền.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <div class="d-flex justify-content-center justify-content-md-end gap-3">
+                            <a href="#" class="text-decoration-none">Điều khoản sử dụng</a>
+                            <a href="#" class="text-decoration-none">Chính sách bảo mật</a>
+                            <a href="https://www.google.com/maps?q=828 Sư Vạn Hạnh, Phường 12, Quận 10, Hồ Chí Minh, Việt Nam" class="text-decoration-none" target="_blank">
+                                Xem trên Map
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
     <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
@@ -237,39 +244,42 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     <script>
         // Chuyển đổi chủ đề
         function toggleTheme() {
             const html = document.getElementById('theme');
             const icon = document.querySelector('.theme-toggle i');
-            if (html.getAttribute('data-theme') === 'light') {
-                html.setAttribute('data-theme', 'dark');
-                icon.classList.replace('fa-moon', 'fa-sun');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                html.setAttribute('data-theme', 'light');
-                icon.classList.replace('fa-sun', 'fa-moon');
-                localStorage.setItem('theme', 'light');
-            }
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            icon.classList.toggle('fa-adjust', !isDark);
+            icon.classList.toggle('fa-sun', isDark);
+            icon.classList.toggle('fa-moon', !isDark);
+            localStorage.setItem('theme', isDark ? 'light' : 'dark');
         }
 
         // Tải chủ đề đã lưu
         document.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'light';
-            document.getElementById('theme').setAttribute('data-theme', savedTheme);
+            const html = document.getElementById('theme');
+            const icon = document.querySelector('.theme-toggle i');
+            html.setAttribute('data-theme', savedTheme);
             if (savedTheme === 'dark') {
-                document.querySelector('.theme-toggle i').classList.replace('fa-moon', 'fa-sun');
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
             }
         });
 
         // Quay lại đầu trang
         window.addEventListener('scroll', () => {
             const backToTop = document.getElementById('backToTop');
-            if (window.scrollY > 300) {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
                 backToTop.classList.add('show');
+                navbar.classList.add('scrolled');
             } else {
                 backToTop.classList.remove('show');
+                navbar.classList.remove('scrolled');
             }
         });
 
@@ -281,10 +291,9 @@
         const chatMessages = document.getElementById('chatMessages');
         const notificationSound = document.getElementById('notificationSound');
         const currentUserId = '@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value';
-        const isAdminOrSupport = '@User.IsInRole("Admin").ToString().ToLower()' === 'true' ||
-                                '@User.IsInRole("Support").ToString().ToLower()' === 'true';
+        const isAdminOrSupport = '@User.IsInRole("Admin").ToString().ToLower()' === 'true' || '@User.IsInRole("Support").ToString().ToLower()' === 'true';
         let selectedReceiverId = null;
-        let currentUserName = '@User.Identity.Name'; // Lấy tên người dùng hiện tại
+        let currentUserName = '@User.Identity.Name' || 'Khách';
 
         const connection = new signalR.HubConnectionBuilder()
             .withUrl('/chatHub')
@@ -292,10 +301,9 @@
             .build();
 
         function toggleChat() {
-            const isOpen = chatPopup.style.display === 'block';
-            chatPopup.style.display = isOpen ? 'none' : 'block';
-            chatToggleBtn.setAttribute('aria-expanded', !isOpen);
-            if (!isOpen) loadConversation();
+            chatPopup.classList.toggle('active');
+            chatToggleBtn.setAttribute('aria-expanded', chatPopup.classList.contains('active'));
+            if (chatPopup.classList.contains('active')) loadConversation();
         }
 
         async function loadConversation(page = 1) {
@@ -303,39 +311,35 @@
                 appendMessage(null, 'Hệ thống', 'Vui lòng đăng nhập để sử dụng chat.', null, new Date(), 'error');
                 return;
             }
-
-            $.get(`/Chat/GetConversation?page=${page}`, (data) => {
+            try {
+                const response = await fetch(`/Chat/GetConversation?page=${page}`);
+                const data = await response.json();
                 if (data.success) {
                     if (page === 1) chatMessages.innerHTML = '';
                     data.messages.forEach(msg => {
-                        appendMessage(
-                            msg.senderId,
-                            msg.senderName,
-                            msg.content,
-                            msg.id,
-                            new Date(msg.timestamp),
-                            msg.isCurrentUserSender ? 'sent' : 'received'
-                        );
+                        appendMessage(msg.senderId, msg.senderName, msg.content, msg.id, new Date(msg.timestamp), msg.isCurrentUserSender ? 'sent' : 'received');
                     });
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                     if (data.messages.length === 20) {
-                        chatMessages.addEventListener('scroll', function handler() {
+                        chatMessages.addEventListener('scroll', () => {
                             if (chatMessages.scrollTop === 0) {
                                 loadConversation(page + 1);
-                                chatMessages.removeEventListener('scroll', handler);
+                                chatMessages.removeEventListener('scroll', arguments.callee);
                             }
-                        });
+                        }, { once: true });
                     }
                 } else {
                     toastr.error(data.message, 'Lỗi');
                 }
-            }).fail(() => toastr.error('Không thể tải lịch sử trò chuyện.', 'Lỗi'));
+            } catch (error) {
+                toastr.error('Không thể tải lịch sử trò chuyện.', 'Lỗi');
+            }
         }
 
         function appendMessage(senderId, senderName, content, messageId, timestamp, messageType) {
             const messageElement = document.createElement('div');
             messageElement.classList.add('message', messageType);
-            messageElement.setAttribute('data-message-id', messageId || 'temp-' + Date.now());
+            messageElement.setAttribute('data-message-id', messageId || `temp-${Date.now()}`);
             const timeStr = timestamp.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
             messageElement.innerHTML = `
                 <div class="message-header">
@@ -346,10 +350,10 @@
             `;
             chatMessages.appendChild(messageElement);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-            if (messageType === 'received') notificationSound.play();
+            if (messageType === 'received' && document.hidden) notificationSound.play();
         }
 
-               async function sendMessage() {
+        async function sendMessage() {
             const content = chatInput.value.trim();
             if (!content) {
                 toastr.warning('Vui lòng nhập tin nhắn.', 'Cảnh báo');
@@ -359,12 +363,9 @@
                 toastr.error('Vui lòng đăng nhập để gửi tin nhắn.', 'Lỗi');
                 return;
             }
-
             try {
-                // Display message immediately with temporary ID
-                const tempId = 'temp-' + Date.now();
+                const tempId = `temp-${Date.now()}`;
                 appendMessage(currentUserId, currentUserName, content, tempId, new Date(), 'sent');
-
                 if (isAdminOrSupport) {
                     if (!selectedReceiverId) {
                         toastr.warning('Vui lòng chọn người nhận.', 'Cảnh báo');
@@ -378,12 +379,11 @@
                 chatInput.value = '';
             } catch (err) {
                 toastr.error('Không thể gửi tin nhắn.', 'Lỗi');
-                $(`[data-message-id="${tempId}"]`).remove();
+                $(`[data-message-id^="temp-"]`).last().remove();
             }
         }
 
-               connection.on('MessageSent', (senderId, senderName, content, messageId, timestamp) => {
-            // Update temporary message with official ID and timestamp
+        connection.on('MessageSent', (senderId, senderName, content, messageId, timestamp) => {
             const tempMessage = $(`[data-message-id^="temp-"]`).last();
             if (tempMessage.length && senderId === currentUserId) {
                 tempMessage.attr('data-message-id', messageId);
@@ -391,25 +391,9 @@
                 tempMessage.find('.timestamp').text(timeStr);
             }
         });
-                function fetchMessageById(messageId) {
-            $.get(`/Chat/GetMessageById?id=${messageId}`, (data) => {
-                if (data.success) {
-                    appendMessage(
-                        data.message.senderId,
-                        data.message.senderName,
-                        data.message.content,
-                        data.message.id,
-                        new Date(data.message.timestamp),
-                        data.message.isCurrentUserSender ? 'sent' : 'received'
-                    );
-                } else {
-                    toastr.error(data.message, 'Lỗi');
-                }
-            }).fail(() => toastr.error('Không thể tải tin nhắn.', 'Lỗi'));
-        }
+
         connection.on('ReceiveMessage', (senderId, senderName, content, messageId, timestamp) => {
-            appendMessage(senderId, senderName, content, messageId, new Date(timestamp),
-                senderId === currentUserId ? 'sent' : 'received');
+            appendMessage(senderId, senderName, content, messageId, new Date(timestamp), senderId === currentUserId ? 'sent' : 'received');
         });
 
         connection.on('Error', (message) => {
@@ -417,26 +401,29 @@
         });
 
         connection.on('ConversationAssigned', (customerId, supportId) => {
-            toastr.info(`Cuộc trò chuyện đã được phân công cho nhân viên hỗ trợ.`, 'Thông báo');
+            toastr.info('Cuộc trò chuyện đã được phân công cho nhân viên hỗ trợ.', 'Thông báo');
         });
 
         connection.start().then(() => {
             console.log('Kết nối SignalR thành công!');
             if (isAdminOrSupport) {
                 connection.invoke('JoinAdminGroup').catch(err => toastr.error(err.message, 'Lỗi'));
-                $.get('/Admin/SupportChat/GetCustomers?page=1&pageSize=100', (data) => {
-                    const select = document.createElement('select');
-                    select.id = 'customerSelect';
-                    select.innerHTML = '<option value="">Chọn khách hàng</option>';
-                    data.customers.forEach(customer => {
-                        const option = document.createElement('option');
-                        option.value = customer.id;
-                        option.textContent = customer.userName;
-                        select.appendChild(option);
+                fetch('/Admin/SupportChat/GetCustomers?page=1&pageSize=100')
+                    .then(response => response.json())
+                    .then(data => {
+                        const select = document.createElement('select');
+                        select.id = 'customerSelect';
+                        select.className = 'form-select mb-2';
+                        select.innerHTML = '<option value="">Chọn khách hàng</option>';
+                        data.customers.forEach(customer => {
+                            const option = document.createElement('option');
+                            option.value = customer.id;
+                            option.textContent = customer.userName;
+                            select.appendChild(option);
+                        });
+                        select.onchange = () => { selectedReceiverId = select.value; };
+                        document.getElementById('chatInputContainer').prepend(select);
                     });
-                    select.onchange = () => { selectedReceiverId = select.value; };
-                    chatInputContainer.prepend(select);
-                });
             }
         }).catch(err => toastr.error(err.message, 'Lỗi kết nối'));
 
@@ -445,10 +432,21 @@
         chatInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') sendMessage();
         });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && chatPopup.classList.contains('active')) {
+                connection.invoke('MarkMessagesAsRead', currentUserId).catch(err => console.error(err));
+            }
+        });
     </script>
-
-
     <script src="~/js/search.js"></script>
-    @await RenderSectionAsync("Scripts", required: false);
+    @await RenderSectionAsync("Scripts", required: false)
+    <df-messenger intent="WELCOME"
+                  chat-title="TTShop Bot"
+                  agent-id="ed95dd11-beac-4b57-8099-7e669d97b386"
+                  language-code="vi"
+                  style="position: fixed; left: 20px; bottom: 20px; right: auto; z-index: 9999;">
+    </df-messenger>
+    <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
 </body>
 </html>

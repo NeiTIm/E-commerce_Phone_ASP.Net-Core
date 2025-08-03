@@ -1,15 +1,15 @@
 ﻿@{
     var topDiscountedProducts = ViewBag.TopDiscountedProducts as List<WebBanHang_KhoaLuan.Models.ProductModel>;
 }
+<link href="~/css/discounted.css" rel="stylesheet" />
 
-<link href="~/css/bestsellers.css" rel="stylesheet" />
 
 <!-- Carousel sản phẩm có giá giảm -->
 @if (topDiscountedProducts != null && topDiscountedProducts.Count > 0)
 {
     <section class="best-sellers-section">
         <h2 class="section-title">Sản Phẩm Có Giá Giảm</h2>
-
+        <div class="section-subtitle">Ưu đãi đặc biệt - Tiết kiệm hôm nay</div>
         <div id="discounted-products-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2200" data-bs-wrap="true">
             <!-- Indicators -->
             <div class="carousel-indicators">
