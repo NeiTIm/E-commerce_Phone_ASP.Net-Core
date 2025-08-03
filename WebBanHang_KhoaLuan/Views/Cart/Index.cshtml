@@ -164,12 +164,15 @@
                      <div class="payment-options">
                         <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
                             <input type="hidden" name="Amount" value="@Model.GrandTotal" />
+                            <input type="hidden" name="FullAddress" id="vnpayFullAddress" />
+                            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
                             <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
-                            <input type="hidden" name="OrderInfo" value="Thanh toán MoMo cho đơn hàng tại TTD Shop" />
-                            <input type="hidden" name="FullName" value="TTDShop" />
-                            <button class="btn btn-payment btn-momo" type="submit">
-                                <img src="/media/logo/momo.jpg" alt="MoMo Logo" class="payment-logo" />
-                                Thanh Toán MoMo
+                            <input type="hidden" name="OrderInfo" value="Thanh toán MoMo cho đơn hàng tại TT Shop" />
+                            <input type="hidden" name="FullName" value="@User.Identity.Name" />
+                            <!-- Thêm logo MoMo vào nút thanh toán -->
+                            <button class="btn btn-danger d-flex align-items-center" type="submit">
+                                <img src="/media/logo/momo.jpg" alt="MoMo Logo" style="width: 30px; margin-right: 10px;" />
+                                Thanh Toán với MoMo
                             </button>
                         </form>
                         <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">

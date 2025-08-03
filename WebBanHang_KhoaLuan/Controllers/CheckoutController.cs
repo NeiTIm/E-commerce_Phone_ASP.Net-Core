@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Service.VnPay;
 using System.Net;
+using WebBanHang_KhoaLuan.Service.Momo;
+using WebBanHang_KhoaLuan.Models.Momo;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
@@ -20,15 +22,65 @@ namespace WebBanHang_KhoaLuan.Controllers
         private readonly AppDbContext _dataContext;
         private readonly IEmailSender _emailSender;
         private readonly IVnPayService _vnPayService;
+        private readonly IMomoService _momoService;
         public CheckoutController(AppDbContext dataContext, UserManager<AppUserModel> userManager,
-            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, IVnPayService vnPayService)
+            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, IVnPayService vnPayService,IMomoService momoService)
         {
             _dataContext = dataContext;
             _userManager = userManager;
             _webHostEnvironment = webHostEnvironment;
             _emailSender = emailSender;
             _vnPayService = vnPayService;
+            _momoService = momoService;
         }
+        public async Task<IActionResult> PaymentCallBack(MomoInfoModel model)
+        {
+            var response = _momoService.PaymentExecuteAsync(HttpContext.Request.Query);
+            var requestQuery = HttpContext.Request.Query;
+
+            if (requestQuery["resultCode"] == "0") // Kiểm tra thanh toán thành công
+            {
+                // Lưu thông tin thanh toán MoMo
+                var newMomoInsert = new MomoInfoModel
+                {
+                    OrderId = requestQuery["orderId"],
+                    FullName = User.FindFirstValue(ClaimTypes.Email),
+                    Amount = double.Parse(requestQuery["amount"]), // Sửa "Amount" thành "amount" nếu MoMo trả về key chữ thường
+                    OrderInfo = requestQuery["orderInfo"],
+                    DatePaid = DateTime.Now
+                };
+
+                _dataContext.Add(newMomoInsert);
+                await _dataContext.SaveChangesAsync();
+                // Lấy thông tin từ session hoặc request để gọi Checkout
+                string orderId = requestQuery["orderId"];
+
+                //  Giải mã extraData
+                string extraDataEncoded = requestQuery["extraData"];
+                string phoneNumber = null;
+                string address = null;
+
+                if (!string.IsNullOrEmpty(extraDataEncoded))
+                {
+                    var decoded = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(extraDataEncoded));
+                    var extra = JsonConvert.DeserializeObject<dynamic>(decoded);
+                    phoneNumber = extra.phone;
+                    address = extra.address;
+                }
+
+                string paymentMethod = "Momo"; // Xác định phương thức thanh toán là MoMo
+
+                // Gọi hành động Checkout
+                return await Checkout(orderId, phoneNumber, address, paymentMethod);
+                
+            }
+            else
+            {
+                TempData["error"] = "Giao dịch MoMo không thành công.";
+                return RedirectToAction("Index", "Cart");
+            }
+        }
+
         [HttpGet]
         public async Task<IActionResult> PaymentCallbackVnpay()
         {
@@ -36,9 +88,10 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             if (response.VnPayResponseCode == "00") // giao dịch thành công
             {
+                string orderCode = GenerateOrderCode();
                 var newVnpayInsert = new VnPayModel
                 {
-                    OrderId = response.OrderId,
+                    OrderId = orderCode,
                     PaymentMethod = response.PaymentMethod,
                     OrderDescription = response.OrderDescription,
                     TransactionId = response.TransactionId,
@@ -52,8 +105,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                 // ✅ Lấy lại dữ liệu từ Session (đã lưu trước đó khi gửi request VnPay)
                 var phoneNumber = HttpContext.Session.GetString("PhoneNumber") ?? "Chưa cung cấp";
                 var address = HttpContext.Session.GetString("Address") ?? "Chưa cung cấp";
-
-
 
                 var paymentMethod = response.PaymentMethod;
                 var paymentId = response.PaymentId;
@@ -117,8 +168,8 @@ namespace WebBanHang_KhoaLuan.Controllers
         private async Task<(string UserEmail, string UserName, AppUserModel User)> ProcessUserInput(string phoneNumber, string address)
         {
 
-            HttpContext.Session.SetString("PhoneNumber", phoneNumber);
-            HttpContext.Session.SetString("Address", address);
+            HttpContext.Session.SetString("PhoneNumber", phoneNumber ??"");
+            HttpContext.Session.SetString("Address", address ?? "");
 
             var userEmail = User.FindFirstValue(ClaimTypes.Email);
             var userName = User.FindFirstValue(ClaimTypes.Name);

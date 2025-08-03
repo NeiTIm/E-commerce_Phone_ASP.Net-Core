@@ -1,7 +1,146 @@
-﻿@{
-    ViewData["Title"] = "Admin Dashboard";
+﻿@using Newtonsoft.Json
+@functions {
+    public string GetStatusText(int status)
+    {
+        return status switch
+        {
+            1 => "Chờ xử lý",
+            2 => "Đang xử lý",
+            3 => "Đã giao",
+            4 => "Hoàn tất",
+            5 => "Đã hủy",
+            _ => "Không xác định"
+        };
+    }
+
+    public string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "pending",
+            2 => "processing",
+            3 => "shipped",
+            4 => "completed",
+            5 => "cancelled",
+            _ => "unknown"
+        };
+    }
 }
 
-<h2>Admin Dashboard</h2>
-<p>Welcome, Admin!</p>
-Chưa làm phần thống kê
+@{
+    var revenueList = ViewBag.MonthlyRevenue as List<dynamic>;
+    var months = JsonConvert.SerializeObject(revenueList.Select(x => (string)x.Month));
+    var revenues = JsonConvert.SerializeObject(revenueList.Select(x => (decimal)x.Revenue));
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stats-card bg-primary text-white p-3 rounded">
+                    <div class="stats-icon"><i class="fas fa-box"></i></div>
+                    <div class="stats-number">@ViewBag.DashboardStats.TotalProducts</div>
+                    <p class="stats-label">Sản phẩm</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-success text-white p-3 rounded">
+                    <div class="stats-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stats-number">@ViewBag.DashboardStats.TotalOrders</div>
+                    <p class="stats-label">Đơn hàng</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-warning text-white p-3 rounded">
+                    <div class="stats-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="stats-number">@ViewBag.DashboardStats.TotalRevenue.ToString("N0")</div>
+                    <p class="stats-label">Doanh thu</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card bg-info text-white p-3 rounded">
+                    <div class="stats-icon"><i class="fas fa-users"></i></div>
+                    <div class="stats-number">@ViewBag.DashboardStats.TotalUsers</div>
+                    <p class="stats-label">Người dùng</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container mb-4">
+            <h5 class="chart-title">Doanh thu theo tháng</h5>
+            <canvas id="monthlyRevenueChart"></canvas>
+        </div>
+
+        <div class="table-card mt-4">
+            <div class="table-header h5 mb-3">10 Đơn hàng gần đây</div>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày</th>
+                            <th>Trạng thái</th>
+                            <th>Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in ViewBag.RecentOrders)
+                        {
+                            <tr>
+                                <td>@order.OrderCode</td>
+                                <td>@order.CustomerName</td>
+                                <td>@order.CreatedDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge bg-secondary status-@GetStatusClass(order.Status)">
+                                        @GetStatusText(order.Status)
+                                    </span>
+                                </td>
+                                <td>@order.TotalAmount.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('monthlyRevenueChart').getContext('2d');
+        const monthlyRevenueChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(months),
+                datasets: [{
+                    label: 'Doanh thu (VND)',
+                    data: @Html.Raw(revenues),
+                    backgroundColor: '#2563eb'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
