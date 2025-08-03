@@ -176,13 +176,167 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                                        .Include(p => p.Brand)
                                        .Include(p => p.Discounts);
 
-           
-
-
-           
             return View(products);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ViewSpecifications(int id)
+        {
+            var product = await _dataContext.Products
+                .Include(p => p.Brand)
+                .Include(p => p.Category)
+                .Include(p => p.ProductBatteries)
+                .Include(p => p.ProductCameras)
+                .Include(p => p.ProductPerformances)
+                .Include(p => p.ProductSpecialFeatures)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.ProductID == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return View(product);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditSpecifications(int id)
+        {
+            var product = await _dataContext.Products
+                .Include(p => p.ProductBatteries)
+                .Include(p => p.ProductCameras)
+                .Include(p => p.ProductPerformances)
+                .Include(p => p.ProductSpecialFeatures)
+                .FirstOrDefaultAsync(p => p.ProductID == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return PartialView("_EditSpecifications", product);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditSpecifications(ProductModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return Json(new { success = false, message = "Dữ liệu không hợp lệ", errors = ModelState.Values.SelectMany(v => v.Errors) });
+            }
+
+            try
+            {
+                var product = await _dataContext.Products
+                    .Include(p => p.ProductBatteries)
+                    .Include(p => p.ProductCameras)
+                    .Include(p => p.ProductPerformances)
+                    .Include(p => p.ProductSpecialFeatures)
+                    .FirstOrDefaultAsync(p => p.ProductID == model.ProductID);
+
+                if (product == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy sản phẩm" });
+                }
+
+                // Cập nhật thông tin cơ bản
+                product.WarrantyPeriod = model.WarrantyPeriod;
+
+                // Xử lý thông số pin
+                _dataContext.ProductBatteries.RemoveRange(product.ProductBatteries);
+                if (model.ProductBatteries != null && model.ProductBatteries.Any(b => !string.IsNullOrEmpty(b.BatteryCapacity)))
+                {
+                    product.ProductBatteries = model.ProductBatteries
+                        .Where(b => !string.IsNullOrEmpty(b.BatteryCapacity))
+                        .ToList();
+                }
+
+                // Xử lý hiệu năng (tương tự)
+                _dataContext.ProductPerformances.RemoveRange(product.ProductPerformances);
+                if (model.ProductPerformances != null && model.ProductPerformances.Any(p => !string.IsNullOrEmpty(p.CPU)))
+                {
+                    product.ProductPerformances = model.ProductPerformances
+                        .Where(p => !string.IsNullOrEmpty(p.CPU))
+                        .ToList();
+                }
+
+                // Xử lý camera (tương tự)
+                _dataContext.ProductCameras.RemoveRange(product.ProductCameras);
+                if (model.ProductCameras != null && model.ProductCameras.Any(c => !string.IsNullOrEmpty(c.RearCameraSpecs)))
+                {
+                    product.ProductCameras = model.ProductCameras
+                        .Where(c => !string.IsNullOrEmpty(c.RearCameraSpecs))
+                        .ToList();
+                }
+
+                // Xử lý tính năng đặc biệt (tương tự)
+                _dataContext.ProductSpecialFeatures.RemoveRange(product.ProductSpecialFeatures);
+                if (model.ProductSpecialFeatures != null && model.ProductSpecialFeatures.Any(f => !string.IsNullOrEmpty(f.FeatureName)))
+                {
+                    product.ProductSpecialFeatures = model.ProductSpecialFeatures
+                        .Where(f => !string.IsNullOrEmpty(f.FeatureName))
+                        .ToList();
+                }
+
+                product.UpdatedDate = DateTime.Now;
+                await _dataContext.SaveChangesAsync();
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        // Action: Hiển thị chi tiết 1 sản phẩm
+        public async Task<IActionResult> Details(int id)
+        {
+            var productData = await _dataContext.Products
+                .Include(p => p.Category)
+                .Include(p => p.Brand)
+                .Include(p => p.Discounts)
+                .Include(p => p.ProductViewHistories)
+                .Include(p => p.InventoryTransactions)
+                .Include(p => p.Ratings)
+                    .ThenInclude(r => r.User)
+                .Include(p => p.Comments)
+                    .ThenInclude(c => c.User)
+                .Include(p => p.Comments)
+                    .ThenInclude(c => c.ReplyToComment)
+                .Select(p => new
+                {
+                    Product = p,
+                    TotalViews = p.ProductViewHistories.Sum(v => v.ViewCount),
+                    TotalSold = p.InventoryTransactions
+                        .Where(t => t.TransactionType == "out" && t.Reason.Contains("bán"))
+                        .Sum(t => t.Quantity),
+                    TotalIn = p.InventoryTransactions
+                        .Where(t => t.TransactionType == "in")
+                        .Sum(t => t.Quantity),
+                    TotalOut = p.InventoryTransactions
+                        .Where(t => t.TransactionType == "out")
+                        .Sum(t => t.Quantity),
+                    AverageRating = p.Ratings.Any() ? p.Ratings.Average(r => r.Rating) : 0,
+                    CommentCount = p.Comments.Count
+                })
+                .FirstOrDefaultAsync(p => p.Product.ProductID == id);
+
+            if (productData == null)
+            {
+                return NotFound();
+            }
+
+            // Gán các giá trị tính toán
+            productData.Product.ViewCount = productData.TotalViews;
+            productData.Product.SoldCount = productData.TotalSold;
+            productData.Product.InventoryQuantity = productData.TotalIn - productData.TotalOut;
+            productData.Product.Rating = productData.AverageRating;
+
+            return View(productData.Product);
+        }
         [HttpGet]
         public ActionResult Create()
         {

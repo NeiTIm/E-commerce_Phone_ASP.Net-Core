@@ -1,81 +1,197 @@
 ﻿@model IEnumerable<WarrantyModel>
 
-<h2>Quản lý bảo hành</h2>
-<form asp-action="Index" method="get">
-    <input type="text" name="searchString" placeholder="Tìm kiếm sản phẩm..." />
-    <select name="status">
-        <option value="">Tất cả trạng thái</option>
-        <option value="0">Hết hạn</option>
-        <option value="1">Còn thời hạn bảo hành</option>
-       
-   
-    </select>
-    <button type="submit">Tìm kiếm</button>
-</form>
+@{
+    ViewData["Title"] = "Quản lý bảo hành";
+}
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Sản phẩm</th>
-            <th>Khách hàng</th>
-         
-            <th>Trạng thái</th>
-   
-            <th>Trạng thái yêu cầu</th>
-            <th>Nhân viên xử lý</th>
-            <th>Hành động</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var warranty in Model)
-        {
-            <tr>
-                <td>@(warranty.Product?.Name ?? warranty.ProductVariant?.VariantName)</td>
-                <td>@warranty.User.UserName</td>
-            
-                <td>
-                    @switch (warranty.WarrantyStatus)
-                    {
-                        case 0:
-                            <span>Hết hạn</span>
-                            ; break;
-                        case 1:
-                            <span>Còn thời hạn bảo hành</span>
-                            ; break;
-                        case 2:
-                            <span>Claimed</span>
-                            ; break;
-                    }
-                </td>
-              
-                <td>
-                    @{
-                        var status = warranty.ClaimStatus;
-                        string displayStatus = status switch
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0"><i class="fas fa-shield-alt me-2 text-primary"></i>Quản lý bảo hành</h2>
+            <p class="text-muted mb-0">Theo dõi và xử lý các yêu cầu bảo hành sản phẩm</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <form asp-action="Index" method="get" class="row g-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" name="searchString" class="form-control" placeholder="Tìm kiếm sản phẩm hoặc khách hàng...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="0">Hết hạn</option>
+                        <option value="1">Còn thời hạn bảo hành</option>
+                        <option value="2">Đã yêu cầu bảo hành</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-1"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="warrantyTable" class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="20%">Sản phẩm</th>
+                            <th width="15%">Khách hàng</th>
+                            <th class="text-center" width="12%">Trạng thái BH</th>
+                            <th class="text-center" width="15%">Trạng thái yêu cầu</th>
+                            <th width="15%">Nhân viên xử lý</th>
+                            <th class="text-center" width="23%">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var warranty in Model)
                         {
-                            "Pending" => "Đang chờ xử lý",
-                            "Approved" => "Đã chấp nhận",
-                            "Rejected" => "Đã từ chối",
-                            "Completed" => "Hoàn thành",
-                            "Canceled" => "Đã hủy",
-                            _ => "Không có yêu cầu"
-                        };
-                    }
-                    @displayStatus
-                </td>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(warranty.Product?.Image))
+                                        {
+                                            <img src="~/media/products/@warranty.Product.Image" width="40" height="40" class="rounded me-2" alt="Ảnh sản phẩm">
+                                        }
+                                        <div>
+                                            <div class="fw-semibold">@(warranty.Product?.Name ?? warranty.ProductVariant?.VariantName)</div>
+                                            <small class="text-muted">Mã BH: @warranty.WarrantyID</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@warranty.User.UserName</div>
+                                    <small class="text-muted">@warranty.User.Email</small>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        var warrantyStatusClass = warranty.WarrantyStatus switch
+                                        {
+                                            0 => "bg-danger",
+                                            1 => "bg-success",
+                                            2 => "bg-warning",
+                                            _ => "bg-secondary"
+                                        };
+                                        var warrantyStatusText = warranty.WarrantyStatus switch
+                                        {
+                                            0 => "Hết hạn",
+                                            1 => "Còn hạn",
+                                            2 => "Đã yêu cầu",
+                                            _ => "Không xác định"
+                                        };
+                                    }
+                                    <span class="badge @warrantyStatusClass">@warrantyStatusText</span>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        var claimStatusClass = warranty.ClaimStatus switch
+                                        {
+                                            "Pending" => "bg-info",
+                                            "Approved" => "bg-primary",
+                                            "Rejected" => "bg-danger",
+                                            "Completed" => "bg-success",
+                                            "Canceled" => "bg-secondary",
+                                            _ => "bg-light text-dark"
+                                        };
+                                        var claimStatusText = warranty.ClaimStatus switch
+                                        {
+                                            "Pending" => "Đang chờ",
+                                            "Approved" => "Đã chấp nhận",
+                                            "Rejected" => "Đã từ chối",
+                                            "Completed" => "Hoàn thành",
+                                            "Canceled" => "Đã hủy",
+                                            _ => "Không yêu cầu"
+                                        };
+                                    }
+                                    <span class="badge @claimStatusClass">@claimStatusText</span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(warranty.ClaimedBy))
+                                    {
+                                        <span class="fw-semibold">@warranty.ClaimedBy</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa xử lý</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Detail" asp-route-id="@warranty.WarrantyID"
+                                       class="btn btn-sm btn-outline-primary me-1" title="Chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
 
-                <td>@(!string.IsNullOrEmpty(warranty.ClaimedBy) ? warranty.ClaimedBy : "Chưa xử lý")</td>
+                                    @if (warranty.ClaimStatus != null)
+                                    {
+                                        <a asp-action="ProcessClaim" asp-route-id="@warranty.WarrantyID"
+                                           class="btn btn-sm btn-warning" title="Xử lý yêu cầu">
+                                            <i class="fas fa-cog me-1"></i> Xử lý
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <td>
-                    <a asp-action="Detail"
-                       asp-route-id="@warranty.WarrantyID"
-                       class="btn btn-sm btn-outline-info">Chi tiết</a>
-                    @if (warranty.ClaimStatus != null)
-                    {
-                        <a asp-action="ProcessClaim" asp-route-id="@warranty.WarrantyID" class="btn btn-warning">Xử lý yêu cầu</a>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+@section Scripts {
+    <!-- DataTables -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#warrantyTable').DataTable({
+                language: {
+                    search: "Tìm kiếm:",
+                    lengthMenu: "Hiển thị _MENU_ mục",
+                    info: "Hiển thị _START_ đến _END_ trong _TOTAL_ mục",
+                    paginate: {
+                        first: "Đầu",
+                        last: "Cuối",
+                        next: "Sau",
+                        previous: "Trước"
+                    },
+                    zeroRecords: "Không tìm thấy dữ liệu phù hợp"
+                },
+                pageLength: 10,
+                order: [] // không sắp xếp mặc định cột nào cả
+            });
+        });
+    </script>
+}
+
+<style>
+    .table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .badge {
+        padding: 0.5em 0.75em;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    .card-header {
+        padding: 1.25rem 1.5rem;
+    }
+</style>

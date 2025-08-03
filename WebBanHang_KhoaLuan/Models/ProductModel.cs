@@ -15,8 +15,19 @@
             [Required, Range(1, int.MaxValue, ErrorMessage = "Chọn 1 danh mục")]
             [ForeignKey("Category")]
             public int CategoryID { get; set; }
+            [NotMapped] // Đánh dấu không ánh xạ vào database
+            public int ViewCount { get; set; }
 
-            public BrandModel? Brand { get; set; }
+            [NotMapped]
+            public int SoldCount { get; set; }
+
+            [NotMapped]
+            public int InventoryQuantity { get; set; }
+
+            [NotMapped]
+            public double Rating { get; set; }
+
+        public BrandModel? Brand { get; set; }
             public CategoryModel? Category { get; set; }
             public string? Slug { get; set; }
             [Required(ErrorMessage = "Yêu cầu nhập tên sản phẩm")]

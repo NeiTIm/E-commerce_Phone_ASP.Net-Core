@@ -1,148 +1,278 @@
 ﻿@using static WebBanDT.Areas.Admin.Controllers.OrderController
 @model IEnumerable<OrderModel>
+
 @{
     ViewData["title"] = "Đơn hàng";
 }
 
-<div class="card shadow-sm p-4 mb-4">
-    <h4 class="mb-3"><i class="fa fa-filter"></i> Bộ lọc đơn hàng</h4>
-    <form method="get" asp-action="Index" asp-controller="Order">
-        <div class="row">
-            <div class="col-md-3">
-                <label for="startDate" class="form-label">Từ ngày:</label>
-                <input type="datetime-local" id="startDate" name="startDate" class="form-control" value="@Context.Request.Query["startDate"]" />
+<div class="container-fluid py-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Bộ lọc đơn hàng -->
+            <div class="card shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h4 class="mb-3 text-gradient text-primary">
+                        <i class="fas fa-filter me-2"></i>Bộ lọc đơn hàng
+                    </h4>
+                    <form method="get" asp-action="Index" asp-controller="Order">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label for="startDate" class="form-label text-secondary fw-bold">Từ ngày:</label>
+                                <input type="datetime-local" id="startDate" name="startDate" class="form-control rounded-pill border-0 shadow-sm" value="@Context.Request.Query["startDate"]" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="endDate" class="form-label text-secondary fw-bold">Đến ngày:</label>
+                                <input type="datetime-local" id="endDate" name="endDate" class="form-control rounded-pill border-0 shadow-sm" value="@Context.Request.Query["endDate"]" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="status" class="form-label text-secondary fw-bold">Trạng thái:</label>
+                                <select id="status" name="status" class="form-select rounded-pill border-0 shadow-sm">
+                                    <option value="">Tất cả</option>
+                                    @foreach (var status in Enum.GetValues(typeof(OrderStatus)))
+                                    {
+                                        <option value="@((int)status)" selected="@(Context.Request.Query["status"] == ((int)status).ToString())">@status</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-gradient-primary w-100 rounded-pill py-2">
+                                    <i class="fas fa-search me-2"></i>Lọc
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="col-md-3">
-                <label for="endDate" class="form-label">Đến ngày:</label>
-                <input type="datetime-local" id="endDate" name="endDate" class="form-control" value="@Context.Request.Query["endDate"]" />
-            </div>
-            <div class="col-md-3">
-                <label for="status" class="form-label">Trạng thái:</label>
-                <select id="status" name="status" class="form-select">
-                    <option value="">Tất cả</option>
-                    @foreach (var status in Enum.GetValues(typeof(OrderStatus)))
-                    {
-                        <option value="@((int)status)" selected="@(Context.Request.Query["status"] == ((int)status).ToString())">@status</option>
-                    }
-                </select>
-            </div>
-            <div class="col-md-3 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="fa fa-search"></i> Lọc
-                </button>
-            </div>
-        </div>
-    </form>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        <h3 class="card-title mb-3"><i class="fa fa-list-check"></i> Danh sách đơn hàng</h3>
-        <div class="table-responsive">
-            <table class="table" id="my-table">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Mã đơn hàng</th>
-                
-                        <th>Mã khuyến mãi</th>
-                        <th>Tên</th>
-                        <th>Email</th>
-                        <th>Số điện thoại</th>
-                        <th>Địa chỉ</th>
-                        <th>Ngày tạo</th>
-                        <th>Trạng thái</th>
-                        <th>Thanh toán</th>
-                        <th>Hành động</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td>@item.OrderCode</td>
-                           
-                            <td>@item.VoucherCode</td>
-                            <td>@item.UserName</td>
-                            <td>@item.UserEmail</td>
-                            <td>@item.PhoneNumber</td>
-                            <td>@item.Address</td>
-                            <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>
-                                @switch (item.Status)
+            <!-- Danh sách đơn hàng -->
+            <div class="card shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-3 text-gradient text-primary">
+                        <i class="fas fa-list-check me-2"></i>Danh sách đơn hàng
+                    </h3>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="my-table">
+                            <thead class="bg-gradient-dark text-white">
+                                <tr>
+                                    <th>Mã đơn hàng</th>
+                                    <th>Mã khuyến mãi</th>
+                                    <th>Tên</th>
+                                    <th>Email</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thanh toán</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
                                 {
-                                    case 1:
-                                        <span class="badge bg-success">Đơn hàng mới</span>
-                                        break;
-                                    case 2:
-                                        <span class="badge bg-info">Đang xử lý</span>
-                                        break;
-                                    case 3:
-                                        <span class="badge bg-warning">Đang giao hàng</span>
-                                        break;
-                                    case 4:
-                                        <span class="badge bg-primary">Hoàn thành</span>
-                                        break;
-                                    case 5:
-                                        <span class="badge bg-danger">Đã hủy</span>
-                                        break;
-                                    case 6:
-                                        <span class="badge bg-dark">Bị từ chối</span>
-                                        break;
-                                    default:
-                                        <span class="badge bg-secondary">Không xác định</span>
-                                        break;
+                                    <tr class="animate__animated animate__fadeIn">
+                                        <td>@item.OrderCode</td>
+                                        <td>@item.VoucherCode</td>
+                                        <td>@item.UserName</td>
+                                        <td>@item.UserEmail</td>
+                                        <td>@item.PhoneNumber</td>
+                                        <td>@item.Address</td>
+                                        <td>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            @switch (item.Status)
+                                            {
+                                                case 1:
+                                                    <span class="badge bg-success text-black">Đơn hàng mới</span>
+                                                    break;
+                                                case 2:
+                                                    <span class="badge bg-info text-black">Đang xử lý</span>
+                                                    break;
+                                                case 3:
+                                                    <span class="badge bg-warning text-black">Đang giao hàng</span>
+                                                    break;
+                                                case 4:
+                                                    <span class="badge bg-primary text-black">Hoàn thành</span>
+                                                    break;
+                                                case 5:
+                                                    <span class="badge bg-danger text-black">Đã hủy</span>
+                                                    break;
+                                                case 6:
+                                                    <span class="badge bg-dark text-white">Bị từ chối</span>
+                                                    break;
+                                                default:
+                                                    <span class="badge bg-secondary text-black">Không xác định</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (item.PaymentMethod == "COD" || item.PaymentMethod == null)
+                                            {
+                                                <span class="text-primary fw-bold">@(item.PaymentMethod ?? "COD")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger fw-bold"> <a asp-route-orderId="@item.PaymentMethod" asp-action="PaymentMomoInfo" asp-controller="Order" class="text-decoration-none link-danger">@item.PaymentMethod</a></span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-warning rounded-pill view-order-btn" data-order-code="@item.OrderCode">
+                                                    <i class="fas fa-eye me-1"></i>Xem
+                                                </button>
+                                                <a asp-action="Delete" asp-controller="Order" asp-route-id="@item.OrderId" class="btn btn-sm btn-danger rounded-pill" onclick="return confirm('Bạn có chắc muốn xóa?')">
+                                                    <i class="fas fa-trash me-1"></i>Xóa
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 }
-                            </td>
-                            <td>
-                                @if (item.PaymentMethod == "COD" || item.PaymentMethod == null)
-                                {
-                                    <span class="text text-primary"> @item.PaymentMethod</span>
-                                }
-                                else
-                                {
-                                    <span class="text text-danger">Qua MOMO <a asp-route-orderId="@item.PaymentMethod" asp-action="PaymentMomoInfo" asp-controller="Order">@item.PaymentMethod</a></span>
-                                }
-                            </td>
-                            <td>
-                                <div class="btn-group">
-                                   @*  <a asp-action="ViewOrder" asp-controller="Order" asp-route-ordercode="@item.OrderCode" class="btn btn-sm btn-warning">
-                                        <i class="fa fa-eye"></i> Xem
-                                    </a> *@
-                                    <button class="btn btn-sm btn-warning view-order-btn" data-order-code="@item.OrderCode">
-                                        <i class="fa fa-eye"></i> Xem
-                                    </button>
-
-                                    <a asp-action="Delete" asp-controller="Order" asp-route-id="@item.OrderId" class="btn btn-sm btn-danger" onclick="return confirm('Bạn có chắc muốn xóa?')">
-                                        <i class="fa fa-trash"></i> Xóa
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
-<!-- Modal hiển thị chi tiết đơn hàng -->
-<div class="modal fade" id="orderDetailModal" tabindex="-1" aria-labelledby="orderDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Chi tiết đơn hàng</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-            </div>
-            <div class="modal-body" id="orderDetailContent">
-                <div class="text-center">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Đang tải...</span>
+
+    <!-- Modal hiển thị chi tiết đơn hàng -->
+    <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-labelledby="orderDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content shadow-lg rounded-4">
+                <div class="modal-header bg-gradient-primary text-white">
+                    <h5 class="modal-title" id="orderDetailModalLabel">Chi tiết đơn hàng</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body p-4" id="orderDetailContent">
+                    <div class="text-center my-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+
+    <style>
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            }
+
+        .bg-gradient-primary {
+            background: linear-gradient(90deg, #007bff, #00d4ff);
+        }
+
+        .bg-gradient-dark {
+            background: linear-gradient(90deg, #343a40, #495057);
+        }
+
+        .btn-gradient-primary {
+            background: linear-gradient(90deg, #007bff, #00d4ff);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .btn-gradient-primary:hover {
+                background: linear-gradient(90deg, #0056b3, #0096cc);
+                transform: translateY(-2px);
+            }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f3f5;
+            transition: background-color 0.3s ease;
+        }
+
+        .form-control, .form-select {
+            border: none;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+            .form-control:focus, .form-select:focus {
+                box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+                background-color: #f8f9fa;
+            }
+
+        .text-gradient {
+            background: linear-gradient(90deg, #007bff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            padding: 0.5em 1em;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 0.5rem;
+        }
+
+            .badge.text-black {
+                color: black !important;
+            }
+
+        .btn-sm {
+            padding: 0.375rem 1rem;
+        }
+      
+        
+    </style>
+
+
 @section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo DataTables
+            $('#my-table').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/vi.json'
+                },
+                pageLength: 10,
+                order: [[0, 'desc']] // Sắp xếp theo cột đầu tiên
+            });
+
+            // Xử lý xem đơn hàng
+            $('.view-order-btn').click(function () {
+                var orderCode = $(this).data('order-code');
+
+                $('#orderDetailModal').modal('show');
+                $('#orderDetailContent').html(`
+                    <div class="text-center my-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                    </div>`);
+
+                $.ajax({
+                    url: '@Url.Action("ViewOrderPartial", "Order")',
+                    type: 'GET',
+                    data: { orderCode: orderCode },
+                    success: function (result) {
+                        $('#orderDetailContent').html(result);
+                    },
+                    error: function () {
+                        $('#orderDetailContent').html(`
+                            <div class="alert alert-danger text-center my-3">
+                                Không thể tải chi tiết đơn hàng. Vui lòng thử lại sau.
+                            </div>`);
+                    }
+                });
+            });
+        });
+    </script>
     <script>
         $(document).ready(function () {
             $('.view-order-btn').click(function () {

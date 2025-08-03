@@ -3,190 +3,240 @@
     ViewData["title"] = "Danh sách sản phẩm";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="text-primary"><i class="fa fa-box"></i> Danh sách sản phẩm</h3>
-        <a asp-action="Create" class="btn btn-success" asp-controller="Product"><i class="fa fa-plus"></i> Thêm mới</a>
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="text-dark mb-0"><i class="fas fa-boxes me-2 text-primary"></i>Danh sách sản phẩm</h3>
+            <p class="text-muted mb-0">Quản lý toàn bộ sản phẩm của cửa hàng</p>
+        </div>
+        <a asp-action="Create" asp-controller="Product" class="btn btn-success">
+            <i class="fas fa-plus-circle me-1"></i> Thêm sản phẩm
+        </a>
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped" id="my-table">
-            <thead class="bg-primary text-white text-center">
-                <tr>
-                    <th>ID</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Số lượng</th>
-                    <th>Đã bán</th>
-                    <th>Giá</th>
-                    <th>Giảm giá</th>
-                    <th>Hình ảnh</th>
-                    <th>Video</th>
-                    <th>Biến thể</th>
-                    <th>Thông số</th>
-                    <th>Hành động</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td class="text-center">@item.ProductID</td>
-                        <td>@item.Name</td>
-                        <td class="text-center">
-                            <b>@item.Quantity</b>
-                            <br />
-                            <a asp-controller="Product" asp-action="AddQuantity" class="btn btn-warning btn-sm mt-1" asp-route-Id="@item.ProductID">
-                                <i class="fa fa-plus-circle"></i> Thêm
-                            </a>
-                        </td>
-                        <td class="text-center fw-bold text-success">@item.SoldQuantity</td>
-                        <td class="text-end text-danger">@item.Price.ToString("#,##0 VNĐ")</td>
-                        <td class="text-end text-danger">
-                            @{
-                                // Lấy chương trình giảm giá hiện tại đang áp dụng cho sản phẩm
-                                var activeDiscount = item.Discounts?.FirstOrDefault(d => d.DiscountStartDate <= DateTime.Now && (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
-                            }
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="products-table">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-center" width="70px">STT</th>
 
-                            @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue)
-                            {
-                                // Hiển thị giá sau giảm
-                                var discountedPrice =  activeDiscount.DiscountPrice.Value;
-                                <span class="text-success ms-2">@discountedPrice.ToString("#,##0 VNĐ")</span>
-                            }
-                            else
-                            {
-                                // Nếu không có giảm giá, hiển thị giá gốc
-                                <span class="text-success">@item.Price.ToString("#,##0 VNĐ")</span>
-                            }
+                            <th>Tên sản phẩm</th>
+                            <th class="text-center" width="120px">Tồn kho</th>
+                            <th class="text-center" width="100px">Đã bán</th>
+                            <th class="text-end" width="150px">Giá bán</th>
+                            <th class="text-end" width="180px">Giá khuyến mãi</th>
+                            <th class="text-center" width="120px">Hình ảnh</th>
+                            <th class="text-center" width="100px">Video</th>
+                            <th class="text-center" width="120px">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int stt = 1;
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center fw-bold">@stt</td>
 
-                            <!-- Nút quản lý giảm giá -->
-                            <a asp-action="ManageDiscounts" class="btn btn-warning btn-sm ms-2" asp-controller="Discount" asp-route-Id="@item.ProductID">
-                                <i class="fa fa-tag"></i> Giảm giá
-                            </a>
-                        </td>
-                        <td class="text-center">
-                            <div class="d-flex justify-content-center flex-column align-items-center">
-                                <a asp-action="AddImages" class="btn btn-info btn-sm mb-1" asp-controller="Product" asp-route-id="@item.ProductID">
-                                    <i class="fa fa-image"></i> Thêm ảnh
-                                </a>
-                                <a asp-action="ViewImages" class="btn btn-info btn-sm" asp-controller="Product" asp-route-id="@item.ProductID">
-                                    <img src="~/media/products/@item.Image" width="40px" height="40px" class="rounded shadow-sm mb-2" />
-                                </a>
-                            </div>
-                        </td>
-                        <td class="text-center">
-                            @if (!string.IsNullOrEmpty(item.VideoUrl))
-                            {
-                                <a href="@item.VideoUrl" target="_blank" class="btn btn-info btn-sm">
-                                    <i class="fa fa-video"></i> Xem Video
-                                </a>
-                            }
-                            else
-                            {
-                                <span class="text-muted">Chưa có video</span>
-                            }
-                        </td>
-                        <td class="text-center">
-                            <a asp-action="Variants" class="btn btn-warning btn-sm" asp-controller="Product" asp-route-id="@item.ProductID">
-                                <i class="fa fa-cogs"></i> Xem biến thể
-                            </a>
-                        </td>
-                        <td>
-                            <a asp-action="ViewSpecifications" class="btn btn-info btn-sm" asp-controller="Product" asp-route-Id="@item.ProductID">
-                                <i class="fa fa-info-circle"></i> Xem thông số
-                            </a>
-                        </td>
-                        <td class="text-center">
-                            <a asp-action="Edit" class="btn btn-primary btn-sm" asp-controller="Product" asp-route-Id="@item.ProductID">
-                                <i class="fa fa-edit"></i>
-                            </a>
-                            <a asp-action="Delete" class="btn btn-danger btn-sm confirmDeletion" asp-controller="Product" asp-route-Id="@item.ProductID">
-                                <i class="fa fa-trash"></i>
-                            </a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(item.Image))
+                                        {
+                                            <img src="~/media/products/@item.Image" width="40" height="40" class="rounded me-2" alt="@item.Name">
+                                        }
+                                        <div>
+                                            <div class="fw-semibold">@item.Name</div>
+                                            <small class="text-muted">Id: @(item.ProductID)</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.Quantity > 0 ? "bg-success" : "bg-danger")">@item.Quantity</span>
+                                    <a asp-controller="Product"
+                                       asp-action="AddQuantity"
+                                       asp-route-id="@item.ProductID"
+                                       class="btn btn-warning btn-sm mt-1">
+                                        <i class="fa fa-plus-circle"></i> Thêm
+                                    </a>
+
+                                </td>
+                                <td class="text-center fw-bold text-success">@item.SoldQuantity</td>
+                                <td class="text-end fw-bold">@item.Price.ToString("#,##0")<small>₫</small></td>
+                                <td class="text-end">
+                                    @{
+                                        var activeDiscount = item.Discounts?.FirstOrDefault(d =>
+                                        d.DiscountStartDate <= DateTime.Now &&
+                                        (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now));
+                                    }
+
+                                    @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue)
+                                    {
+                                        var discountPrice = activeDiscount.DiscountPrice.Value;
+                                        var originalPrice = item.Price;
+                                        var percentOff = originalPrice > 0
+                                        ? (int)Math.Round((1 - (discountPrice / originalPrice)) * 100)
+                                        : 0;
+                                        <span class="fw-bold text-danger">@discountPrice.ToString("#,##0")<small>₫</small></span>
+
+                                        <br />
+                                        <small class="text-success">(-@percentOff%)</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Không có KM</span>
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-image"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" asp-action="ViewImages" asp-controller="Product" asp-route-id="@item.ProductID">
+                                                    <i class="fas fa-eye me-1"></i> Xem ảnh
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="AddImages" asp-controller="Product" asp-route-id="@item.ProductID">
+                                                    <i class="fas fa-plus me-1"></i> Thêm ảnh
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrEmpty(item.VideoUrl))
+                                    {
+                                        <a href="@item.VideoUrl" target="_blank" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-play"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" asp-action="Details" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                                    <i class="fas fa-eye me-1"></i> Chi tiết
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="Edit" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                                    <i class="fas fa-edit me-1"></i> Sửa
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="Variants" asp-controller="Product" asp-route-id="@item.ProductID">
+                                                    <i class="fas fa-list-alt me-1"></i> Biến thể
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="Index" asp-controller="ProductSpecification" asp-route-Id="@item.ProductID">
+                                                    <i class="fas fa-info-circle me-1"></i> Thông số
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" asp-action="ManageDiscounts" asp-controller="Discount" asp-route-Id="@item.ProductID">
+                                                    <i class="fas fa-tag me-1"></i> Giảm giá
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger confirmDeletion" asp-action="Delete" asp-controller="Product" asp-route-Id="@item.ProductID">
+                                                    <i class="fas fa-trash-alt me-1"></i> Xóa
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            stt++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 
-@section Scripts {
-    <!-- Thêm thư viện jQuery (nếu chưa có) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Thêm CSS và JS cho DataTables -->
+
+ 
+    <style>
+        #products-table th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-menu {
+            font-size: 0.85rem;
+        }
+
+        .dropdown-item {
+            padding: 0.35rem 1rem;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+    </style>
+
+
+@section Scripts {
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 
-    <!-- Thêm các plugin cho nút xuất dữ liệu (Excel, PDF, Print) -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css" />
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
-
     <script>
+      
+
+        // Khởi tạo DataTable
         $(document).ready(function () {
-            // Khởi tạo DataTable cho bảng #my-table
-            $('#my-table').DataTable({
-                // Cấu hình ngôn ngữ (tiếng Việt)
+            $('#products-table').DataTable({
                 language: {
-                    "lengthMenu": "Hiển thị _MENU_ sản phẩm mỗi trang",
+                    "lengthMenu": "Hiển thị _MENU_ sản phẩm/trang",
                     "zeroRecords": "Không tìm thấy sản phẩm nào",
-                    "info": "Hiển thị trang _PAGE_ trong _PAGES_",
-                    "infoEmpty": "Không có sản phẩm nào",
+                    "info": "Trang _PAGE_/_PAGES_",
+                    "infoEmpty": "Không có dữ liệu",
                     "infoFiltered": "(lọc từ _MAX_ sản phẩm)",
                     "search": "Tìm kiếm:",
                     "paginate": {
                         "first": "Đầu",
                         "last": "Cuối",
-                        "next": "Tiếp",
+                        "next": "Sau",
                         "previous": "Trước"
                     }
                 },
-                // Bật các tính năng
-                paging: true, // Phân trang
-                searching: true, // Tìm kiếm
-                ordering: true, // Sắp xếp
-                info: true, // Thông tin trang
-                responsive: true, // Responsive
-                // Cấu hình các nút xuất dữ liệu
-                dom: 'Bfrtip',
-                buttons: [
-                    {
-                        extend: 'copy',
-                        text: 'Sao chép',
-                        className: 'btn btn-secondary'
-                    },
-                    {
-                        extend: 'excel',
-                        text: 'Xuất Excel',
-                        className: 'btn btn-success'
-                    },
-                    {
-                        extend: 'pdf',
-                        text: 'Xuất PDF',
-                        className: 'btn btn-danger'
-                    },
-                    {
-                        extend: 'print',
-                        text: 'In',
-                        className: 'btn btn-info'
-                    }
-                ],
-                // Định dạng cột
+                responsive: true,
                 columnDefs: [
-                    { targets: [0, 2, 3, 6, 7, 8, 9, 10], searchable: false }, // Không tìm kiếm trên các cột này
-                    { targets: [0, 2, 3, 6, 7, 8, 9, 10], orderable: false } // Không sắp xếp trên các cột này
-                ]
+                    { orderable: false, targets: [2, 5, 6, 7, 8] }
+                ],
+                initComplete: function() {
+                    $('.dataTables_filter input').addClass('form-control form-control-sm');
+                    $('.dataTables_length select').addClass('form-select form-select-sm');
+                }
             });
 
-         
+            // Xác nhận xóa sản phẩm
+            $('.confirmDeletion').click(function(e) {
+                if (!confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+                    e.preventDefault();
+                }
+            });
         });
     </script>
 }

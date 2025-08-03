@@ -5,165 +5,287 @@
 }
 
 <div class="max-w-7xl mx-auto p-4 sm:p-6 font-sans">
-    <h3 class="text-2xl font-semibold text-blue-600 mb-6 flex items-center gap-2">
-        <i class="fa fa-box"></i> Danh sách sản phẩm
-    </h3>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+                <span>Danh sách sản phẩm</span>
+            </h3>
+            <p class="text-sm text-gray-500 mt-1">Quản lý thông số kỹ thuật sản phẩm</p>
+        </div>
+        <a asp-action="Index" asp-controller="Product" class="btn btn-secondary flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Quay lại
+        </a>
+    </div>
 
-    <div class="overflow-x-auto">
-        <table class="min-w-full bg-white rounded-lg shadow-sm divide-y divide-gray-200" id="my-table">
-            <thead class="bg-blue-600 text-white">
-                <tr>
-                    <th class="px-4 py-3 text-sm font-medium text-center">ID</th>
-                    <th class="px-4 py-3 text-sm font-medium text-center">Tên</th>
-                    <th class="px-4 py-3 text-sm font-medium text-center">Hiệu năng</th>
-                    <th class="px-4 py-3 text-sm font-medium text-center">Pin</th>
-                    <th class="px-4 py-3 text-sm font-medium text-center">Camera</th>
-                    <th class="px-4 py-3 text-sm font-medium text-center">Tính năng nổi bật</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-                @foreach (var item in Model)
-                {
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 text-sm text-center">@item.ProductID</td>
-                        <td class="px-4 py-3 text-sm">@item.Name</td>
-                        <td class="px-4 py-3 text-sm">
-                            <div class="mb-2">
-                                @if (item.ProductPerformances?.Any() == true)
-                                {
-                                    var perf = item.ProductPerformances.First();
-                                    <div><strong>CPU:</strong> @perf.CPU ...</div>
-                                }
-                                else
-                                {
-                                    <div class="text-gray-500">Chưa có</div>
-                                }
-                                <a href="javascript:void(0);" onclick="loadDetails(@item.ProductID, 'performance')" class="text-sm text-indigo-600 hover:underline">
-                                    Xem hiệu năng
-                                </a>
-
-                            </div>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <a asp-action="EditPerformance" asp-route-id="@item.ProductID" class="btn-action inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 text-sm transition-colors">Sửa hiệu năng</a>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 text-sm">
-                            <div class="mb-2">
-                                @if (item.ProductBatteries?.Any() == true)
-                                {
-                                    var battery = item.ProductBatteries.First();
-                                    <div><strong>Pin:</strong> @battery.BatteryCapacity ...</div>
-                                }
-                                else
-                                {
-                                    <div class="text-gray-500">Chưa có</div>
-                                }
-                                <a href="javascript:void(0);" onclick="loadDetails(@item.ProductID, 'battery')" class="text-sm text-indigo-600 hover:underline">
-                                    Xem pin
-                                </a>
-
-                            </div>
-                            <div class="flex flex-col sm:flex-row flare gap-2">
-                                <a asp-action="EditBattery" asp-route-id="@item.ProductID" class="btn-action inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 text-sm transition-colors">Sửa pin</a>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 text-sm">
-                            <div class="mb-2">
-                                @if (item.ProductCameras?.Any() == true)
-                                {
-                                    var cam = item.ProductCameras.First();
-                                    <div><strong>Trước:</strong> @cam.FrontCameraSpecs ...</div>
-                                }
-                                else
-                                {
-                                    <div class="text-gray-500">Chưa có</div>
-                                }
-                                <a href="javascript:void(0);" onclick="loadDetails(@item.ProductID, 'camera')" class="text-sm text-indigo-600 hover:underline">
-                                    Xem camera
-                                </a>
-
-
-                            </div>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <a asp-action="EditCamera" asp-route-id="@item.ProductID" class="btn-action inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 text-sm transition-colors">Sửa camera</a>
-                            </div>
-                        </td>
-                        <td class="px-4 py-3 text-sm">
-                            <div class="mb-2">
-                                @if (item.ProductSpecialFeatures?.Any() == true)
-                                {
-                                    var feat = item.ProductSpecialFeatures.First();
-                                    <div><strong>@feat.FeatureName:</strong> @feat.Description ...</div>
-                                   
-                                }
-                                else
-                                {
-                                    <div class="text-gray-500">Chưa có</div>
-                                }
-                                <a href="javascript:void(0);" onclick="loadDetails(@item.ProductID, 'features')" class="text-sm text-indigo-600 hover:underline">
-                                    Xem tính năng
-                                </a>
-
-
-                            </div>
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <a asp-action="EditSpecialFeatures" asp-route-id="@item.ProductID" class="btn-action inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 text-sm transition-colors">Sửa tính năng</a>
-                            </div>
-                        </td>
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200" id="products-table">
+                <thead class="bg-gradient-to-r from-blue-600 to-blue-500 text-white">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">ID</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">Tên sản phẩm</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">Hiệu năng</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">Pin</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">Camera</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium uppercase tracking-wider">Tính năng</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium uppercase tracking-wider">Thao tác</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">@item.ProductID</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">@item.Name</div>
+                            </td>
+
+                            <!-- Hiệu năng -->
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-2">
+                                    @if (item.ProductPerformances?.Any() == true)
+                                    {
+                                        var perf = item.ProductPerformances.First();
+                                        <div class="text-sm text-gray-700">
+                                            <span class="font-medium">CPU:</span> @perf.CPU
+                                        </div>
+                                        <button onclick="loadDetails(@item.ProductID, 'performance')"
+                                                class="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Chi tiết
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-500 italic">Chưa cập nhật</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <!-- Pin -->
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-2">
+                                    @if (item.ProductBatteries?.Any() == true)
+                                    {
+                                        var battery = item.ProductBatteries.First();
+                                        <div class="text-sm text-gray-700">
+                                            <span class="font-medium">Dung lượng:</span> @battery.BatteryCapacity
+                                        </div>
+                                        <button onclick="loadDetails(@item.ProductID, 'battery')"
+                                                class="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Chi tiết
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-500 italic">Chưa cập nhật</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <!-- Camera -->
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-2">
+                                    @if (item.ProductCameras?.Any() == true)
+                                    {
+                                        var cam = item.ProductCameras.First();
+                                        <div class="text-sm text-gray-700">
+                                            <span class="font-medium">Trước:</span> @cam.FrontCameraSpecs
+                                        </div>
+                                        <button onclick="loadDetails(@item.ProductID, 'camera')"
+                                                class="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Chi tiết
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-500 italic">Chưa cập nhật</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <!-- Tính năng -->
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-2">
+                                    @if (item.ProductSpecialFeatures?.Any() == true)
+                                    {
+                                        var feat = item.ProductSpecialFeatures.First();
+                                        <div class="text-sm text-gray-700">
+                                            <span class="font-medium">@feat.FeatureName:</span> @feat.Description
+                                        </div>
+                                        <button onclick="loadDetails(@item.ProductID, 'features')"
+                                                class="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Chi tiết
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-gray-500 italic">Chưa cập nhật</span>
+                                    }
+                                </div>
+                            </td>
+
+                            <!-- Action buttons -->
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <div class="flex justify-end gap-2">
+                                    <a asp-action="EditPerformance" asp-route-id="@item.ProductID"
+                                       class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
+                                       title="Sửa hiệu năng">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </a>
+                                    <a asp-action="EditBattery" asp-route-id="@item.ProductID"
+                                       class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
+                                       title="Sửa pin">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                    </a>
+                                    <a asp-action="EditCamera" asp-route-id="@item.ProductID"
+                                       class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
+                                       title="Sửa camera">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </a>
+                                    <a asp-action="EditSpecialFeatures" asp-route-id="@item.ProductID"
+                                       class="text-blue-600 hover:text-blue-900 p-1 rounded hover:bg-blue-50"
+                                       title="Sửa tính năng">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-<!-- Thêm Bootstrap modal để hiển thị chi tiết -->
-<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="detailsModalLabel">Chi tiết</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+<!-- Modal -->
+<div class="modal fade fixed top-0 left-0 hidden w-full h-full outline-none overflow-x-hidden overflow-y-auto" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg relative w-auto pointer-events-none">
+        <div class="modal-content border-none shadow-lg relative flex flex-col w-full pointer-events-auto bg-white bg-clip-padding rounded-md outline-none text-current">
+            <div class="modal-header flex flex-shrink-0 items-center justify-between p-4 border-b border-gray-200 rounded-t-md bg-blue-600 text-white">
+                <h5 class="text-xl font-medium leading-normal" id="detailsModalLabel">Chi tiết thông số</h5>
+                <button type="button" class="btn-close box-content w-4 h-4 p-1 text-white border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-white hover:opacity-75 hover:no-underline" data-bs-dismiss="modal" aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body" id="detailsModalBody">
-                <!-- Nội dung sẽ được nạp bằng AJAX -->
+            <div class="modal-body relative p-4" id="detailsModalBody">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-footer flex flex-shrink-0 flex-wrap items-center justify-end p-4 border-t border-gray-200 rounded-b-md">
+                <button type="button" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors" data-bs-dismiss="modal">Đóng</button>
             </div>
         </div>
     </div>
 </div>
+
+
+    <style>
+        #products-table {
+            width: 100% !important;
+        }
+
+            #products-table th {
+                padding-top: 1rem;
+                padding-bottom: 1rem;
+            }
+
+            #products-table td {
+                vertical-align: middle;
+            }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 0.3em 0.8em;
+            border-radius: 0.375rem;
+            border: 1px solid transparent;
+        }
+
+            .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+                background: linear-gradient(to right, #3b82f6, #2563eb);
+                color: white !important;
+                border: 1px solid #2563eb;
+            }
+
+            .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+                background: #f3f4f6;
+                border: 1px solid #d1d5db;
+                color: #111 !important;
+            }
+    </style>
+
+
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" />
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
     <script>
-               function loadDetails(productId, type) {
+        function loadDetails(productId, type) {
             let url = '';
+            let title = '';
+
             switch (type) {
                 case 'performance':
                     url = `/Admin/ProductSpecification/DetailsPerformance/${productId}`;
+                    title = 'Chi tiết hiệu năng';
                     break;
                 case 'battery':
                     url = `/Admin/ProductSpecification/DetailsBattery/${productId}`;
+                    title = 'Chi tiết pin';
                     break;
                 case 'camera':
                     url = `/Admin/ProductSpecification/DetailsCamera/${productId}`;
+                    title = 'Chi tiết camera';
                     break;
                 case 'features':
                     url = `/Admin/ProductSpecification/DetailsFeatures/${productId}`;
+                    title = 'Chi tiết tính năng';
                     break;
             }
+
+            $('#detailsModalLabel').text(title);
 
             $.get(url, function (data) {
                 $('#detailsModalBody').html(data);
                 const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
                 modal.show();
+            }).fail(function() {
+                $('#detailsModalBody').html('<div class="p-4 text-red-500">Lỗi khi tải dữ liệu. Vui lòng thử lại.</div>');
+                const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+                modal.show();
             });
         }
 
-    </script>
-    <script>
         $(document).ready(function () {
-            $('#my-table').DataTable({
+            $('#products-table').DataTable({
                 language: {
                     "lengthMenu": "Hiển thị _MENU_ sản phẩm mỗi trang",
                     "zeroRecords": "Không tìm thấy sản phẩm nào",
@@ -171,6 +293,7 @@
                     "infoEmpty": "Không có sản phẩm nào",
                     "infoFiltered": "(lọc từ _MAX_ sản phẩm)",
                     "search": "Tìm kiếm:",
+                    "searchPlaceholder": "Nhập từ khóa...",
                     "paginate": {
                         "first": "Đầu",
                         "last": "Cuối",
@@ -178,34 +301,19 @@
                         "previous": "Trước"
                     }
                 },
-                paging: true,
-                searching: true,
-                ordering: true,
-                info: true,
                 responsive: true,
-                columnDefs: [
-                    { targets: [0], width: "80px", searchable: false, orderable: true },
-                    { targets: [1], width: "200px" },
-                    { targets: '_all', className: 'align-middle' }
-                ],
-                order: [[0, 'asc']],
+                dom: '<"flex flex-col md:flex-row md:items-center md:justify-between"<"mb-4 md:mb-0"l><"mb-4 md:mb-0"f>><"w-full"rt><"flex flex-col md:flex-row md:items-center md:justify-between"<"mb-4 md:mb-0"i><"mb-4 md:mb-0"p>>',
                 pageLength: 10,
-                lengthMenu: [5, 10, 25, 50]
+                lengthMenu: [5, 10, 25, 50, 100],
+                columnDefs: [
+                    { targets: 0, width: "80px" },
+                    { targets: -1, orderable: false, searchable: false, width: "120px" }
+                ],
+                initComplete: function() {
+                    $('.dataTables_filter input').addClass('border border-gray-300 rounded-md px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500');
+                    $('.dataTables_length select').addClass('border border-gray-300 rounded-md px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500');
+                }
             });
         });
-
-        function toggleContent(id) {
-            const content = document.getElementById(id);
-            const btn = content.nextElementSibling;
-            if (content.classList.contains('max-h-0')) {
-                content.classList.remove('max-h-0');
-                content.classList.add('max-h-[500px]');
-                btn.textContent = 'Thu gọn';
-            } else {
-                content.classList.add('max-h-0');
-                content.classList.remove('max-h-[500px]');
-                btn.textContent = 'Xem thêm';
-            }
-        }
     </script>
 }
