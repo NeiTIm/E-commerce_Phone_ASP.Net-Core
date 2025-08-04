@@ -30,69 +30,126 @@
     <link href="~/css/custom-chat.css" rel="stylesheet" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TTShop</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarContent">
-                    <form class="d-flex search-bar mx-auto my-2 position-relative" method="get" action="@Url.Action("Search", "Home")" id="searchForm">
-                        <input class="form-control" type="search" name="searchTerm" placeholder="Tìm kiếm điện thoại..." aria-label="Search" value="@ViewData["SearchTerm"]" id="searchTerm" oninput="showSuggestions()" onfocus="toggleSuggestions(true)" onblur="setTimeout(() => toggleSuggestions(false), 200)" />
-                        <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
-                        <ul id="suggestions" class="list-group shadow-sm" style="display:none; position: absolute; top: 100%; left: 0; width: 100%; max-height: 250px; overflow-y: auto; background: var(--bg-color); border: 1px solid var(--secondary-bg); z-index: 1050;">
-                            @if (ViewBag.SearchSuggestions != null && ((List<string>)ViewBag.SearchSuggestions).Any())
-                            {
-                                <li class="list-group-item text-center text-muted" style="font-weight: 500;">Lịch sử tìm kiếm</li>
-                                foreach (var suggestion in (List<string>)ViewBag.SearchSuggestions)
+    <header class="site-header">
+        <div class="container">
+            <!-- Top Header với logo, thông tin liên hệ và công cụ tìm kiếm/giỏ hàng -->
+            <div class="header-top">
+                <div class="logo">
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="/media/logo/logo.png" alt="Logo" class="logo-img" />
+                        <span>TTShop</span>
+                    </a>
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>0852.393.831</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>support@ttshop.vn</span>
+                    </div>
+                </div>
+
+                <div class="header-tools">
+                    <form class="search-box" method="get" action="@Url.Action("Search", "Home")" id="searchForm">
+                        <div class="search-wrapper">
+                            <input class="form-control" type="search" name="searchTerm"
+                                   placeholder="Tìm kiếm điện thoại..." aria-label="Search"
+                                   value="@ViewData["SearchTerm"]" id="searchTerm"
+                                   oninput="showSuggestions()"
+                                   onfocus="toggleSuggestions(true)"
+                                   onblur="setTimeout(() => toggleSuggestions(false), 200)" />
+                            <button class="btn btn-search" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <ul id="suggestions" class="suggestions-list">
+                                @if (ViewBag.SearchSuggestions != null && ((List<string>)ViewBag.SearchSuggestions).Any())
                                 {
-                                    <li class="list-group-item list-group-item-action" style="cursor: pointer;" onclick="selectSuggestion('@suggestion')">@suggestion</li>
+                                    <li class="suggestion-header">Lịch sử tìm kiếm</li>
+                                    foreach (var suggestion in (List<string>)ViewBag.SearchSuggestions)
+                                    {
+                                        <li class="suggestion-item" onclick="selectSuggestion('@suggestion')">@suggestion</li>
+                                    }
+                                    <li class="suggestion-clear" onclick="clearSearchHistory()">Xóa lịch sử</li>
                                 }
-                                <li class="list-group-item list-group-item-action text-danger text-center" style="cursor: pointer;" onclick="clearSearchHistory()">Xóa lịch sử</li>
-                            }
-                        </ul>
+                            </ul>
+                        </div>
                     </form>
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-info-circle"></i> Giới thiệu</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="SpinWheel" asp-action="Index"><i class="fas fa-sync-alt"></i> Vòng quay may mắn</a>
-                        </li>
-                        <li class="nav-item position-relative">
-                            <a class="nav-link" asp-area="" asp-controller="UserNotification" asp-action="Index"><i class="fas fa-bell"></i> Thông báo</a>
-                            @if (unreadCount > 0)
-                            {
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger p-2">
-                                    @unreadCount
-                                    <span class="visually-hidden">thông báo chưa đọc</span>
-                                </span>
-                            }
-                        </li>
-                        <li class="nav-item position-relative">
-                            <a class="nav-link" asp-action="Index" asp-controller="Cart">
-                                <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                    <div class="" title="Vòng quay may mắn">
+                        <a asp-action="Index" asp-controller="SpinWheel">
+                            <i class="fa-solid fa-dharmachakra"></i> 
+                        </a>
+                    </div>
+
+                    <div class="tool-icons">
+                        <div class="tool-icon cart-icon" title="Giỏ hàng">
+                            <a asp-action="Index" asp-controller="Cart">
+                                <i class="fas fa-shopping-cart"></i>
                                 @if (ViewBag.CartItemCount != null && (int)ViewBag.CartItemCount > 0)
                                 {
                                     <span class="badge">@ViewBag.CartItemCount</span>
                                 }
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-action="UserFavorites" asp-controller="Favorite"><i class="fas fa-heart"></i> Yêu thích</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-action="Index" asp-controller="Compare"><i class="fas fa-balance-scale"></i> So sánh</a>
-                        </li>
-                        <partial name="_LoginPartial.cshtml" />
-                        <li class="nav-item">
-                            <span class="nav-link theme-toggle" onclick="toggleTheme()"><i class="fas fa-adjust"></i></span>
-                        </li>
-                    </ul>
+                        </div>
+
+                        <div class="tool-icon notification-icon" title="Thông báo">
+                            <a asp-controller="UserNotification" asp-action="Index">
+                                <i class="fas fa-bell"></i>
+                                @if (unreadCount > 0)
+                                {
+                                    <span class="badge">@unreadCount</span>
+                                }
+                            </a>
+                        </div>
+
+                        <div class="tool-icon favorite-icon" title="Yêu thích">
+                            <a asp-action="UserFavorites" asp-controller="Favorite">
+                                <i class="fas fa-heart"></i>
+                            </a>
+                        </div>
+
+                        <div class="tool-icon compare-icon" title="So sánh">
+                            <a asp-action="Index" asp-controller="Compare">
+                                <i class="fas fa-balance-scale"></i>
+                            </a>
+                        </div>
+                     
+                        <div class="tool-icon theme-toggle" title="Đổi giao diện" onclick="toggleTheme()">
+                            <i class="fas fa-adjust"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </nav>
+
+            <!-- Main Navigation -->
+            <nav class="main-navigation">
+                <div class="container">
+                        <ul class="nav-menu">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="1">iPhone</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="2">Samsung</a>
+                            </li>
+                         
+                           
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Discounted">Khuyến mãi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Contact">Liên hệ</a>
+                            </li>
+                        </ul>
+                        <div class="user-section">
+                            <partial name="_LoginPartial.cshtml" />
+                        </div>
+                </div>
+            </nav>
     </header>
     <div class="container main-content">
         <main role="main" class="pb-3">

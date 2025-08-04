@@ -25,13 +25,133 @@
         transform: translateX(-50%);
     }
 
+/* ========== SIDEBAR FILTER STYLES ========== */
 .sidebar {
-    background: #fff;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+   
+    position: sticky;
     top: 20px;
-    z-index: 1; /* Đảm bảo Sidebar có z-index thấp hơn Mega Menu */
+}
+
+    .sidebar label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+        
+        display: block;
+    }
+
+    .sidebar .form-check {
+        padding-left: 0;
+        margin-bottom: 0.75rem;
+    }
+
+    .sidebar .form-check-input {
+        width: 1.2em;
+        height: 1.2em;
+        margin-top: 0.2em;
+        margin-right: 0.8rem;
+        border: 2px solid #cbd5e0;
+        transition: all 0.2s ease;
+    }
+
+        .sidebar .form-check-input:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+
+        .sidebar .form-check-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.25);
+        }
+
+    .sidebar .form-check-label {
+        cursor: pointer;
+        color: #4a5568;
+        transition: color 0.2s ease;
+    }
+
+    .sidebar .form-check:hover .form-check-label {
+        color: #2d3748;
+    }
+
+    /* Price range inputs */
+    .sidebar .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+        .sidebar .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.1);
+        }
+
+    /* Filter button */
+    .sidebar .btn-primary {
+        background-color: #4f46e5;
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .sidebar .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .sidebar .btn-primary i {
+            margin-right: 8px;
+        }
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        margin-bottom: 1.5rem;
+    }
+
+        .sidebar .row {
+            flex-direction: column;
+        }
+
+        .sidebar .col {
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+            .sidebar .col:last-child {
+                margin-bottom: 0;
+            }
+}
+
+/* Animation for checkboxes */
+@keyframes checkAnim {
+    0% {
+        transform: scale(0.8);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.sidebar .form-check-input:checked {
+    animation: checkAnim 0.3s ease;
 }
 /* Áp dụng màu đen cho nav-link chỉ trong dropdown này và thêm !important */
 #productsDropdown {

@@ -70,7 +70,6 @@
         <div class="mega-menu dropdown-menu" aria-labelledby="productsDropdown">
             <div class="row">
                 <div class="col-md-3">
-
                     @Html.Partial("_BrandPartial") 
                 </div>
                 <div class="col-md-3">
@@ -103,7 +102,7 @@
     <!-- Main Layout -->
     <div class="row mt-3">
         <!-- Sidebar -->
-        <div class="col-lg-3 col-md-4">
+        <div  class="col-lg-3 col-md-4" >
         @*     <div class="sidebar sticky-top">
                 @Html.Partial("_SidebarPartial")
             </div> *@
@@ -266,7 +265,8 @@
                 {
                     @if (ViewBag.PersonalizedProducts != null && ViewBag.PersonalizedProducts.Count > 0)
                     {
-                        <h3 class="mt-4 mb-3"><i class="fas fa-brain text-info"></i> Khám phá thế giới điện thoại dành cho bạn</h3>
+                        <h3 class="mt-4 mb-3 text-center">Khám phá thế giới điện thoại dành cho bạn</h3>
+
                         <div class="row g-4">
                             @foreach (var item in ViewBag.PersonalizedProducts)
                             {
@@ -308,7 +308,9 @@
                                                     <strong>@item.Price.ToString("#,##0 VNĐ")</strong>
                                                 }
                                             </p>
-
+                                            <div class="single-rating">
+                                                <span class="stars">@item.StarRatingDisplay</span>
+                                            </div>
                                             <p class="product-meta">Danh mục: @item.Category?.Name</p>
                                             <p class="product-meta">Thương hiệu: @item.Brand?.Name</p>
 
@@ -324,13 +326,13 @@
                                                     <i class="fas fa-times-circle"></i> Hết hàng
                                                 </button>
                                             }
-                                            <form asp-action="AddToCompare" asp-controller="Compare" method="post">
+                                          @*   <form asp-action="AddToCompare" asp-controller="Compare" method="post">
                                                 <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
                                                 <input type="hidden" name="productId" value="@item.ProductID" />
                                                 <button type="submit" class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
                                                     <i class="fas fa-exchange-alt"></i>
                                                 </button>
-                                            </form>
+                                            </form> *@
                                             @if (User.Identity?.IsAuthenticated ?? false)
                                             {
                                                 <div class="product-actions">
