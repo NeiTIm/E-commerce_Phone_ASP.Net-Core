@@ -1,0 +1,41 @@
+﻿@model IEnumerable<WebBanHang_KhoaLuan.Models.WhyChooseUsModel>
+@{
+    ViewData["Title"] = "Quản lý Tại sao chọn chúng tôi";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Thêm mới</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Section Title</th>
+            <th>Icon</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.SectionTitle</td>
+                <td><i class="@item.IconClass"></i> @item.IconClass</td>
+                <td>@item.Title</td>
+                <td>@item.Description</td>
+                <td>
+                    <a class="btn btn-warning btn-sm" asp-action="Edit" asp-route-id="@item.Id">Sửa</a>
+
+                    <form asp-action="DeleteConfirmed" asp-route-id="@item.Id" method="post" style="display:inline;"
+                          onsubmit="return confirm('Bạn có chắc muốn xóa mục này?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

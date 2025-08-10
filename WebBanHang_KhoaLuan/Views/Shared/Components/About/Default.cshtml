@@ -1,0 +1,24 @@
+﻿@model WebBanHang_KhoaLuan.Models.StoreInfoModel
+
+<!-- About Section -->
+<section class="about">
+    <div class="container">
+        <h2 class="section-title">@Model.Title</h2>
+        <div class="about-content">
+            <p>@Model.Description</p>
+        </div>
+
+        <div class="features">
+            @foreach (var item in Model.Commitments.OrderBy(c => c.DisplayOrder))
+            {
+                <div class="feature">
+                    <div class="feature-icon">
+                        <i class="@item.Icon"></i>
+                    </div>
+                    <h3>@item.Title</h3>
+                    <p>@item.Detail</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,88 @@
+﻿@model StoreInfoModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa thông tin cửa hàng";
+}
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title">Chỉnh sửa thông tin cửa hàng</h3>
+        <a asp-action="CreateCommitment" asp-route-storeInfoId="@Model.Id" class="btn btn-success">Thêm cam kết</a>
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Ngày tạo:</label>
+                <p class="form-control-static">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+            <div class="form-group">
+                <label>Ngày cập nhật:</label>
+                <p class="form-control-static">@Model.UpdatedDate?.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Lưu thay đổi" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </form>
+
+        <hr />
+
+        <h4>Danh sách cam kết</h4>
+        @if (Model.Commitments != null && Model.Commitments.Any())
+        {
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Icon</th>
+                        <th>Tiêu đề</th>
+                        <th>Chi tiết</th>
+                        <th>Thứ tự hiển thị</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var commitment in Model.Commitments.OrderBy(c => c.DisplayOrder))
+                    {
+                        <tr>
+                            <td>@commitment.DisplayOrder</td>
+                            <td><i class="@commitment.Icon"></i></td>
+                            <td>@commitment.Title</td>
+                            <td>@commitment.Detail</td>
+                            <td>@commitment.DisplayOrder</td>
+                            <td>
+                                <a asp-action="EditCommitment" asp-route-id="@commitment.Id" class="btn btn-sm btn-warning">Sửa</a>
+                                <a asp-action="DeleteCommitment" asp-route-id="@commitment.Id" class="btn btn-sm btn-danger">Xóa</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p class="text-muted">Chưa có cam kết nào</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

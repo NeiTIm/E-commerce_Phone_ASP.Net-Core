@@ -1,0 +1,47 @@
+﻿@using WebBanHang_KhoaLuan.Models.Reponsitory.Components
+@model IEnumerable<TestimonialViewModel>
+
+<section class="testimonials">
+    <div class="container">
+        <h2 class="section-title">Khách Hàng Nói Về Chúng Tôi</h2>
+        <div class="testimonial-grid">
+            @foreach (var t in Model.OrderByDescending(x => x.Rating)) 
+            {
+                <div class="testimonial">
+                    <div class="testimonial-content">
+                        <p>"@t.Comment"</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <!-- Sử dụng DisplayAvatar để tự động fallback ảnh mặc định -->
+                            <img src="@t.DisplayAvatar"
+                                 alt="@t.GuestName"
+                                 class="rounded-circle"
+                                 onerror="this.src='/images/profile-pictures/default-avatar.png'" />
+                        </div>
+                        <div class="author-info">
+                            <h4>@t.GuestName</h4>
+                            <div class="author-rating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= t.Rating)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    else if (i - t.Rating == 0.5)
+                                    {
+                                        <i class="fas fa-star-half-alt"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

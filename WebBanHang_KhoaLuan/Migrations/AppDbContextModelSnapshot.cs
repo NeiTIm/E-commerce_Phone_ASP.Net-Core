@@ -577,6 +577,9 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
                     b.Property<bool?>("IsVerifiedPurchase")
                         .HasColumnType("bit");
 
@@ -601,6 +604,37 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("Comments");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.CommitmentModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Detail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("StoreInfoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreInfoId");
+
+                    b.ToTable("Commitments");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.CompareModel", b =>
@@ -1572,6 +1606,31 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("Sliders");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.StoreInfoModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StoreInfos");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.SupplierModel", b =>
                 {
                     b.Property<int>("SupplierID")
@@ -1723,6 +1782,35 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.HasKey("VoucherID");
 
                     b.ToTable("Vouchers");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.WhyChooseUsModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IconClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SectionTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WhyChooseUs");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1926,6 +2014,17 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("ReplyToComment");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.CommitmentModel", b =>
+                {
+                    b.HasOne("WebBanHang_KhoaLuan.Models.StoreInfoModel", "StoreInfo")
+                        .WithMany("Commitments")
+                        .HasForeignKey("StoreInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StoreInfo");
                 });
 
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.CompareModel", b =>
@@ -2340,6 +2439,11 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.Navigation("ProductImages");
 
                     b.Navigation("VariantImages");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.StoreInfoModel", b =>
+                {
+                    b.Navigation("Commitments");
                 });
 #pragma warning restore 612, 618
         }

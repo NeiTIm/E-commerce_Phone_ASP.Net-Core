@@ -1,0 +1,23 @@
+﻿@model IEnumerable<WhyChooseUsModel>
+
+@{
+    var sectionTitle = Model.FirstOrDefault()?.SectionTitle ?? "TẠI SAO CHỌN TTShop?";
+}
+
+<section class="why-choose-us">
+    <div class="container">
+        <h2 class="section-title text-center">@sectionTitle</h2>
+        <div class="reasons d-flex justify-content-center">
+            @foreach (var item in Model)
+            {
+                <div class="reason text-center">
+                    <div class="reason-icon">
+                        <i class="@item.IconClass"></i>
+                    </div>
+                    <h3>@item.Title</h3>
+                    <p>@item.Description</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>

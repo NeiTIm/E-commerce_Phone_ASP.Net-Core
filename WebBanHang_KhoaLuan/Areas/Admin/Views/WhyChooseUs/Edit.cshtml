@@ -1,0 +1,28 @@
+﻿@model WebBanHang_KhoaLuan.Models.WhyChooseUsModel
+@{
+    ViewData["Title"] = "Sửa - Tại sao chọn chúng tôi";
+}   
+
+<h2>Sửa mục</h2>
+
+<form asp-action="Edit" method="post">
+    <div class="mb-3">
+        <label>SectionTitle</label>
+        <input asp-for="SectionTitle" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>IconClass</label>
+        <input asp-for="IconClass" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>Title</label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label>Description</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

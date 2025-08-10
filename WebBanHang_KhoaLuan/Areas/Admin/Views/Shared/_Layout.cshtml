@@ -89,7 +89,25 @@
                     <i class="fas fa-comment-dots"></i>
                     <span>Feedback</span>
                 </a>
-
+                <li class="nav-item">
+                    <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#settingsSubmenu" role="button" aria-expanded="false" aria-controls="settingsSubmenu">
+                        <span><i class="fas fa-cogs"></i> Cài đặt</span>
+                        <i class="fas fa-chevron-down small"></i>
+                    </a>
+                    <ul class="collapse list-unstyled ps-3" id="settingsSubmenu">
+                        <li><a class="nav-link" asp-area="Admin" asp-controller="StoreInfo" asp-action="Index"><i class="fas fa-store"></i> Thông tin cửa hàng</a></li>
+                        <li><a class="nav-link" asp-area="Admin" asp-controller="WhyChooseUs" asp-action="Index"><i class="fas fa-thumbs-up"></i> Tại sao chọn chúng tôi</a></li>
+                      
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="Testimonials" asp-action="Index">
+                        <i class="fas fa-handshake"></i> Quản lý Bình luận Nổi bật
+                    </a>
+                </li>
+                <li><a class="nav-link" asp-area="Admin" asp-controller="Banner" asp-action="Index"><i class="fas fa-images"></i> Quản lý banner</a></li>
+                <li><a class="nav-link" asp-area="Admin" asp-controller="Footer" asp-action="Index"><i class="fas fa-border-none"></i> Quản lý footer</a></li>
+                
             }
 
             @* Nhân viên chỉ xem được Đơn hàng *@
@@ -126,23 +144,24 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2025 TTD Website. All rights reserved. | <a href="mailto:support@ttdwebsite.com">Liên hệ hỗ trợ</a></p>
+        <p>&copy; 2025 TT Website. All rights reserved. | <a href="mailto:support@ttdwebsite.com">Liên hệ hỗ trợ</a></p>
     </footer>
 
     <!-- JS Libraries -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.2/dist/sweetalert2.all.min.js"></script>
-    <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/dataTables.buttons.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.print.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
+    <!-- Bootstrap Bundle (đã bao gồm Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.2/dist/sweetalert2.all.min.js"></script>
+
+    <!-- Các thư viện khác -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
     <!-- Custom JS -->

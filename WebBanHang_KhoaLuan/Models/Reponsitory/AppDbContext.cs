@@ -61,5 +61,9 @@ namespace WebBanHang_KhoaLuan.Models.Reponsitory
         //
         public DbSet<VnPayModel> VnPayInfos { get; set; } // thông tin thanh toán VnPay
         public DbSet<MomoInfoModel> MomoInfos { get; set; } // thông tin thanh toán Momo
+
+        public DbSet<StoreInfoModel> StoreInfos { get; set; }
+        public DbSet<CommitmentModel> Commitments { get; set; }
+        public DbSet<WhyChooseUsModel> WhyChooseUs { get; set; } // Lý do chọn chúng tôi
     }
 }

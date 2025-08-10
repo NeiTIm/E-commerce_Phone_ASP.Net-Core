@@ -12,6 +12,7 @@ using WebBanHang_KhoaLuan.Service.VnPay;
 using System.Net;
 using WebBanHang_KhoaLuan.Service.Momo;
 using WebBanHang_KhoaLuan.Models.Momo;
+using WebBanHang_KhoaLuan.Migrations;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
@@ -265,7 +266,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                     "Momo" => $"Momo - {orderId}",
                     _ => $"COD"
                 },
-
+                UserId = userInfo.User?.Id,
                 Status = 1,
                 CreatedDate = DateTime.Now,
                 TotalAmount = totals.TotalAmount,

@@ -22,37 +22,10 @@
         </div>
     </div>
     <!-- About Section -->
-    <section class="about">
-        <div class="container">
-            <h2 class="section-title">Về TTShop</h2>
-            <div class="about-content">
-                <p>TTShop là địa chỉ uy tín hàng đầu trong lĩnh vực bán lẻ điện thoại di động với hơn 10 năm kinh nghiệm. Chúng tôi cam kết mang đến cho khách hàng những sản phẩm chính hãng với giá tốt nhất thị trường.</p>
-            </div>
-            <div class="features">
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="fas fa-check-circle"></i>
-                    </div>
-                    <h3>Hàng Chính Hãng</h3>
-                    <p>100% sản phẩm được bảo hành chính hãng từ 12-24 tháng</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="fas fa-tag"></i>
-                    </div>
-                    <h3>Giá Tốt Nhất</h3>
-                    <p>Hoàn tiền 200% nếu phát hiện giá cao hơn nơi khác</p>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">
-                        <i class="fas fa-truck"></i>
-                    </div>
-                    <h3>Giao Hàng Nhanh</h3>
-                    <p>Miễn phí vận chuyển toàn quốc với đơn hàng từ 3 triệu</p>
-                </div>
-            </div>
-        </div>
-    </section>
+    @await Component.InvokeAsync("About")
+
+
+ 
     <!-- Best Sellers -->
     <div class="row mb-3">
         <div class="col-12">
@@ -371,40 +344,13 @@
             </div>
 
         </div>
-        <!-- Why Choose Us -->
-        <section class="why-choose-us">
-            <div class="container">
-                <h2 class="section-title">Tại Sao Chọn TTShop?</h2>
-                <div class="reasons">
-                    <!-- Reason 1 -->
-                    <div class="reason">
-                        <div class="reason-icon">
-                            <i class="fas fa-exchange-alt"></i>
-                        </div>
-                        <h3>Đổi Trả Dễ Dàng</h3>
-                        <p>Đổi trả trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất</p>
-                    </div>
-                    <!-- Reason 2 -->
-                    <div class="reason">
-                        <div class="reason-icon">
-                            <i class="fas fa-headset"></i>
-                        </div>
-                        <h3>Hỗ Trợ 24/7</h3>
-                        <p>Đội ngũ CSKH luôn sẵn sàng hỗ trợ qua Hotline, Zalo, Facebook</p>
-                    </div>
-                    <!-- Reason 3 -->
-                    <div class="reason">
-                        <div class="reason-icon">
-                            <i class="fas fa-store"></i>
-                        </div>
-                        <h3>Showroom Trải Nghiệm</h3>
-                        <p>Hệ thống showroom tại Hà Nội, TP.HCM để khách hàng trải nghiệm sản phẩm</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+         <!-- Why Choose Us -->
+        @await Component.InvokeAsync("WhyChooseUs")
+       
         <!-- Testimonials -->
-        <section class="testimonials">
+        @await Component.InvokeAsync("Testimonials", new { top = 3 })
+
+      @*   <section class="testimonials">
             <div class="container">
                 <h2 class="section-title">Khách Hàng Nói Về Chúng Tôi</h2>
                 <div class="testimonial-grid">
@@ -473,7 +419,7 @@
                     </div>
                 </div>
             </div>
-        </section>
+        </section> *@
     </div>
 </div>
 

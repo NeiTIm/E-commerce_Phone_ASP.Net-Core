@@ -37,12 +37,12 @@
                     Đăng nhập bằng Google
                 </a>
             </div>
-            <!-- Google Login Button -->
+           @*  <!-- Google Login Button -->
             <div class="text-center mb-3">
                 <a class="btn btn-danger w-100" href="@Url.Action("", "Account", new { provider = "Facebook", returnUrl = ViewData["ReturnUrl"] })">
                     Đăng nhập bằng Facebook
                 </a>
-            </div>
+            </div> *@
             <!-- Submit Button -->
             <input type="submit" value="Đăng nhập" class="btn btn-success w-100 p-2"/>
             <p class="text-center mt-2">
@@ -54,6 +54,8 @@
         </form>
     </div>
 </div>
+
+
 
 <!-- Thêm script kiểm tra lỗi trên client -->
 @section Scripts {

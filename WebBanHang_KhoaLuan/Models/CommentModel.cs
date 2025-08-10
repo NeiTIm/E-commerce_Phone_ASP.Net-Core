@@ -40,6 +40,8 @@ namespace WebBanHang_KhoaLuan.Models
         public DateTime CreatedDate { get; set; }
         public DateTime? UpdatedDate { get; set; }
 
+        public bool IsFeatured { get; set; } = false; // Mặc định không hiển thị
+
         //logic nghiệp vụ Tất cả mọi người đều có thể bình luận, nếu khách chưa đăng nhập thì sẽ lưu tên khách hàng vào GuestName,
         //khách hàng đã mua hàng thì  IsVerifiedPurchase= true=>xử lý tăng sự tin cậy của bình luận
         // mọi người có thể upload hình ảnh bình luận
@@ -47,6 +49,6 @@ namespace WebBanHang_KhoaLuan.Models
         // Mọi người có thể sửa bình luận của mình
         // Mọi người có thể xóa bình luận của mình, nhưng không thể xóa bình luận của người khác
         // Employee có thể xóa bình luận của người dùng
-        
+
     }
 }
