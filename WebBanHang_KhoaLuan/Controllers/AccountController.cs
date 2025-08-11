@@ -75,6 +75,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                     Email = model.Email,
                     UserName = model.Name,
                     PhoneNumber = model.PhoneNumber,
+                    CreatedDate = DateTime.Now,
                 };
 
                 var result = await _userManager.CreateAsync(users, model.Password);
@@ -257,7 +258,11 @@ namespace WebBanHang_KhoaLuan.Controllers
                             return RedirectToAction("Index", "Home");
                         }else if (roles.Contains("Employee"))
                         {
-                            return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                            return RedirectToAction("Index", "Order", new { area = "Admin" });
+                        }
+                        else if (roles.Contains("Support"))
+                        {
+                            return RedirectToAction("Index", "SupportChat", new { area = "Admin" });
                         }
                         else
                         {

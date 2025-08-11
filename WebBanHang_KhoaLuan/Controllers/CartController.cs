@@ -24,6 +24,39 @@ namespace WebBanHang_KhoaLuan.Controllers
             _dataContext = _context;
         }
 
+        [HttpGet]
+        public IActionResult GetMiniCart()
+        {
+            var cartItems = HttpContext.Session.GetJson<List<CartItemModel>>("Cart") ?? new List<CartItemModel>();
+
+            var total = cartItems.Sum(x => x.Quantity * x.Price - x.Discount);
+            var count = cartItems.Sum(x => x.Quantity);
+
+            var items = cartItems.Select(x => new
+            {
+                productId = x.ProductId,
+                variantId = x.VariantId,
+                name = x.ProductName,
+                quantity = x.Quantity,
+                price = x.Price,
+                discount = x.Discount,
+                image = x.Image // nếu bạn lưu link ảnh trong model
+            }).ToList();
+
+            return Json(new
+            {
+                count,
+                total,
+                items
+            });
+        }
+
+
+
+
+
+
+
         // Hiển thị trang giỏ hàng, bao gồm thông tin sản phẩm, voucher, và chi phí vận chuyển
         public async Task<IActionResult> Index()
         {

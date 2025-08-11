@@ -17,11 +17,31 @@
                 <input asp-for="Email" class="form-control" placeholder="Nhập email" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            <div class="mb-3">
+            <div class="mb-3 position-relative">
                 <label for="Password">Password</label>
-                <input asp-for="Password" class="form-control" placeholder="Nhập Password" />
+                <input asp-for="Password" type="password" class="form-control" placeholder="Nhập Password" id="passwordInput" />
                 <span asp-validation-for="Password" class="text-danger"></span>
+                <button type="button" class="btn btn-outline-secondary position-absolute end-0 top-50 translate-middle-y" style="right: 10px; border: none; background: none;" onclick="togglePassword()">
+                    <i class="fa fa-eye"></i>
+                </button>
             </div>
+
+            <script>
+                function togglePassword() {
+                    const passwordInput = document.getElementById('passwordInput');
+                    const icon = document.querySelector('#passwordInput + button i');
+
+                    if (passwordInput.type === 'password') {
+                        passwordInput.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        passwordInput.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                }
+            </script>
             <div class="float-end">
                 <a asp-controller="Account" asp-action="VerifyEmail" class="text-decoration-none" >Quên mật khẩu?</a>
             </div>

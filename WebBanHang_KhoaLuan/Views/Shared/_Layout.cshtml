@@ -130,13 +130,15 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
                             </li>
-                            <li class="nav-item">
+                      @*       <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="1">iPhone</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="2">Samsung</a>
-                            </li>
-                         
+                            </li> *@
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="NewProducts">Mới</a>
+                        </li>
                            
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Discounted">Khuyến mãi</a>
@@ -175,7 +177,9 @@
     <footer class="footer">
         <div class="container py-5">
             <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
+                @await Component.InvokeAsync("FooterInfo")
+
+              @*   <div class="col-lg-4 col-md-6">
                     <div class="footer-brand d-flex align-items-center mb-3">
                         <svg class="brand-icon me-2" width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="currentColor" />
@@ -206,7 +210,7 @@
                             </li>
                         </ul>
                     </div>
-                </div>
+                </div> *@
                 <div class="col-lg-2 col-md-6">
                     <h5 class="footer-title">Mua sắm</h5>
                     <ul class="footer-links">
@@ -221,7 +225,8 @@
                     <h5 class="footer-title">Chính sách</h5>
                     <ul class="footer-links">
                         <li><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="fas fa-angle-right me-2"></i>Bảo mật thông tin</a></li>
-                        <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách bảo hành</a></li>
+                        <li><a href="@Url.Action("MyWarranties", "Warranty")"><i class="fas fa-angle-right me-2"></i>Chính sách bảo hành</a></li>
+                       
                         <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách đổi trả</a></li>
                         <li><a href="#"><i class="fas fa-angle-right me-2"></i>Chính sách vận chuyển</a></li>
                         <li><a href="#"><i class="fas fa-angle-right me-2"></i>Điều khoản dịch vụ</a></li>
@@ -324,6 +329,33 @@
                 </div>
             </div>
         </div>
+
+
+        <!-- Mini Cart Container -->
+        <div id="mini-cart-container" class="mini-cart-container">
+            <div class="mini-cart-header">
+                <h4>Giỏ hàng của bạn (<span id="mini-cart-count">0</span>)</h4>
+                <button id="close-mini-cart">&times;</button>
+            </div>
+            <div id="mini-cart-items" class="mini-cart-items">
+                <!-- Các sản phẩm sẽ được thêm vào đây bằng JavaScript -->
+            </div>
+            <div class="mini-cart-footer">
+                <div class="mini-cart-total">
+                    <span>Tổng tiền:</span>
+                    <span id="mini-cart-total">0 VNĐ</span>
+                </div>
+                <a href="@Url.Action("Index", "Cart")" class="btn-view-cart">Xem giỏ hàng</a>
+                <a href="@Url.Action("Index", "Checkout")" class="btn-checkout">Thanh toán</a>
+            </div>
+        </div>
+
+        <!-- Mini Cart Trigger Button -->
+        <div id="mini-cart-trigger" class="mini-cart-trigger">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="mini-cart-badge" class="mini-cart-badge">0</span>
+        </div>
+
     </footer>
     <a href="#" class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></a>
     <audio id="notificationSound" src="/sounds/notification.mp3" preload="auto"></audio>
@@ -527,6 +559,42 @@
             }
         });
     </script>
+
+    <script>
+        document.getElementById('mini-cart-trigger').addEventListener('click', function () {
+            fetch('/Cart/GetMiniCart')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('mini-cart-count').textContent = data.count;
+                    document.getElementById('mini-cart-badge').textContent = data.count;
+                    document.getElementById('mini-cart-total').textContent = data.total.toLocaleString() + ' VNĐ';
+
+                    const container = document.getElementById('mini-cart-items');
+                    container.innerHTML = '';
+
+                    data.items.forEach(item => {
+                        container.innerHTML += `
+                            <div class="mini-cart-item">
+                                <img src="${item.image}" alt="${item.name}" class="mini-cart-img">
+                                <div class="mini-cart-info">
+                                    <h5>${item.name}</h5>
+                                    <p>${item.quantity} x ${item.price.toLocaleString()} VNĐ</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    document.getElementById('mini-cart-container').classList.add('open');
+                });
+        });
+
+        document.getElementById('close-mini-cart').addEventListener('click', function () {
+            document.getElementById('mini-cart-container').classList.remove('open');
+        });
+    </script>
+
+  
+
     <script src="~/js/search.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
     <df-messenger intent="WELCOME"

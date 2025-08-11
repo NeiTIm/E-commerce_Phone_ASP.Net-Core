@@ -72,6 +72,73 @@ namespace WebBanHang_KhoaLuan.Controllers
             double averageRating = ratings.Average(r => r.Rating);
             return Math.Round(averageRating, 1); // Làm tròn đến 1 chữ số thập phân
         }
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> AddRating(int productId, int rating)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        TempData["error"] = "Dữ liệu không hợp lệ.";
+        //        return RedirectToAction("Details", new { id = productId });
+        //    }
+
+        //    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        //    if (string.IsNullOrEmpty(userId))
+        //    {
+        //        TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
+        //        return RedirectToAction("Login", "Account");
+        //    }
+
+        //    // Kiểm tra người dùng tồn tại
+        //    var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
+        //    if (!userExists)
+        //    {
+        //        TempData["error"] = "Người dùng không hợp lệ.";
+        //        return RedirectToAction("Index", "Home");
+        //    }
+
+        //    // ✅ Chỉ cho phép khi đã mua và đơn đã giao thành công (Status = 3)
+        //    var isVerifiedPurchase = await _dataContext.Orders
+        //        .AnyAsync(o => o.UserId == userId
+        //                    && o.OrderDetails.Any(od => od.ProductId == productId)
+        //                    && o.Status == 3);
+
+        //    if (!isVerifiedPurchase)
+        //    {
+        //        TempData["error"] = "Bạn chỉ có thể đánh giá sản phẩm sau khi đã mua và nhận hàng.";
+        //        return RedirectToAction("Details", new { id = productId });
+        //    }
+
+        //    // Kiểm tra đã có đánh giá chưa
+        //    var existingRating = await _dataContext.Ratings
+        //        .FirstOrDefaultAsync(r => r.ProductID == productId && r.UserID == userId);
+
+        //    if (existingRating != null)
+        //    {
+        //        existingRating.Rating = rating;
+        //        existingRating.IsVerifiedPurchase = true;
+        //        existingRating.UpdatedDate = DateTime.Now;
+        //        _dataContext.Ratings.Update(existingRating);
+        //        TempData["success"] = "Cập nhật đánh giá sao thành công.";
+        //    }
+        //    else
+        //    {
+        //        var newRating = new RatingModel
+        //        {
+        //            ProductID = productId,
+        //            UserID = userId,
+        //            Rating = rating,
+        //            IsVerifiedPurchase = true,
+        //            CreatedDate = DateTime.Now
+        //        };
+        //        _dataContext.Ratings.Add(newRating);
+        //        TempData["success"] = "Thêm đánh giá sao thành công.";
+        //    }
+
+        //    await _dataContext.SaveChangesAsync();
+        //    return RedirectToAction("Details", new { id = productId });
+        //}
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddRating(int productId, int rating)

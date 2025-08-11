@@ -1,0 +1,120 @@
+﻿@model WebBanHang_KhoaLuan.Models.NotificationModel
+
+@{
+    ViewData["Title"] = "Chi tiết thông báo";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-bell-fill me-2"></i>@Model.Title</h4>
+        </div>
+
+        <div class="card-body">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div class="text-center mb-4">
+                    <img src="@Model.ImageUrl" alt="Ảnh thông báo" class="img-fluid rounded shadow-sm" style="max-height:300px;" />
+                </div>
+            }
+
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <strong>Nội dung:</strong>
+                    <div class="mt-1">@Model.Message</div>
+                </li>
+
+                @if (!string.IsNullOrEmpty(Model.Link))
+                {
+                    <li class="list-group-item">
+                        <strong>Liên kết:</strong>
+                        <a href="@Model.Link" target="_blank" class="ms-1 text-decoration-none">
+                            @Model.Link <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                    </li>
+                }
+
+                <li class="list-group-item">
+                    <strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                </li>
+
+                @if (Model.ExpiredAt.HasValue)
+                {
+                    <li class="list-group-item">
+                        <strong>Ngày hết hạn:</strong> @Model.ExpiredAt.Value.ToString("dd/MM/yyyy HH:mm")
+                    </li>
+                }
+
+                <li class="list-group-item">
+                    <strong>Loại thông báo:</strong>
+                    <span class="badge bg-info text-dark">@Model.Type</span>
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Gửi cho khách đã đăng nhập:</strong>
+                    <span class="badge @(Model.SentToAuthenticated ? "bg-success" : "bg-secondary")">
+                        @(Model.SentToAuthenticated ? "Có" : "Không")
+                    </span>
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Gửi cho khách chưa đăng nhập:</strong>
+                    <span class="badge @(Model.SentToUnauthenticated ? "bg-success" : "bg-secondary")">
+                        @(Model.SentToUnauthenticated ? "Có" : "Không")
+                    </span>
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Thông báo cá nhân:</strong>
+                    <span class="badge @(Model.IsPersonal ? "bg-warning text-dark" : "bg-secondary")">
+                        @(Model.IsPersonal ? "Có" : "Không")
+                    </span>
+                </li>
+
+                @if (Model.IsPersonal && !string.IsNullOrEmpty(Model.TargetUserId))
+                {
+                    <li class="list-group-item">
+                        <strong>Người nhận:</strong>
+                        @if (ViewBag.TargetUserName != null)
+                        {
+                            <span>@ViewBag.TargetUserName</span>
+                            <small class="text-muted">(ID: @Model.TargetUserId)</small>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Không tìm thấy người nhận</span>
+                        }
+                    </li>
+                }
+
+
+                @if (!string.IsNullOrEmpty(Model.TargetGroup))
+                {
+                    <li class="list-group-item">
+                        <strong>Nhóm người nhận:</strong> @Model.TargetGroup
+                    </li>
+                }
+
+                @if (Model.ScheduledAt.HasValue)
+                {
+                    <li class="list-group-item">
+                        <strong>Thời gian gửi:</strong> @Model.ScheduledAt.Value.ToString("dd/MM/yyyy HH:mm")
+                    </li>
+                }
+
+                <li class="list-group-item">
+                    <strong>Trạng thái gửi:</strong>
+                    <span class="badge @(Model.IsSent.HasValue && Model.IsSent.Value ? "bg-success" : "bg-danger")">
+                        @(Model.IsSent.HasValue && Model.IsSent.Value ? "Đã gửi" : "Chưa gửi")
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+</div>

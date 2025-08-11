@@ -33,7 +33,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Sales\" />
     <Folder Include="Models\Data\" />
     <Folder Include="wwwroot\media\comments\" />
     <Folder Include="wwwroot\media\notification\" />

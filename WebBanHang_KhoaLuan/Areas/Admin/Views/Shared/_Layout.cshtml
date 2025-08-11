@@ -84,7 +84,7 @@
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Warranty" asp-action="Index"><i class="fas fa-shield-alt"></i> Bảo hành</a></li>
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="SupportChat" asp-action="Index"><i class="fas fa-comments"></i> Chat</a></li>
                 <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Notification" asp-action="Index"><i class="fas fa-bell"></i> Thông báo</a></li>
-                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="fas fa-images"></i> Slider</a></li>
+              @*   <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="fas fa-images"></i> Slider</a></li> *@
                 <a class="nav-link d-flex align-items-center gap-2" asp-area="Admin" asp-controller="Feedback" asp-action="Index">
                     <i class="fas fa-comment-dots"></i>
                     <span>Feedback</span>
@@ -97,15 +97,15 @@
                     <ul class="collapse list-unstyled ps-3" id="settingsSubmenu">
                         <li><a class="nav-link" asp-area="Admin" asp-controller="StoreInfo" asp-action="Index"><i class="fas fa-store"></i> Thông tin cửa hàng</a></li>
                         <li><a class="nav-link" asp-area="Admin" asp-controller="WhyChooseUs" asp-action="Index"><i class="fas fa-thumbs-up"></i> Tại sao chọn chúng tôi</a></li>
-                      
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Admin" asp-controller="Testimonials" asp-action="Index">
+                                <i class="fas fa-handshake"></i> Quản lý Bình luận Nổi bật
+                            </a>
+                        </li>
                     </ul>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" asp-area="Admin" asp-controller="Testimonials" asp-action="Index">
-                        <i class="fas fa-handshake"></i> Quản lý Bình luận Nổi bật
-                    </a>
-                </li>
-                <li><a class="nav-link" asp-area="Admin" asp-controller="Banner" asp-action="Index"><i class="fas fa-images"></i> Quản lý banner</a></li>
+
+                <li><a class="nav-link" asp-area="Admin" asp-controller="Slider" asp-action="Index"><i class="fas fa-images"></i> Quản lý banner</a></li>
                 <li><a class="nav-link" asp-area="Admin" asp-controller="Footer" asp-action="Index"><i class="fas fa-border-none"></i> Quản lý footer</a></li>
                 
             }

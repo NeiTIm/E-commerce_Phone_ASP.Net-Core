@@ -860,3 +860,33 @@ df-messenger {
     .back-to-top i {
         font-size: 20px !important;
     }
+/* Mini-Cart*/
+.mini-cart-trigger {
+    position: fixed;
+    bottom: 160px; /* Đẩy nút trigger lên cao hơn */
+    right: 20px;
+    background: #007bff;
+    color: white;
+    padding: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 100000; /* cao hơn chatbot */
+}
+
+.mini-cart-container {
+    position: fixed;
+    bottom: 260px; /* Đẩy hộp Mini Cart lên cao hơn */
+    right: 20px;
+    width: 320px;
+    background: white;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-radius: 8px;
+    display: none;
+    z-index: 100000;
+}
+
+    .mini-cart-container.open {
+        display: block;
+    }
+

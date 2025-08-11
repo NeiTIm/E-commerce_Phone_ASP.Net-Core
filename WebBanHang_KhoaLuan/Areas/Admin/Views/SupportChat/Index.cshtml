@@ -3,42 +3,62 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <link href="~/css/supportchat.css" rel="stylesheet" />
 
-<h2>Quản Lý Chat Hỗ Trợ</h2>
+<h2 class="mb-3">Quản Lý Chat Hỗ Trợ</h2>
 
 <div class="support-chat-container">
+    <!-- Cột danh sách khách hàng -->
     <div class="customer-list">
-        <h3>Danh Sách Khách Hàng</h3>
+        <h4>Khách hàng</h4>
         <ul id="customerList">
-            @foreach (var customer in ViewBag.Customers)
+            @if (ViewBag.Customers != null && ((IEnumerable<WebBanHang_KhoaLuan.Models.AppUserModel>)ViewBag.Customers).Any())
             {
-                <li data-customer-id="@customer.Id" onclick="selectCustomer('@customer.Id', '@customer.UserName')">
-                    @customer.UserName
-                    @if (ViewBag.UnreadMessages.ContainsKey(customer.Id) && ViewBag.UnreadMessages[customer.Id] > 0)
-                    {
-                        <span>(@ViewBag.UnreadMessages[customer.Id] tin nhắn mới)</span>
-                    }
-                </li>
+                foreach (var customer in ViewBag.Customers)
+                {
+                    <li data-customer-id="@customer.Id"
+                        onclick="selectCustomer('@customer.Id', '@customer.UserName')">
+                        <span class="customer-name">@customer.UserName</span>
+                        @if (ViewBag.UnreadMessages.ContainsKey(customer.Id) && ViewBag.UnreadMessages[customer.Id] > 0)
+                        {
+                            <span class="badge badge-danger">
+                                @ViewBag.UnreadMessages[customer.Id] mới
+                            </span>
+                        }
+                    </li>
+                }
+            }
+            else
+            {
+                <li class="text-muted">Không có khách hàng hoạt động</li>
             }
         </ul>
     </div>
+
+    <!-- Cột chat -->
     <div class="chat-section">
-        <h3>Cuộc Trò Chuyện <span id="selectedCustomer"></span></h3>
-       @*  @if (ViewBag.IsAdmin)
-        {
-            <div>
-                <select id="supportUsers" onchange="assignConversation()">
-                    <option value="">Chọn nhân viên hỗ trợ</option>
-                    @foreach (var support in ViewBag.SupportUsers)
-                    {
-                        <option value="@support.Id">@support.UserName</option>
-                    }
-                </select>
-            </div>
-        } *@
-        <div id="chatMessages"></div>
+        <div class="chat-header">
+            <h4>
+                Cuộc trò chuyện: <span id="selectedCustomer" class="text-primary">Chưa chọn</span>
+            </h4>
+
+            @if (ViewBag.IsAdmin)
+            {
+                <div class="assign-box">
+                    <select id="supportUsers" class="form-control form-control-sm" onchange="assignConversation()">
+                        <option value="">-- Chọn nhân viên hỗ trợ --</option>
+                        @foreach (var support in ViewBag.SupportUsers)
+                        {
+                            <option value="@support.Id">@support.UserName</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
         <div class="chat-input">
-            <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." />
-            <button onclick="sendMessage()">Gửi</button>
+            <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." class="form-control" />
+            <button onclick="sendMessage()" class="btn btn-primary">Gửi</button>
         </div>
     </div>
 </div>
@@ -48,30 +68,35 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
 <script>
     let selectedCustomerId = null;
     const notificationSound = document.getElementById("notificationSound");
     const currentUserId = "@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value";
     const isAdmin = '@User.IsInRole("Admin").ToString().ToLower()' === 'true';
+    const isSupport = '@User.IsInRole("Support").ToString().ToLower()' === 'true';
+
     const connection = new signalR.HubConnectionBuilder()
         .withUrl("/chatHub")
         .withAutomaticReconnect()
         .build();
 
     connection.start().then(() => {
-        if (isAdmin || '@User.IsInRole("Support").ToString().ToLower()' === 'true') {
+        if (isAdmin || isSupport) {
             connection.invoke("JoinAdminGroup").catch(err => toastr.error(err.message, "Lỗi"));
         }
     }).catch(err => toastr.error(err.message, "Lỗi kết nối"));
 
     connection.on("ReceiveMessage", (senderId, senderName, content, messageId, timestamp) => {
+        const timeStr = new Date(timestamp).toLocaleTimeString('vi-VN');
         if (selectedCustomerId === senderId || currentUserId === senderId) {
-            const messageDiv = `<div><strong>${senderName}</strong> (${new Date(timestamp).toLocaleTimeString('vi-VN')}): ${content}</div>`;
-            $("#chatMessages").append(messageDiv);
+            $("#chatMessages").append(`<div><strong>${senderName}</strong> (${timeStr}): ${content}</div>`);
             $("#chatMessages").scrollTop($("#chatMessages")[0].scrollHeight);
-        }
-        if (selectedCustomerId !== senderId) {
-            $(`li[data-customer-id='${senderId}']`).append(`<span style="color: red;">(1 tin nhắn mới)</span>`);
+        } else {
+            const li = $(`li[data-customer-id='${senderId}']`);
+            if (li.find(".badge").length === 0) {
+                li.append(`<span class="badge badge-danger ml-2">1 mới</span>`);
+            }
             notificationSound.play();
         }
     });
@@ -91,11 +116,12 @@
         selectedCustomerId = customerId;
         $("#selectedCustomer").text(customerName);
         $("#chatMessages").empty();
+
         $.get(`/Admin/SupportChat/GetMessages?customerId=${customerId}`, (data) => {
             if (data.messages) {
                 data.messages.forEach(msg => {
-                    const messageDiv = `<div><strong>${msg.senderName}</strong> (${new Date(msg.timestamp).toLocaleTimeString('vi-VN')}): ${msg.content}</div>`;
-                    $("#chatMessages").append(messageDiv);
+                    const timeStr = new Date(msg.timestamp).toLocaleTimeString('vi-VN');
+                    $("#chatMessages").append(`<div><strong>${msg.senderName}</strong> (${timeStr}): ${msg.content}</div>`);
                 });
                 $("#chatMessages").scrollTop($("#chatMessages")[0].scrollHeight);
             } else {

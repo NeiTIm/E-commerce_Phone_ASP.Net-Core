@@ -206,6 +206,103 @@
             const districtSelect = document.getElementById("district");
             const wardSelect = document.getElementById("ward");
             const addressInput = document.getElementById("address");
+            const fullAddressInput = document.getElementById("fullAddress");
+            const fullAddressVnpay = document.getElementById("vnpayFullAddress");
+            const checkoutForm = document.querySelector(".checkout-form");
+
+            // Load danh sách tỉnh/thành
+            fetch("https://api.vnappmob.com/api/v2/province/")
+                .then(res => res.json())
+                .then(data => {
+                    data.results.forEach(p => {
+                        provinceSelect.innerHTML += `<option value="${p.province_id}">${p.province_name}</option>`;
+                    });
+                });
+
+            provinceSelect.addEventListener("change", function () {
+                const pid = this.value;
+                districtSelect.innerHTML = '<option value="">-- Chọn Quận/Huyện --</option>';
+                wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+                districtSelect.disabled = true;
+                wardSelect.disabled = true;
+                updateAddressInput();
+
+                if (pid) {
+                    fetch(`https://api.vnappmob.com/api/v2/province/district/${pid}`)
+                        .then(res => res.json())
+                        .then(dd => {
+                            if (dd.results && dd.results.length > 0) {
+                                districtSelect.disabled = false;
+                                dd.results.forEach(d => {
+                                    districtSelect.innerHTML += `<option value="${d.district_id}">${d.district_name}</option>`;
+                                });
+                            }
+                            updateAddressInput();
+                        });
+                }
+            });
+
+            districtSelect.addEventListener("change", function () {
+                const did = this.value;
+                wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+                wardSelect.disabled = true;
+                updateAddressInput();
+
+                if (did) {
+                    fetch(`https://api.vnappmob.com/api/v2/province/ward/${did}`)
+                        .then(res => res.json())
+                        .then(wd => {
+                            if (wd.results && wd.results.length > 0) {
+                                wardSelect.disabled = false;
+                                wd.results.forEach(w => {
+                                    wardSelect.innerHTML += `<option value="${w.ward_id}">${w.ward_name}</option>`;
+                                });
+                            }
+                            updateAddressInput();
+                        });
+                }
+            });
+
+            wardSelect.addEventListener("change", updateAddressInput);
+
+            function updateAddressInput() {
+                const ward = wardSelect.selectedOptions[0]?.text || "";
+                const district = districtSelect.selectedOptions[0]?.text || "";
+                const province = provinceSelect.selectedOptions[0]?.text || "";
+
+                // Lấy phần người dùng nhập trước (số nhà, đường)
+                let currentText = addressInput.value.split(",")[0] || "";
+
+                // Ghép lại
+                let newAddress = [currentText.trim(), ward, district, province]
+                    .filter(s => s && !/Chọn/.test(s))
+                    .join(", ");
+
+                addressInput.value = newAddress;
+
+                // Đồng thời cập nhật hidden inputs
+                if (fullAddressInput) fullAddressInput.value = newAddress;
+                if (fullAddressVnpay) fullAddressVnpay.value = newAddress;
+            }
+
+            if (checkoutForm) {
+                checkoutForm.addEventListener("submit", function (e) {
+                    updateAddressInput();
+                    if (!addressInput.value.trim()) {
+                        e.preventDefault();
+                        alert("Vui lòng nhập đầy đủ địa chỉ giao hàng");
+                    }
+                });
+            }
+        });
+    </script>
+
+   @*  <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const provinceSelect = document.getElementById("province");
+            const districtSelect = document.getElementById("district");
+            const wardSelect = document.getElementById("ward");
+            const addressInput = document.getElementById("address");
             const fullAddressInput = document.getElementById("fullAddress"); // dùng cho form Đặt Hàng
             const fullAddressVnpay = document.getElementById("vnpayFullAddress"); // dùng cho form VNPay
             const checkoutForm = document.querySelector(".checkout-form");
@@ -311,7 +408,7 @@
 
             // Gọi cập nhật ban đầu
             window.addEventListener("load", updateFullAddress);
-        });</script>
+        });</script> *@
 
     <script>
         $(".btn-apply-coupon").click(function () {

@@ -1,0 +1,44 @@
+﻿@model FooterInfoModel
+
+@{
+    ViewData["Title"] = "Quản lý Footer";
+}
+
+<h2>Thông tin Footer</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Tên thương hiệu</th>
+        <td>@Model.BrandName</td>
+    </tr>
+    <tr>
+        <th>Logo</th>
+        <td><img src="@Model.BrandLogo" alt="@Model.BrandName" style="height:50px;" /></td>
+    </tr>
+    <tr>
+        <th>Mô tả</th>
+        <td>@Model.Description</td>
+    </tr>
+    <tr>
+        <th>Địa chỉ</th>
+        <td>@Model.Address</td>
+    </tr>
+    <tr>
+        <th>Hotline</th>
+        <td>@Model.Hotline</td>
+    </tr>
+    <tr>
+        <th>Email</th>
+        <td>@Model.Email</td>
+    </tr>
+    <tr>
+        <th>Giờ mở cửa</th>
+        <td>@Model.OpeningHours</td>
+    </tr>
+    <tr>
+        <th>Link bản đồ</th>
+        <td><a href="@Model.MapLink" target="_blank">@Model.MapLink</a></td>
+    </tr>
+</table>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Chỉnh sửa</a>

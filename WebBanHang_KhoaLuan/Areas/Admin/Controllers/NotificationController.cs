@@ -29,18 +29,42 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
             _roleManager = roleManager;
             _hub = hub;
         }
-        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var notifications = await _context.Notifications
                 .Include(n => n.NotificationUsers)
-                .OrderByDescending(n => n.CreatedAt)
                 .ToListAsync();
 
-            return View(notifications);
+            var model = new List<NotificationListViewModel>();
+
+            foreach (var n in notifications)
+            {
+                string? targetUserName = null;
+                if (n.IsPersonal && !string.IsNullOrEmpty(n.TargetUserId))
+                {
+                    targetUserName = await _context.Users
+                        .Where(u => u.Id == n.TargetUserId)
+                        .Select(u => u.FullName) // hoặc UserName
+                        .FirstOrDefaultAsync();
+                }
+
+                model.Add(new NotificationListViewModel
+                {
+                    Notification = n,
+                    TargetUserName = targetUserName
+                });
+            }
+
+            return View(model);
         }
-       
-    
+
+        public class NotificationListViewModel
+        {
+            public NotificationModel Notification { get; set; }
+            public string? TargetUserName { get; set; }
+        }
+
+
 
 
         [HttpGet]
@@ -185,6 +209,36 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
         }
 
 
+        public async Task<IActionResult> Details(int id)
+        {
+            if (id == 0)
+            {
+                return NotFound();
+            }
+
+            var notification = await _context.Notifications
+                .Include(n => n.NotificationUsers)
+                .Include(n => n.TargetUsers)
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (notification == null)
+            {
+                return NotFound();
+            }
+
+            // Lấy tên người nhận nếu IsPersonal = true
+            if (notification.IsPersonal && !string.IsNullOrEmpty(notification.TargetUserId))
+            {
+                var user = await _context.Users
+                    .Where(u => u.Id == notification.TargetUserId)
+                    .Select(u => u.FullName) // hoặc u.UserName
+                    .FirstOrDefaultAsync();
+
+                ViewBag.TargetUserName = user;
+            }
+
+            return View(notification);
+        }
 
 
 

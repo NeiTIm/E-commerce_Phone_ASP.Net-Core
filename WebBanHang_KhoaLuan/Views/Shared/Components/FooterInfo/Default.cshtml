@@ -1,0 +1,59 @@
+﻿@model FooterInfoModel
+
+<div class="col-lg-4 col-md-6">
+    <div class="footer-brand d-flex align-items-center mb-3">
+        <img src="@Model.BrandLogo" alt="@Model.BrandName" width="100" height="100" class="me-2" />
+        <span class="fw-bold fs-4">@Model.BrandName</span>
+    </div>
+    <p class="footer-text mb-4">@Model.Description</p>
+    <div class="footer-contact">
+        <h5 class="footer-title">Thông tin liên hệ</h5>
+        <ul class="list-unstyled">
+            <li class="mb-2">
+                <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                <span>@Model.Address</span>
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-phone-alt me-2 text-primary"></i>
+                <span>Hotline: <a href="tel:@Model.Hotline">@Model.Hotline</a></span>
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-envelope me-2 text-primary"></i>
+                <span>Email: <a href="mailto:@Model.Email">@Model.Email</a></span>
+            </li>
+            <li>
+                <i class="fas fa-clock me-2 text-primary"></i>
+                <span>Giờ mở cửa: @Model.OpeningHours</span>
+            </li>
+            <li class="mb-2">
+                <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                @if (!string.IsNullOrEmpty(Model.MapLink))
+                {
+                    <a href="javascript:void(0);" onclick="showMap('@Model.MapLink')">@Model.Address</a>
+                }
+                else
+                {
+                    <span>@Model.Address</span>
+                }
+            </li>
+
+            <div id="mapContainer" style="display:none; margin-top:10px;">
+                <iframe id="mapFrame" width="600" height="450" style="border:0;"
+                        allowfullscreen="" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+
+            @section Scripts {
+                <script>
+                    function showMap(url) {
+                        document.getElementById("mapFrame").src = url;
+                        document.getElementById("mapContainer").style.display = "block";
+                    }
+                </script>
+            }
+
+
+        </ul>
+    </div>
+</div>

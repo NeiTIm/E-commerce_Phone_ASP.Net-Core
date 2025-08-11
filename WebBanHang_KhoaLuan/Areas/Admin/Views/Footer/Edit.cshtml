@@ -1,0 +1,47 @@
+﻿@model FooterInfoModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Footer";
+}
+
+<h2>Chỉnh sửa Footer</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="BrandName" class="form-label"></label>
+        <input asp-for="BrandName" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="BrandLogo" class="form-label">Logo (URL)</label>
+        <input asp-for="BrandLogo" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Hotline" class="form-label"></label>
+        <input asp-for="Hotline" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="OpeningHours" class="form-label"></label>
+        <input asp-for="OpeningHours" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="MapLink" class="form-label">Link bản đồ</label>
+        <input asp-for="MapLink" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

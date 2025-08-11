@@ -77,6 +77,7 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                         NewUsersThisMonth = await _dataContext.Users.CountAsync(u => u.CreatedDate >= thisMonth),
                         TotalCategories = await _dataContext.Categories.CountAsync(),
                         TotalBrands = await _dataContext.Brands.CountAsync()
+                        
                     };
 
                     _cache.Set(cacheKey, dashboardStats, _cacheDuration);
