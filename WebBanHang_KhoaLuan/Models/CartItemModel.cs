@@ -1,10 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations.Schema;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Models
 {
     public class CartItemModel
     {
+     
         // ID của sản phẩm
         public int ProductId { get; set; }
         // ID của biến thể sản phẩm (nếu có)
@@ -29,7 +31,20 @@ namespace WebBanHang_KhoaLuan.Models
         {
             get { return Quantity * Price; }
         }
+        [NotMapped]
+        public string VietQrUrl
+        {
+            get
+            {
+                string bankCode = "970436"; // Vietcombank
+                string accountNo = "1031249530";
+                string accountName = "VY TRUNG TIEN";
+                string description = $"Thanh toan san pham {ProductName}";
 
+                return $"https://img.vietqr.io/image/{bankCode}-{accountNo}-qr_only.png" +
+                       $"?amount={Total}&addInfo={Uri.EscapeDataString(description)}&accountName={Uri.EscapeDataString(accountName)}";
+            }
+        }
         // Constructor mặc định
         public CartItemModel() { }
 

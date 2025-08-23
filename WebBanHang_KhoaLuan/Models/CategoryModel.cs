@@ -2,7 +2,7 @@
 
 namespace WebBanHang_KhoaLuan.Models
 {
-    // Lớp Brand đại diện cho một thương hiệu trong hệ thống bán hàng
+    // Lớp Category đại diện cho một danh mục trong hệ thống bán hàng
     public class CategoryModel
     {
         [Key]
@@ -10,7 +10,7 @@ namespace WebBanHang_KhoaLuan.Models
         [Required(ErrorMessage = "Yêu cầu nhập tên danh mục")]
         [StringLength(255)] 
         public string Name { get; set; }
-        [Required(ErrorMessage = "Yêu cầu nhập mô tả thương hiệu")]
+        [Required(ErrorMessage = "Yêu cầu nhập mô tả danh mục")]
         public string Description { get; set; }
         public string? Slug { get; set; }
         public DateTime DateCreated { get; set; }

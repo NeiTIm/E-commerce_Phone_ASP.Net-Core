@@ -342,45 +342,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             DaHuy = 5,            // Đã hủy
             BiTuChoi = 6          // Bị từ chối
         }
-        //Không sử dụng StatePattern
-        //[HttpPost]
-        //public async Task<IActionResult> UpdateStatus(string orderId, int newStatus)
-        //{
-        //    var order = _dataContext.Orders.FirstOrDefault(o => o.OrderCode == orderId);
-        //    if (order == null)
-        //    {
-        //        return Json(new { success = false, message = "Không tìm thấy đơn hàng." });
-        //    }
-
-        //    order.Status = newStatus;
-        //    _dataContext.SaveChanges();
-
-        //    // Gửi email thông báo cập nhật trạng thái đơn hàng
-        //    await SendOrderStatusEmail1(order);
-
-        //    return Json(new { success = true });
-        //}
-        //private async Task SendOrderStatusEmail1(OrderModel order)
-        //{
-        //    string statusMessage = order.Status switch
-        //    {
-        //        (int)OrderStatus.DonHangMoi => "Đơn hàng mới đã được tạo.",
-        //        (int)OrderStatus.DangXuLy => "Đơn hàng của bạn đang được xử lý.",
-        //        (int)OrderStatus.DangGiaoHang => "Đơn hàng của bạn đang được giao.",
-        //        (int)OrderStatus.HoanThanh => "Đơn hàng của bạn đã hoàn thành.",
-        //        (int)OrderStatus.DaHuy => "Đơn hàng của bạn đã bị hủy.",
-        //        (int)OrderStatus.BiTuChoi => "Đơn hàng của bạn đã bị từ chối.",
-        //        _ => "Trạng thái đơn hàng không xác định."
-        //    };
-
-        //    string subject = "Cập nhật trạng thái đơn hàng";
-        //    string message = $"<p>Xin chào {order.UserName},</p>" +
-        //                     $"<p>Trạng thái đơn hàng <strong>{order.OrderCode}</strong> của bạn đã thay đổi:</p>" +
-        //                     $"<p><strong>{statusMessage}</strong></p>" +
-        //                     "<p>Xin cảm ơn!</p>";
-
-        //    await _emailSender.SendEmailAsync(order.UserEmail, subject, message);
-        //}
+      
      
         public class NewOrderState : IOrderState   //Sử dụng State Pattern
         {

@@ -94,105 +94,253 @@
 
             @if (Model.CartItems.Count > 0)
             {
-                <div class="cart-summary">
-                    <h3>
-                        Tổng Tiền: <span>@Model.GrandTotal.ToString("#,##0 VNĐ")</span>
-                        @if (Model.DiscountAmount > 0)
-                        {
-                            <small>(Đã giảm: @Model.DiscountAmount.ToString("#,##0 VNĐ"))</small>
-                        }
-                      
-                    </h3>
-
-                    <div class="voucher-section mb-3">
-                        <div class="input-group">
-                            <input type="text" class="form-control coupon-value" placeholder="Nhập mã Voucher" aria-label="Voucher Code" />
-                            <button type="button" class="btn btn-outline-primary btn-apply-coupon">Áp dụng</button>
-                        </div>
-                        <small id="voucherMessage" class="text-muted">
-                            @if (Model.AppliedVoucher != null)
+                <div class="cart-summary container p-4 bg-light rounded shadow-sm">
+                    <!-- Tổng tiền + voucher -->
+                    <div class="mb-4">
+                        <h4 class="fw-bold">
+                            Tổng Tiền: <span class="text-danger">@Model.GrandTotal.ToString("#,##0 VNĐ")</span>
+                            @if (Model.DiscountAmount > 0)
                             {
-                                <span class="text-success">Mã @Model.AppliedVoucher.Code đã được áp dụng! @(Model.AppliedVoucher.DiscountType == "percentage" ? $"Giảm {Model.AppliedVoucher.DiscountValue}%" : $"Giảm {Model.AppliedVoucher.DiscountValue:#,##0 VNĐ}")</span>
+                                <small class="text-success ms-2">(Đã giảm: @Model.DiscountAmount.ToString("#,##0 VNĐ"))</small>
                             }
-                        </small>
+                        </h4>
+
+                        <div class="voucher-section mt-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control coupon-value" placeholder="Nhập mã Voucher" />
+                                <button type="button" class="btn btn-outline-primary btn-apply-coupon">Áp dụng</button>
+                            </div>
+                            <div class="mt-2">
+                                @if (Model.AppliedVoucher != null)
+                                {
+                                    <span class="text-success fw-bold">
+                                        ✔ Mã @Model.AppliedVoucher.Code đã được áp dụng!
+                                        @(Model.AppliedVoucher.DiscountType == "percentage"
+                                            ? $"Giảm {Model.AppliedVoucher.DiscountValue}%"
+                                            : $"Giảm {Model.AppliedVoucher.DiscountValue:#,##0 VNĐ}")
+                                    </span>
+                                }
+                            </div>
+                        </div>
                     </div>
 
-                    <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="checkout-form">
+                    <!-- Thông tin giao hàng -->
+                    <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="checkout-form mb-4">
                         <input type="hidden" id="fullAddress" name="FullAddress" />
 
-                        <div class="form-group">
-                            <label for="phoneNumber">Số Điện Thoại</label>
-                            <input type="text" id="phoneNumber" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
+                        <div class="mb-3">
+                            <label for="phoneNumber" class="form-label">Số Điện Thoại</label>
+                            <input type="text" id="phoneNumber" name="phoneNumber" class="form-control"
+                                   value="@Model.PhoneNumber" required />
                         </div>
 
-                        <div class="form-group">
-                            <label for="province">Tỉnh/Thành phố</label>
-                            <select id="province" class="form-select" required>
-                                <option value="">-- Chọn Tỉnh/Thành phố --</option>
-                            </select>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="province" class="form-label">Tỉnh/Thành phố</label>
+                                <select id="province" class="form-select" required>
+                                    <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="district" class="form-label">Quận/Huyện</label>
+                                <select id="district" class="form-select" disabled required>
+                                    <option value="">-- Chọn Quận/Huyện --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ward" class="form-label">Phường/Xã</label>
+                                <select id="ward" class="form-select" disabled required>
+                                    <option value="">-- Chọn Phường/Xã --</option>
+                                </select>
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="district">Quận/Huyện</label>
-                            <select id="district" class="form-select" disabled required>
-                                <option value="">-- Chọn Quận/Huyện --</option>
-                            </select>
+                        <div class="mt-3">
+                            <label for="address" class="form-label">Địa chỉ cụ thể</label>
+                            <input type="text" id="address" name="address" class="form-control"
+                                   value="@Model?.Address" placeholder="Số nhà, tên đường..." required />
                         </div>
 
-                        <div class="form-group">
-                            <label for="ward">Phường/Xã</label>
-                            <select id="ward" class="form-select" disabled required>
-                                <option value="">-- Chọn Phường/Xã --</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="address">Địa chỉ cụ thể</label>
-                            <input type="text" id="address" name="address" class="form-control" value="@Model?.Address" placeholder="Số nhà, tên đường..." required />
-                        </div>
-
-                        <div class="cart-actions">
-                            <a class="btn btn-clear" asp-controller="Cart" asp-action="Clear">Xóa Giỏ Hàng</a>
+                       
+                            <a class="btn btn-outline-danger" asp-controller="Cart" asp-action="Clear">
+                                <i class="bi bi-trash me-1"></i> Xóa Giỏ Hàng
+                            </a>
+                            <!-- Nút đặt hàng -->
                             @if (User.Identity?.IsAuthenticated ?? false)
                             {
-                                <button type="submit" class="btn btn-checkout">Đặt Hàng</button>
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentOptionModal">
+                                    <i class="bi bi-cart-check me-1"></i> Đặt Hàng
+                                </button>
+                            }
+
+                            <!-- Modal chọn phương thức thanh toán -->
+                            <div class="modal fade" id="paymentOptionModal" tabindex="-1" aria-labelledby="paymentOptionModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-success text-white">
+                                            <h5 class="modal-title" id="paymentOptionModalLabel">
+                                                <i class="bi bi-wallet2 me-2"></i> Chọn phương thức thanh toán
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body text-center">
+
+                                            <!-- Thanh toán tiền mặt -->
+                                            <form method="POST" asp-action="Checkout" asp-controller="Checkout" class="d-inline">
+                                                <input type="hidden" name="FullAddress" id="fullAddress" />
+                                                <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+                                                <input type="hidden" name="Address" value="@Model.Address" />
+                                                <button type="submit" class="btn btn-outline-primary w-100 mb-3">
+                                                    <i class="bi bi-cash-coin me-2"></i> Thanh toán tiền mặt (COD)
+                                                </button>
+                                            </form>
+
+                                            <!-- Thanh toán qua VietQR -->
+                                            <button type="button" class="btn btn-outline-success w-100" data-bs-toggle="modal" data-bs-target="#vietqrModal">
+                                                <i class="bi bi-qr-code me-2"></i> Thanh toán VietQR
+                                            </button>
+                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmPaymentModal">
+                                                Tôi đã chuyển khoản
+                                            </button>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal VietQR -->
+                            <div class="modal fade" id="vietqrModal" tabindex="-1" aria-labelledby="vietqrModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-success text-white">
+                                            <h5 class="modal-title" id="vietqrModalLabel"><i class="bi bi-qr-code me-2"></i> Thanh toán VietQR</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                @foreach (var item in Model.CartItems)
+                                                {
+                                                    <div class="col-md-4 mb-3 text-center">
+                                                        <div class="card shadow-sm">
+                                                            <div class="card-body">
+                                                                <p class="fw-bold">@item.ProductName</p>
+                                                                <p class="text-muted">@item.Total.ToString("#,##0 VNĐ")</p>
+                                                                <img src="@item.VietQrUrl" alt="QR Thanh toán" class="img-fluid" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Modal Xác nhận -->
+                           @*  <div class="modal fade" id="confirmPaymentModal" tabindex="-1" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="confirmPaymentModalLabel">Xác nhận thanh toán</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            Bạn có chắc chắn đã chuyển khoản cho đơn hàng này chưa?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chưa</button>
+                                            <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post">
+                                                <input type="hidden" name="orderId" value="@Model.OrderId" />
+                                                <button type="submit" class="btn btn-success">Tôi đã chuyển khoản</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> *@
+
+                    </form>
+                </div>
+                    <!-- Phương thức thanh toán -->
+                    <div class="payment-options mb-4">
+                        <h5 class="fw-bold mb-3">Phương thức thanh toán</h5>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
+                                <input type="hidden" name="Amount" value="@Model.GrandTotal" />
+                                <input type="hidden" name="FullAddress" id="vnpayFullAddress" />
+                                <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+                                <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
+                                <input type="hidden" name="OrderInfo" value="Thanh toán MoMo cho đơn hàng tại TT Shop" />
+                                <input type="hidden" name="FullName" value="@User.Identity.Name" />
+
+                                <button class="btn btn-outline-danger d-flex align-items-center" type="submit">
+                                    <img src="/media/logo/momo.jpg" alt="MoMo" style="width: 28px; margin-right: 8px;" />
+                                    Thanh Toán MoMo
+                                </button>
+                            </form>
+
+                            <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">
+                                <input type="hidden" name="FullAddress" id="vnpayFullAddress" />
+                                <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+                                <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
+                                <input type="hidden" name="Amount" value="@(Convert.ToInt64(Model.GrandTotal*100))" />
+                                <input type="hidden" name="OrderType" value="other" />
+                                <input type="hidden" name="Name" value="@User.Identity.Name" />
+                                <input type="hidden" name="OrderInfo" value="Thanh toán VNPay tại TTDShop" />
+
+                                <button class="btn btn-outline-primary d-flex align-items-center" type="submit">
+                                    <img src="~/media/logo/vnpay.jpg" alt="VNPay" style="width: 28px; margin-right: 8px;" />
+                                    Thanh Toán VNPay
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- QR từng sản phẩm -->
+                    <div class="payment-section">
+                        <h5 class="fw-bold mb-3">Thanh toán qua QR từng sản phẩm</h5>
+                        <div class="row">
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <div class="col-md-4 mb-3 text-center">
+                                    <div class="card h-100 shadow-sm">
+                                        <div class="card-body d-flex flex-column justify-content-between">
+                                            <div>
+                                                <p class="fw-bold">@item.ProductName</p>
+                                                <p class="text-muted">@item.Total.ToString("#,##0 VNĐ")</p>
+                                            </div>
+                                            <button class="btn btn-outline-primary mt-3"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#qrModal"
+                                                    data-product="@item.ProductName"
+                                                    data-total="@item.Total.ToString("#,##0 VNĐ")"
+                                                    data-qr="@item.VietQrUrl">
+                                                Xem QR
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             }
                         </div>
-                    </form>
+                    </div>
 
+                    <!-- Modal hiển thị QR -->
+                    <div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">QR Thanh toán</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <h6 id="modalProductName"></h6>
+                                    <p id="modalTotal" class="fw-bold text-danger"></p>
+                                    <img id="modalQrImage" src="" alt="QR Thanh toán" class="img-fluid" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+           
 
-                     <div class="payment-options">
-                        <form method="POST" asp-action="CreatePaymentMomo" asp-controller="Payment">
-                            <input type="hidden" name="Amount" value="@Model.GrandTotal" />
-                            <input type="hidden" name="FullAddress" id="vnpayFullAddress" />
-                            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
-                            <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
-                            <input type="hidden" name="OrderInfo" value="Thanh toán MoMo cho đơn hàng tại TT Shop" />
-                            <input type="hidden" name="FullName" value="@User.Identity.Name" />
-                            <!-- Thêm logo MoMo vào nút thanh toán -->
-                            <button class="btn btn-danger d-flex align-items-center" type="submit">
-                                <img src="/media/logo/momo.jpg" alt="MoMo Logo" style="width: 30px; margin-right: 10px;" />
-                                Thanh Toán với MoMo
-                            </button>
-                        </form>
-                        <form method="POST" asp-action="CreatePaymentUrlVnpay" asp-controller="Payment">
-                            <input type="hidden" name="FullAddress" id="vnpayFullAddress" />
-                            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
-                            <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
-                            <input type="hidden" name="Amount" value="@(Convert.ToInt64(Model.GrandTotal*100))" />
-                            <input type="hidden" name="OrderType" value="other" />
-                            <input type="hidden" name="Name" value="@User.Identity.Name" />
-                            <input type="hidden" name="OrderInfo" value="Thanh toán VNPay tại TTDShop" />
-
-                            <button class="btn btn-payment btn-vnpay" type="submit">
-                                <img src="~/media/logo/vnpay.jpg" alt="VNPay Logo" class="payment-logo" />
-                                Thanh Toán VNPay
-                            </button>
-                        </form>
-
-
-                    </div> 
-                </div>
             }
         </div>
     </div>
@@ -459,5 +607,17 @@
             });
         });
     </script>
+    <script>
+        const qrModal = document.getElementById('qrModal');
+        qrModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const productName = button.getAttribute('data-product');
+            const total = button.getAttribute('data-total');
+            const qr = button.getAttribute('data-qr');
 
+            document.getElementById('modalProductName').innerText = productName;
+            document.getElementById('modalTotal').innerText = total;
+            document.getElementById('modalQrImage').src = qr;
+        });
+    </script>
 }

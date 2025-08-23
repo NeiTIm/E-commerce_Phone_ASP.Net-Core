@@ -460,5 +460,36 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             await _emailSender.SendEmailAsync(userInfo.UserEmail, "Đặt hàng thành công", templateContent);
         }
+        [HttpGet]
+        public IActionResult GenerateVietQr(string orderId, decimal amount)
+        {
+            // Thông tin cố định của tài khoản nhận tiền
+            string bankCode = "VCB"; // Vietcombank
+            string accountNumber = "1031249530";
+            string accountName = "VY TRUNG TIEN";
+
+            // Sinh URL QR từ VietQR API
+            string qrUrl = $"https://img.vietqr.io/image/{bankCode}-{accountNumber}-compact.png" +
+                           $"?amount={amount}&addInfo=DonHang{orderId}&accountName={Uri.EscapeDataString(accountName)}";
+
+            return Json(new { qrUrl });
+        }
+        [HttpPost]
+        public IActionResult ConfirmPayment(int orderId)
+        {
+            var order = _dataContext.Orders.FirstOrDefault(o => o.OrderId == orderId);
+            if (order == null) return NotFound();
+
+            // Khi khách xác nhận đã chuyển khoản → gán trạng thái "Chờ xác nhận"
+            order.Status = 2; // 2 = Đang xử lý (chờ admin xác nhận tiền về)
+            order.StatusDescription = "Khách đã bấm 'Tôi đã chuyển khoản', chờ xác nhận";
+
+            _dataContext.Update(order);
+            _dataContext.SaveChanges();
+
+            return RedirectToAction("History", "Account");
+        }
+
+
     }
 }

@@ -153,7 +153,109 @@
                 </div>
             </nav>
     </header>
-    <div class="container main-content">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Cột trái: quảng cáo -->
+            <aside class="col-2 d-none d-lg-block bg-light p-2">
+                <div class="sticky-top" style="top:70px;">
+                    <h6 class="text-center text-danger mb-3">📱 Điện thoại HOT</h6>
+
+                    <!-- Banner xoay điện thoại -->
+                    <div id="adsCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img src="~/media/slider/5650390.jpg" class="d-block w-100 rounded" alt="iPhone 15">
+                            </div>
+                            <div class="carousel-item">
+                                <img src="~/media/slider/5650442.jpg" class="d-block w-100 rounded" alt="Galaxy S24">
+                            </div>
+                            <div class="carousel-item">
+                              
+                                <img src ="~/media/slider/banner5-20250704201034-6e3ba8cc.jpg" class="d-block w-100 rounded" alt="Xiaomi 14">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card sản phẩm nổi bật -->
+                    <div class="card mb-3 shadow-sm border-0">
+                        <img src="~/media/slider/banner4.jpg" class="card-img-top" alt="iPhone 15 Pro Max">
+                        <div class="card-body p-2">
+                            <p class="card-text small mb-1 fw-bold">iPhone 15 Pro Max</p>
+                            <p class="text-danger fw-bold mb-2">Chỉ từ 29.990.000đ</p>
+                            <a href="/dien-thoai/iphone-15-pro-max" class="btn btn-sm btn-danger w-100">Mua ngay</a>
+                        </div>
+                    </div>
+
+                    <!-- Chính sách mua điện thoại -->
+                    <ul class="list-group small">
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="fas fa-shipping-fast text-success me-2"></i> Giao nhanh 2H
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="fas fa-sync-alt text-primary me-2"></i> Đổi trả 30 ngày
+                        </li>
+                        <li class="list-group-item d-flex align-items-center">
+                            <i class="fas fa-shield-alt text-warning me-2"></i> Bảo hành 12 tháng
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+
+            <!-- Cột giữa: nội dung chính -->
+            <main class="col-8">
+                <div class="container">
+                    @Html.Partial("_NotificationPartial")
+                    @RenderBody()
+                    <div id="chatPopup" role="region" aria-label="Chat hỗ trợ khách hàng">
+                        <div class="header">
+                            <span>Chat Hỗ Trợ</span>
+                            <button class="close-btn" onclick="toggleChat()" aria-label="Đóng chat">×</button>
+                        </div>
+                        <div id="chatMessages" aria-live="polite" aria-relevant="additions"></div>
+                        <div id="chatInputContainer">
+                            <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." autocomplete="off" aria-label="Nội dung tin nhắn" />
+                            <button id="sendBtn" aria-label="Gửi tin nhắn">Gửi</button>
+                        </div>
+                    </div>
+                    <button id="chatToggleBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPopup">
+                        <i class="fas fa-comments"></i>
+                    </button>
+                </div>
+            </main>
+
+            <!-- Cột phải: thông báo -->
+            <aside class="col-2 d-none d-lg-block bg-light p-2">
+                <div class="sticky-top" style="top:70px;">
+                    <h6 class="text-center text-primary mb-3">📢 Thông báo</h6>
+
+                    <!-- Thông báo nổi bật -->
+                    <div class="alert alert-warning p-2 mb-3">
+                        🎉 Giảm 2 triệu khi mua iPhone 15 Pro Max
+                    </div>
+
+                    <!-- Danh sách khuyến mãi -->
+                    <ul class="list-group small mb-3">
+                        <li class="list-group-item">Galaxy S24 Ultra tặng Buds Pro</li>
+                        <li class="list-group-item">Xiaomi 14 giảm 1 triệu</li>
+                        <li class="list-group-item">Trả góp 0% cho iPhone</li>
+                    </ul>
+
+                    <!-- Banner nhỏ -->
+                    <div class="card shadow-sm border-0">
+                        <img src="~/media/ads/voucher.jpg" class="card-img-top" alt="Voucher giảm giá">
+                        <div class="card-body p-2">
+                            <p class="card-text small">Tặng voucher 500k cho khách hàng mới</p>
+                            <a href="/khuyen-mai" class="btn btn-sm btn-success w-100">Xem ngay</a>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+   @*  <div class="container main-content">
         <main role="main" class="pb-3">
             @Html.Partial("_NotificationPartial")
             @RenderBody()
@@ -173,7 +275,7 @@
                 <i class="fas fa-comments"></i>
             </button>
         </main>
-    </div>
+    </div> *@
     <footer class="footer">
         <div class="container py-5">
             <div class="row g-4">
@@ -604,5 +706,23 @@
                   style="position: fixed; left: 20px; bottom: 20px; right: auto; z-index: 9999;">
     </df-messenger>
     <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+    <script>
+        window.addEventListener('dfMessengerLoaded', function() {
+          const dfMessenger = document.querySelector('df-messenger');
+
+          // Giả sử userId được lưu trong localStorage sau khi đăng nhập
+          const currentUserId = localStorage.getItem('userId');  // Hoặc từ Firebase Auth
+
+          if (currentUserId) {
+            // 🔥 Gửi userId qua Session Parameters
+            dfMessenger.setSessionParameters({
+              userId: currentUserId
+            });
+
+            // Log để debug (kiểm tra F12 Console)
+            console.log("Đã gửi userId đến Dialogflow:", currentUserId);
+          }
+        });
+    </script>
 </body>
 </html>

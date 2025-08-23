@@ -179,22 +179,67 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
         public async Task<IActionResult> Delete(string id)
         {
             if (string.IsNullOrEmpty(id))
-            {
                 return NotFound();
-            }
-            var user =await _userManager.FindByIdAsync(id);
-            if(user == null)
-            {
+
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
                 return NotFound();
-            }
-            var daleteResult=await _userManager.DeleteAsync(user);
-            if (! daleteResult.Succeeded)
+
+            // Lấy tất cả Orders của user
+            var orders = _dataContext.Orders.Where(o => o.UserId == id).ToList();
+
+            foreach (var order in orders)
             {
+                // Lấy order details của order
+                var orderDetails = _dataContext.OrderDetails.Where(od => od.OrderDetailId == order.OrderId).ToList();
+
+                foreach (var od in orderDetails)
+                {
+                    // Xóa warranties liên quan
+                    var warranties = _dataContext.Warranties.Where(w => w.OrderDetailID == od.OrderDetailId);
+                    _dataContext.Warranties.RemoveRange(warranties);
+                }
+
+                // Xóa order details
+                _dataContext.OrderDetails.RemoveRange(orderDetails);
+            }
+
+            // Xóa orders
+            _dataContext.Orders.RemoveRange(orders);
+
+            await _dataContext.SaveChangesAsync();
+            // Xóa tất cả UserSpinTickets liên quan
+            var spinTickets = _dataContext.UserSpinTickets.Where(s => s.UserID == id);
+            _dataContext.UserSpinTickets.RemoveRange(spinTickets);
+
+            await _dataContext.SaveChangesAsync();
+            // Xóa các tin nhắn mà user là người nhận
+            var receivedMessages = _dataContext.Messages.Where(m => m.ReceiverId == id);
+            _dataContext.Messages.RemoveRange(receivedMessages);
+
+            // Xóa các tin nhắn mà user là người gửi (nếu có)
+            var sentMessages = _dataContext.Messages.Where(m => m.SenderId == id);
+            _dataContext.Messages.RemoveRange(sentMessages);
+
+            await _dataContext.SaveChangesAsync();
+            // Xóa các lịch sử tìm kiếm của user
+            var searchHistories = _dataContext.SearchHistories.Where(s => s.UserId == id);
+            _dataContext.SearchHistories.RemoveRange(searchHistories);
+            await _dataContext.SaveChangesAsync();
+            // Xóa các lịch sử xem sản phẩm của user
+            var productViewHistories = _dataContext.ProductViewHistories.Where(p => p.UserID == id);
+            _dataContext.ProductViewHistories.RemoveRange(productViewHistories);
+            await _dataContext.SaveChangesAsync();
+            // Cuối cùng xóa user
+            var deleteResult = await _userManager.DeleteAsync(user);
+            if (!deleteResult.Succeeded)
                 return View("Error");
-            }
+
             TempData["success"] = "Người dùng đã được xóa thành công";
             return RedirectToAction("Index");
         }
+
+
 
         private void AddIdentityErrors(IdentityResult identityResult)
         {
