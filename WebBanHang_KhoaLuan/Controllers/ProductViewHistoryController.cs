@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
 using WebBanHang_KhoaLuan.Models.ViewModel.ProductViewModel;
+using Microsoft.AspNetCore.Http;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
@@ -11,95 +13,194 @@ namespace WebBanHang_KhoaLuan.Controllers
     {
         private readonly AppDbContext _context;
         private readonly UserManager<AppUserModel> _userManager;
+        private const string SessionKey = "AnonymousUserId";
 
         public ProductViewHistoryController(AppDbContext context, UserManager<AppUserModel> userManager)
         {
             _context = context;
             _userManager = userManager;
         }
+
+        private string GetOrCreateAnonymousUserId()
+        {
+            var anonymousUserId = HttpContext.Session.GetString(SessionKey);
+
+            if (string.IsNullOrEmpty(anonymousUserId))
+            {
+                anonymousUserId = Guid.NewGuid().ToString();
+                HttpContext.Session.SetString(SessionKey, anonymousUserId);
+            }
+
+            return anonymousUserId;
+        }
+
         [HttpPost]
         public async Task<IActionResult> AddToViewHistory(int productId)
         {
-            // Kiểm tra xem người dùng đã đăng nhập chưa
-            string? userId = User.Identity.IsAuthenticated
-                             ? _userManager.GetUserId(User)  // Nếu đã đăng nhập, lấy UserID từ Identity
-                             : null; 
+            string? userId = null;
+            string? guestId = null;
+            string? userName = null;
 
-            // Kiểm tra xem người dùng đã xem sản phẩm này chưa
+            if (User.Identity.IsAuthenticated)
+            {
+                userId = _userManager.GetUserId(User);
+                userName = _userManager.GetUserName(User);
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(HttpContext.Session.GetString("GuestID")))
+                {
+                    HttpContext.Session.SetString("GuestID", Guid.NewGuid().ToString());
+                }
+                guestId = HttpContext.Session.GetString("GuestID");
+                userName = "Khách vãng lai";
+            }
+
+            // Tìm history theo UserID hoặc GuestID
             var existingHistory = await _context.ProductViewHistories
-                .FirstOrDefaultAsync(h => h.UserID == userId && h.ProductID == productId);
+                .FirstOrDefaultAsync(h =>
+                    h.ProductID == productId &&
+                    ((userId != null && h.UserID == userId) ||
+                     (guestId != null && h.GuestID == guestId)));
 
             if (existingHistory == null)
             {
-                // Nếu chưa có lịch sử, tạo bản ghi mới
                 var newHistory = new ProductViewHistoryModel
                 {
-                    UserID = userId,  // Nếu userId là null, nó sẽ lưu lại với null
+                    UserID = userId,
+                    GuestID = guestId,
+                    UserName = userName,
                     ProductID = productId,
-                    UserName = User.Identity.IsAuthenticated ? _userManager.GetUserName(User) : "Người dùng chưa đăng nhập",  // Lưu tên người dùng nếu đã đăng nhập
                     ViewedDate = DateTime.UtcNow,
-                    ViewCount = 1  // Số lần xem là 1
+                    ViewCount = 1
                 };
 
                 _context.ProductViewHistories.Add(newHistory);
             }
             else
             {
-                // Nếu đã có trong lịch sử, tăng số lần xem lên 1
                 existingHistory.ViewCount++;
-                existingHistory.ViewedDate = DateTime.UtcNow;  // Cập nhật lại thời gian xem
+                existingHistory.ViewedDate = DateTime.UtcNow;
             }
 
             await _context.SaveChangesAsync();
-
-           
 
             return RedirectToAction("Details", "Product", new { id = productId });
         }
 
 
+        public ActionResult GetRecentlyViewed()
+        {
+            string? userId = User.Identity.IsAuthenticated
+                ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+                : null;
 
+            string? guestId = HttpContext.Session.GetString("GuestID");
 
-        //public async Task<IActionResult> ViewHistory()
-        //{
-        //    // Lấy UserId của người dùng đã đăng nhập
-        //    var userId = User.Identity.IsAuthenticated
-        //        ? _userManager.GetUserId(User)  // Lấy UserID nếu người dùng đã đăng nhập
-        //        : null;  // Nếu chưa đăng nhập, gán null
+            // Nếu không có gì thì return rỗng
+            if (string.IsNullOrEmpty(userId) && string.IsNullOrEmpty(guestId))
+            {
+                return PartialView("_RecentlyViewedPartial", new List<ProductModel>());
+            }
 
+            var recentlyViewed = _context.ProductViewHistories
+                .Include(h => h.Product)
+                    .ThenInclude(p => p.Discounts)
+                .Where(h =>
+                    (!string.IsNullOrEmpty(userId) && h.UserID == userId) ||
+                    (!string.IsNullOrEmpty(guestId) && h.GuestID == guestId)
+                )
+                .OrderByDescending(h => h.ViewedDate)
+                .Take(5)
+                .Select(h => h.Product)
+                .ToList();
 
-
-        //    // Truy vấn lịch sử sản phẩm đã xem của người dùng
-        //    var history = await _context.ProductViewHistories
-        //        .Where(h => h.UserID == userId)  // Lọc theo UserID
-        //        .OrderByDescending(h => h.ViewedDate)  // Sắp xếp theo ngày xem
-        //        .Include(h => h.Product)  // Bao gồm thông tin sản phẩm
-        //        .ToListAsync();
-
-        //    // Lấy danh sách sản phẩm từ lịch sử đã xem của người dùng
-        //    var historyView = history.Select(h => h.Product).Take(5).ToList(); // Chỉ lấy 5 sản phẩm đã xem gần nhất
-
-        //    // Truyền dữ liệu vào ViewBag
-        //    ViewBag.HistoryView = historyView; // Đảm bảo ViewBag.HistoryView là một List<ProductModel>
-
-        //    // Tạo một ViewModel để truyền dữ liệu cho View
-        //    var viewModel = new ProductViewHistoryViewModel
-        //    {
-        //        Product = history.FirstOrDefault()?.Product,  // Lấy thông tin sản phẩm từ lịch sử xem đầu tiên
-        //        ViewHistories = history  // Lịch sử xem sản phẩm
-        //    };
-
-        //    // Trả về View chính với dữ liệu lịch sử
-        //    return View(viewModel);  // Trả về View với ViewModel chứa dữ liệu
-        //}
-       
+            return PartialView("_RecentlyViewedPartial", recentlyViewed);
+        }
 
 
 
 
+        public async Task<IActionResult> Index()
+        {
+            string userId;
+
+            if (User.Identity.IsAuthenticated)
+            {
+                userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            }
+            else
+            {
+                userId = "anonymous_" + HttpContext.Session.GetString(SessionKey);
+            }
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return View(new List<ProductViewHistoryModel>());
+            }
+
+            var histories = await _context.ProductViewHistories
+                .Where(h => h.UserID == userId)
+                .OrderByDescending(h => h.ViewedDate)
+                .Include(h => h.Product)
+                .ToListAsync();
+
+            return View(histories);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ClearHistory()
+        {
+            string userId;
+
+            if (User.Identity.IsAuthenticated)
+            {
+                userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            }
+            else
+            {
+                userId = "anonymous_" + HttpContext.Session.GetString(SessionKey);
+            }
+
+            var histories = _context.ProductViewHistories.Where(h => h.UserID == userId);
+            _context.ProductViewHistories.RemoveRange(histories);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
 
 
+        // Phương thức để chuyển lịch sử từ anonymous sang user đã đăng nhập
+        public async Task TransferAnonymousHistoryToUser(string anonymousUserId, ClaimsPrincipal user)
+        {
+            var authenticatedUserId = _userManager.GetUserId(user);
+            var authenticatedUserName = _userManager.GetUserName(user);
 
+            var anonymousHistories = await _context.ProductViewHistories
+                .Where(h => h.GuestID == anonymousUserId)
+                .ToListAsync();
+
+            foreach (var history in anonymousHistories)
+            {
+                var existingHistory = await _context.ProductViewHistories
+                    .FirstOrDefaultAsync(h => h.UserID == authenticatedUserId && h.ProductID == history.ProductID);
+
+                if (existingHistory != null)
+                {
+                    existingHistory.ViewCount += history.ViewCount;
+                    existingHistory.ViewedDate = DateTime.UtcNow;
+                    _context.ProductViewHistories.Remove(history);
+                }
+                else
+                {
+                    history.UserID = authenticatedUserId;
+                    history.UserName = authenticatedUserName;
+                    history.GuestID = null; // clear guest ID
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
 
     }
 }

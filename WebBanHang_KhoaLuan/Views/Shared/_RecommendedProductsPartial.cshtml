@@ -1,0 +1,121 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.ProductModel>
+
+@if (Model != null && Model.Any())
+{
+    <div class="list-group">
+        @foreach (var product in Model.Take(3))
+        {
+            <a asp-action="Details" asp-controller="Product" asp-route-id="@product.ProductID"
+               class="list-group-item list-group-item-action p-2">
+                <div class="d-flex align-items-center">
+                    <img src="@Url.Content("~/media/products/" + product.Image)"
+                         alt="@product.Name"
+                         class="rounded me-2"
+                         style="width: 40px; height: 40px; object-fit: cover;"
+                         onerror="this.src='@Url.Content("~/images/default-product.jpg")'">
+                    <div class="flex-grow-1 ms-2">
+                        <p class="mb-0 small text-truncate fw-semibold">@product.Name</p>
+
+                        <div class="d-flex align-items-center mb-1">
+                            <div class="product-rating small">
+                                <span class="text-warning">★</span>
+                                <span class="ms-1">@product.AverageRating.ToString("0.0")</span>
+                                <span class="text-muted ms-1">(@(product.Ratings?.Count ?? 0))</span>
+                            </div>
+                        </div>
+
+                        <div class="product-price">
+                            @{
+                                var activeDiscount = product.Discounts?.FirstOrDefault(d =>
+                                d.DiscountStartDate <= DateTime.Now &&
+                                (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now)
+                                );
+
+                                decimal finalPrice = (activeDiscount != null
+                                && activeDiscount.DiscountPrice.HasValue
+                                && activeDiscount.DiscountPrice > 0)
+                                ? activeDiscount.DiscountPrice.Value
+                                : product.Price;
+                            }
+
+                            @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
+                            {
+                                <span class="product-sale-price text-danger fw-bold">
+                                    @finalPrice.ToString("#,##0")<small>đ</small>
+                                </span>
+                                <span class="product-old-price text-muted text-decoration-line-through small ms-1">
+                                    @product.Price.ToString("#,##0")<small>đ</small>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="product-sale-price fw-bold text-danger">
+                                    @product.Price.ToString("#,##0")<small>đ</small>
+                                </span>
+                            }
+                        </div>
+
+
+                        <div class="product-meta d-flex justify-content-between small text-muted mt-1">
+                            <span>Đã bán: @(product.SoldQuantity ?? 0)</span>
+                            <span>Lượt xem: @product.ViewCount</span>
+                        </div>
+
+                        @if (product.Discounts?.Any(d => d.DiscountStartDate <= DateTime.Now && d.DiscountEndDate >= DateTime.Now) == true)
+                        {
+                            <div class="mt-1">
+                                <span class="badge bg-danger small">Giảm giá</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted small">Chưa có sản phẩm gợi ý</p>
+}
+
+<script>
+    $(document).ready(function() {
+        // Xử lý thêm vào giỏ hàng từ sản phẩm gợi ý
+        $('.btn-add-to-cart').click(function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productId = $(this).data('product-id');
+            addToCart(productId, 1);
+        });
+
+        function addToCart(productId, quantity) {
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Cart")',
+                type: 'POST',
+                data: {
+                    productId: productId,
+                    quantity: quantity
+                },
+                success: function(response) {
+                    if (response.success) {
+                        toastr.success('Đã thêm vào giỏ hàng');
+                        updateCartCount();
+                    } else {
+                        toastr.error(response.message);
+                    }
+                }
+            });
+        }
+
+        function updateCartCount() {
+            $.ajax({
+                url: '@Url.Action("GetCartCount", "Cart")',
+                type: 'GET',
+                success: function(count) {
+                    $('#cart-count').text(count);
+                }
+            });
+        }
+    });
+</script>

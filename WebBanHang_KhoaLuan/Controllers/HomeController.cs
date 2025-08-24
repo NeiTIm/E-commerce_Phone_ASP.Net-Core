@@ -592,6 +592,130 @@ namespace WebBanHang_KhoaLuan.Controllers
             return RedirectToAction("Index", "Home"); // Hoặc trả về một view khác nếu cần
         }
 
+        public ActionResult GetRecommendedProducts()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            const int recommendationCount = 5;
+            List<ProductModel> recommendations;
+
+            // Nếu chưa đăng nhập → trả về sản phẩm rating cao (>= 4 sao) + bán chạy
+            if (string.IsNullOrEmpty(userId))
+            {
+                recommendations = _dataContext.Products
+                    .Include(p => p.Ratings)
+                    .Include(p => p.Discounts)
+                    .Where(p => p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
+                    .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
+                    .ThenByDescending(p => p.SoldQuantity ?? 0)
+                    .Take(recommendationCount)
+                    .ToList();
+            }
+            else
+            {
+                // Lấy sản phẩm xem gần nhất từ lịch sử
+                var lastViewed = _dataContext.ProductViewHistories
+                    .Where(h => h.UserID == userId)
+                    .OrderByDescending(h => h.ViewedDate)
+                    .Include(h => h.Product)
+                        .ThenInclude(p => p.Ratings)
+                    .Select(h => h.Product)
+                    .FirstOrDefault();
+
+                if (lastViewed == null)
+                {
+                    // Chưa có lịch sử xem → trả về sản phẩm rating cao (>= 4 sao) + bán chạy
+                    recommendations = _dataContext.Products
+                        .Include(p => p.Ratings)
+                        .Include(p => p.Discounts)
+                        .Where(p => p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
+                        .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
+                        .ThenByDescending(p => p.SoldQuantity ?? 0)
+                        .Take(recommendationCount)
+                        .ToList();
+                }
+                else
+                {
+                    // Ưu tiên 1: Sản phẩm cùng thương hiệu + rating cao (>= 4 sao)
+                    var sameBrandProducts = _dataContext.Products
+                        .Include(p => p.Ratings)
+                        .Include(p => p.Discounts)
+                        .Where(p => p.BrandID == lastViewed.BrandID &&
+                                   p.ProductID != lastViewed.ProductID &&
+                                   p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
+                        .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
+                        .ThenByDescending(p => p.SoldQuantity ?? 0)
+                        .Take(recommendationCount)
+                        .ToList();
+
+                    recommendations = sameBrandProducts;
+
+                    // Nếu chưa đủ, ưu tiên 2: Sản phẩm rating cao toàn hệ thống (>= 4 sao)
+                    if (recommendations.Count < recommendationCount)
+                    {
+                        var excludedIds = recommendations.Select(r => r.ProductID)
+                            .Append(lastViewed.ProductID)
+                            .Distinct()
+                            .ToList();
+
+                        var highRatedProducts = _dataContext.Products
+                            .Include(p => p.Ratings)
+                            .Include(p => p.Discounts)
+                            .Where(p => !excludedIds.Contains(p.ProductID) &&
+                                       p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
+                            .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
+                            .ThenByDescending(p => p.SoldQuantity ?? 0)
+                            .Take(recommendationCount - recommendations.Count)
+                            .ToList();
+
+                        recommendations.AddRange(highRatedProducts);
+                    }
+
+                    // Nếu vẫn chưa đủ (rất hiếm), ưu tiên 3: Sản phẩm bán chạy nhất (>= 3.5 sao)
+                    if (recommendations.Count < recommendationCount)
+                    {
+                        var remainingIds = recommendations.Select(r => r.ProductID)
+                            .Append(lastViewed.ProductID)
+                            .Distinct()
+                            .ToList();
+
+                        var bestSellingProducts = _dataContext.Products
+                            .Include(p => p.Ratings)
+                            .Include(p => p.Discounts)
+                            .Where(p => !remainingIds.Contains(p.ProductID) &&
+                                       p.Ratings.Average(r => r.Rating) >= 3.5) // Ít nhất 3.5 sao
+                            .OrderByDescending(p => p.SoldQuantity ?? 0)
+                            .ThenByDescending(p => p.Ratings.Average(r => r.Rating))
+                            .Take(recommendationCount - recommendations.Count)
+                            .ToList();
+
+                        recommendations.AddRange(bestSellingProducts);
+                    }
+
+                    // Nếu cực kỳ hiếm vẫn chưa đủ, lấy sản phẩm tốt nhất có thể
+                    if (recommendations.Count < recommendationCount)
+                    {
+                        var finalIds = recommendations.Select(r => r.ProductID)
+                            .Append(lastViewed.ProductID)
+                            .Distinct()
+                            .ToList();
+
+                        var fallbackProducts = _dataContext.Products
+                            .Include(p => p.Ratings)
+                            .Include(p => p.Discounts)
+                            .Where(p => !finalIds.Contains(p.ProductID))
+                            .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
+                            .ThenByDescending(p => p.SoldQuantity ?? 0)
+                            .Take(recommendationCount - recommendations.Count)
+                            .ToList();
+
+                        recommendations.AddRange(fallbackProducts);
+                    }
+                }
+            }
+
+            return PartialView("_RecommendedProductsPartial", recommendations);
+        }
+
 
         public IActionResult Privacy()
         {
@@ -607,5 +731,7 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+
     }
 }

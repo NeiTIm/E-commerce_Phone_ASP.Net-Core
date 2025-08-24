@@ -1517,6 +1517,9 @@ namespace WebBanHang_KhoaLuan.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductViewHistoryID"));
 
+                    b.Property<string>("GuestID")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 

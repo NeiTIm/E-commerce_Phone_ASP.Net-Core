@@ -74,10 +74,34 @@
                         <div class="col-md-6">
                             <div class="product-info">
                                 <h1 class="product-title">@Model.Name</h1>
-                                <p class="product-price">@Model.Price.ToString("#,##0 VNĐ")</p>
-                                <p class="product-price">
-                                    @(Model.Discounts.FirstOrDefault(d => d.DiscountPrice.HasValue && d.DiscountPrice > 0)?.DiscountPrice.Value.ToString("#,##0 VNĐ") ?? "Không có giảm giá")
-                                </p>
+                                <div class="product-price">
+                                    @{
+                                        var activeDiscount = Model.Discounts?.FirstOrDefault(d =>
+                                        d.DiscountStartDate <= DateTime.Now &&
+                                        (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now)
+                                        );
+
+                                        decimal finalPrice = (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
+                                        ? activeDiscount.DiscountPrice.Value
+                                        : Model.Price;
+                                    }
+
+                                    @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
+                                    {
+                                        <span class="product-sale-price text-danger fw-bold">
+                                            @finalPrice.ToString("#,##0")<small>đ</small>
+                                        </span>
+                                        <span class="product-old-price">
+                                            @Model.Price.ToString("#,##0")<small>đ</small>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="product-sale-price fw-bold">
+                                            @Model.Price.ToString("#,##0")<small>đ</small>
+                                        </span>
+                                    }
+                                </div>
 
                                 <div class="product-meta">
                                     <p><strong>Thương hiệu:</strong> @Model.Brand?.Name</p>

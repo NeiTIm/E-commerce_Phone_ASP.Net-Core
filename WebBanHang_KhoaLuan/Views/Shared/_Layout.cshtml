@@ -130,12 +130,7 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
                             </li>
-                      @*       <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="1">iPhone</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Filter" asp-route-CategoryIDs="2">Samsung</a>
-                            </li> *@
+                   
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="NewProducts">Mới</a>
                         </li>
@@ -162,16 +157,16 @@
 
                     <!-- Banner xoay điện thoại -->
                     <div id="adsCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
-                        <div class="carousel-inner">
+                        <div class="carousel-inner" style="height:auto !important">
                             <div class="carousel-item active">
-                                <img src="~/media/slider/5650390.jpg" class="d-block w-100 rounded" alt="iPhone 15">
+                                <img src="~/media/slider/5650390-20250823172816-871b0dcf.jpg" class="d-block w-100 rounded" alt="iPhone 15">
                             </div>
                             <div class="carousel-item">
-                                <img src="~/media/slider/5650442.jpg" class="d-block w-100 rounded" alt="Galaxy S24">
+                                <img src="~/media/slider/5650442-20250823172801-b8390146.jpg" class="d-block w-100 rounded" alt="Galaxy S24">
                             </div>
                             <div class="carousel-item">
                               
-                                <img src ="~/media/slider/banner5-20250704201034-6e3ba8cc.jpg" class="d-block w-100 rounded" alt="Xiaomi 14">
+                                <img src ="~/media/slider/banner5.jpg" class="d-block w-100 rounded" alt="Xiaomi 14">
                             </div>
                         </div>
                     </div>
@@ -227,30 +222,54 @@
             <!-- Cột phải: thông báo -->
             <aside class="col-2 d-none d-lg-block bg-light p-2">
                 <div class="sticky-top" style="top:70px;">
-                    <h6 class="text-center text-primary mb-3">📢 Thông báo</h6>
 
-                    <!-- Thông báo nổi bật -->
-                    <div class="alert alert-warning p-2 mb-3">
-                        🎉 Giảm 2 triệu khi mua iPhone 15 Pro Max
+                    <!-- Lịch sử xem sản phẩm (40%) -->
+                    <div class="mb-3">
+                        <h6 class="text-center text-primary mb-2">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i> Đã xem gần đây
+                        </h6>
+                        <div id="recently-viewed">
+                            <!-- Nội dung sẽ được tải bằng AJAX -->
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="small text-muted mt-2">Đang tải lịch sử xem...</p>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Danh sách khuyến mãi -->
-                    <ul class="list-group small mb-3">
-                        <li class="list-group-item">Galaxy S24 Ultra tặng Buds Pro</li>
-                        <li class="list-group-item">Xiaomi 14 giảm 1 triệu</li>
-                        <li class="list-group-item">Trả góp 0% cho iPhone</li>
-                    </ul>
+                    <!-- Sản phẩm đề xuất (40%) -->
+                    <div class="mb-3">
+                        <h6 class="text-center text-primary mb-2">
+                            <i class="fa-solid fa-lightbulb me-1"></i> Gợi ý cho bạn
+                        </h6>
+                        <div id="recommended-products">
+                            <!-- Nội dung sẽ được tải bằng AJAX -->
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="small text-muted mt-2">Đang tải đề xuất...</p>
+                            </div>
+                        </div>
+                    </div>
 
-                    <!-- Banner nhỏ -->
+                    <!-- Ưu đãi đặc biệt (20%) -->
                     <div class="card shadow-sm border-0">
-                        <img src="~/media/ads/voucher.jpg" class="card-img-top" alt="Voucher giảm giá">
-                        <div class="card-body p-2">
-                            <p class="card-text small">Tặng voucher 500k cho khách hàng mới</p>
-                            <a href="/khuyen-mai" class="btn btn-sm btn-success w-100">Xem ngay</a>
+                        <div class="card-body p-2 text-center">
+                            <h6 class="card-title text-danger">
+                                <i class="fa-solid fa-gift me-1"></i> Ưu đãi đặc biệt
+                            </h6>
+                            <p class="card-text small">Giảm thêm 2% khi mua sản phẩm đầu tiên trong ngày</p>
+                            <button class="btn btn-sm btn-outline-primary copy-voucher" data-voucher="FIRST2OFF">
+                                Sao chép mã FIRST2OFF
+                            </button>
                         </div>
                     </div>
                 </div>
             </aside>
+
 
         </div>
     </div>
@@ -722,6 +741,55 @@
             // Log để debug (kiểm tra F12 Console)
             console.log("Đã gửi userId đến Dialogflow:", currentUserId);
           }
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            // Tải lịch sử xem sản phẩm
+            function loadRecentlyViewed() {
+                $.ajax({
+                    url: '@Url.Action("GetRecentlyViewed", "ProductViewHistory")',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#recently-viewed').html(data);
+                    },
+                    error: function () {
+                        $('#recently-viewed').html('<p class="text-muted small">Chưa có lịch sử xem sản phẩm</p>');
+                    }
+                });
+            }
+
+            // Tải sản phẩm đề xuất
+            function loadRecommendedProducts() {
+                $.ajax({
+                    url: '@Url.Action("GetRecommendedProducts", "Home")',
+                    type: 'GET',
+                    success: function (data) {
+                        $('#recommended-products').html(data);
+                    },
+                    error: function () {
+                        $('#recommended-products').html('<p class="text-muted small">Không có đề xuất tại thời điểm này</p>');
+                    }
+                });
+            }
+
+            // Sao chép mã voucher
+            $(document).on('click', '.copy-voucher', function () {
+                const voucherCode = $(this).data('voucher');
+                navigator.clipboard.writeText(voucherCode).then(function() {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Đã sao chép!',
+                        text: 'Mã ' + voucherCode + ' đã được sao chép',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                });
+            });
+
+            // Gọi hàm tải dữ liệu
+            loadRecentlyViewed();
+            loadRecommendedProducts();
         });
     </script>
 </body>

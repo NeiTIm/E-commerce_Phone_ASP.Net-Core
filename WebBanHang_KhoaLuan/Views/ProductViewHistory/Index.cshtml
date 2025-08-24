@@ -1,0 +1,50 @@
+﻿@model List<WebBanHang_KhoaLuan.Models.ProductViewHistoryModel>
+
+@{
+    ViewData["Title"] = "Lịch sử xem sản phẩm";
+}
+<div style="margin-top: 70px !important;">
+    <h2 class="mb-4">📜 Lịch sử xem sản phẩm</h2>
+
+    @if (!Model.Any())
+    {
+        <p>Bạn chưa xem sản phẩm nào.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Lần cuối xem</th>
+                    <th>Số lần xem</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="~/media/products/@item.Product.Image"
+                                 alt="@item.Product.Name" width="80" />
+                        </td>
+                        <td>@item.Product.Name</td>
+                        <td>@item.ViewedDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.ViewCount</td>
+                        <td>
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductID"
+                               class="btn btn-sm btn-primary">Xem lại</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <form asp-action="ClearHistory" method="post">
+        <button type="submit" class="btn btn-danger mb-3">Xóa toàn bộ lịch sử</button>
+    </form>
+
+</div>

@@ -1,0 +1,57 @@
+﻿@model IEnumerable<ProductModel>
+
+@if (Model != null && Model.Any())
+{
+    <div class="list-group">
+        @foreach (var product in Model.Take(3))
+        {
+            <a href="@Url.Action("Details", "Product", new { id = product.ProductID })"
+               class="list-group-item list-group-item-action p-2">
+                <div class="d-flex align-items-center">
+                    <img src="~/media/products/@product.Image" alt="@product.Name"
+                         class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                    <div class="flex-grow-1 ms-2">
+                        <p class="mb-0 small text-truncate">@product.Name</p>
+                        <small class="text-danger">
+                            @{
+                                var activeDiscount = product.Discounts?.FirstOrDefault(d =>
+                                d.DiscountStartDate <= DateTime.Now &&
+                                (d.DiscountEndDate == null || d.DiscountEndDate >= DateTime.Now)
+                                );
+
+                                decimal finalPrice = (activeDiscount != null
+                                && activeDiscount.DiscountPrice.HasValue
+                                && activeDiscount.DiscountPrice > 0)
+                                ? activeDiscount.DiscountPrice.Value
+                                : product.Price;
+                            }
+
+                            @if (activeDiscount != null && activeDiscount.DiscountPrice.HasValue && activeDiscount.DiscountPrice > 0)
+                            {
+                                <span class="product-sale-price text-danger fw-bold">
+                                    @finalPrice.ToString("#,##0")<small>đ</small>
+                                </span>
+                                <span class="product-old-price text-muted text-decoration-line-through small ms-1">
+                                    @product.Price.ToString("#,##0")<small>đ</small>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="product-sale-price fw-bold text-danger">
+                                    @product.Price.ToString("#,##0")<small>đ</small>
+                                </span>
+                            }
+                        </small>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+    <div class="text-center mt-2">
+        <a href="@Url.Action("Index", "ProductViewHistory")" class="small">Xem tất cả</a>
+    </div>
+}
+else
+{
+    <p class="text-muted small">Chưa có lịch sử xem sản phẩm</p>
+}

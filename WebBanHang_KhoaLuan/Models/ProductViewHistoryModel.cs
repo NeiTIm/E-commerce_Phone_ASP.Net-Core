@@ -9,6 +9,8 @@ namespace WebBanHang_KhoaLuan.Models
 
         
         public string? UserID { get; set; }  // Liên kết với người dùng (IdentityUser)
+                                             
+        public string? GuestID { get; set; }// Nếu là guest
         public string? UserName { get; set; }  // Tên người dùng (nếu cần thiết)
 
         [Required]

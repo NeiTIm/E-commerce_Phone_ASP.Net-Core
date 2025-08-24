@@ -199,9 +199,7 @@
                                             <button type="button" class="btn btn-outline-success w-100" data-bs-toggle="modal" data-bs-target="#vietqrModal">
                                                 <i class="bi bi-qr-code me-2"></i> Thanh toán VietQR
                                             </button>
-                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmPaymentModal">
-                                                Tôi đã chuyển khoản
-                                            </button>
+                                           
 
                                         </div>
                                     </div>
@@ -217,7 +215,7 @@
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
                                         <div class="modal-body">
-                                            <div class="row">
+                                        <div class="row justify-content-center">
                                                 @foreach (var item in Model.CartItems)
                                                 {
                                                     <div class="col-md-4 mb-3 text-center">
@@ -232,31 +230,11 @@
                                                 }
                                             </div>
                                         </div>
+                                    <button type="submit" class="btn btn-success">Tôi đã chuyển khoản</button>
                                     </div>
                                 </div>
                             </div>
-                            <!-- Modal Xác nhận -->
-                           @*  <div class="modal fade" id="confirmPaymentModal" tabindex="-1" aria-labelledby="confirmPaymentModalLabel" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title" id="confirmPaymentModalLabel">Xác nhận thanh toán</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            Bạn có chắc chắn đã chuyển khoản cho đơn hàng này chưa?
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chưa</button>
-                                            <form asp-controller="Checkout" asp-action="ConfirmPayment" method="post">
-                                                <input type="hidden" name="orderId" value="@Model.OrderId" />
-                                                <button type="submit" class="btn btn-success">Tôi đã chuyển khoản</button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> *@
+                        
 
                     </form>
                 </div>
