@@ -3,7 +3,7 @@
 <head>
     <link href="~/css/cart.css" rel="stylesheet" />
 </head>
-<section id="cart_items" class="cart-section">
+<section id="cart_items" class="cart-section" style="margin-top:60px">
     <div class="container">
         <h2 class="cart-title">Giỏ Hàng Của Bạn</h2>
         <div class="cart-info">
@@ -207,33 +207,48 @@
                             </div>
 
                             <!-- Modal VietQR -->
-                            <div class="modal fade" id="vietqrModal" tabindex="-1" aria-labelledby="vietqrModalLabel" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered">
-                                    <div class="modal-content">
-                                        <div class="modal-header bg-success text-white">
-                                            <h5 class="modal-title" id="vietqrModalLabel"><i class="bi bi-qr-code me-2"></i> Thanh toán VietQR</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body">
+                        <!-- Modal VietQR -->
+                        <div class="modal fade" id="vietqrModal" tabindex="-1" aria-labelledby="vietqrModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-success text-white">
+                                        <h5 class="modal-title" id="vietqrModalLabel"><i class="bi bi-qr-code me-2"></i> Thanh toán VietQR</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
                                         <div class="row justify-content-center">
-                                                @foreach (var item in Model.CartItems)
-                                                {
-                                                    <div class="col-md-4 mb-3 text-center">
-                                                        <div class="card shadow-sm">
-                                                            <div class="card-body">
-                                                                <p class="fw-bold">@item.ProductName</p>
-                                                                <p class="text-muted">@item.Total.ToString("#,##0 VNĐ")</p>
-                                                                <img src="@item.VietQrUrl" alt="QR Thanh toán" class="img-fluid" />
-                                                            </div>
+                                            @foreach (var item in Model.CartItems)
+                                            {
+                                                <div class="col-md-4 mb-3 text-center">
+                                                    <div class="card shadow-sm">
+                                                        <div class="card-body">
+                                                            <p class="fw-bold">@item.ProductName</p>
+                                                            <p class="text-muted">@item.Total.ToString("#,##0 VNĐ")</p>
+                                                            <img src="@item.VietQrUrl" alt="QR Thanh toán" class="img-fluid" />
                                                         </div>
                                                     </div>
-                                                }
-                                            </div>
+                                                </div>
+                                            }
                                         </div>
-                                    <button type="submit" class="btn btn-success">Tôi đã chuyển khoản</button>
+
+                                        <!-- Form cho nút "Tôi đã chuyển khoản" -->
+                                        <form method="POST" asp-action="Checkout" asp-controller="Checkout" id="bankTransferForm">
+                                            <input type="hidden" name="FullAddress" id="bankTransferFullAddress" />
+                                            <input type="hidden" name="PhoneNumber" value="@Model.PhoneNumber" />
+                                            <input type="hidden" name="Address" value="@Model.Address"  id="bankTransferForm" />
+                                            <input type="hidden" name="paymentMethod" value="Chuyển khoản" />
+                                            <input type="hidden" name="OrderId" value="@Guid.NewGuid().ToString()" />
+
+                                            <div class="text-center mt-3">
+                                                <button type="submit" class="btn btn-success">
+                                                    <i class="bi bi-check-circle me-1"></i> Tôi đã chuyển khoản
+                                                </button>
+                                            </div>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
+                        </div>
                         
 
                     </form>
@@ -423,118 +438,7 @@
         });
     </script>
 
-   @*  <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const provinceSelect = document.getElementById("province");
-            const districtSelect = document.getElementById("district");
-            const wardSelect = document.getElementById("ward");
-            const addressInput = document.getElementById("address");
-            const fullAddressInput = document.getElementById("fullAddress"); // dùng cho form Đặt Hàng
-            const fullAddressVnpay = document.getElementById("vnpayFullAddress"); // dùng cho form VNPay
-            const checkoutForm = document.querySelector(".checkout-form");
-            const vnpayForm = document.querySelector('form[asp-action="CreatePaymentUrlVnpay"]');
-
-            // Load Tỉnh/Thành phố
-            fetch("https://provinces.open-api.vn/api/?depth=1")
-                .then(res => res.json())
-                .then(data => {
-                    data.forEach(p => {
-                        provinceSelect.innerHTML += `<option value="${p.code}">${p.name}</option>`;
-                    });
-                });
-
-            provinceSelect.addEventListener("change", function () {
-                const provinceCode = this.value;
-                districtSelect.innerHTML = '<option value="">Quận/Huyện</option>';
-                wardSelect.innerHTML = '<option value="">Phường/Xã</option>';
-                districtSelect.disabled = true;
-                wardSelect.disabled = true;
-
-                if (provinceCode) {
-                    fetch(`https://provinces.open-api.vn/api/p/${provinceCode}?depth=2`)
-                        .then(res => res.json())
-                        .then(data => {
-                            data.districts.forEach(d => {
-                                districtSelect.innerHTML += `<option value="${d.code}">${d.name}</option>`;
-                            });
-                            districtSelect.disabled = false;
-                            updateFullAddress();
-                        });
-                } else {
-                    updateFullAddress();
-                }
-            });
-
-            districtSelect.addEventListener("change", function () {
-                const districtCode = this.value;
-                wardSelect.innerHTML = '<option value="">Phường/Xã</option>';
-                wardSelect.disabled = true;
-
-                if (districtCode) {
-                    fetch(`https://provinces.open-api.vn/api/d/${districtCode}?depth=2`)
-                        .then(res => res.json())
-                        .then(data => {
-                            data.wards.forEach(w => {
-                                wardSelect.innerHTML += `<option value="${w.code}">${w.name}</option>`;
-                            });
-                            wardSelect.disabled = false;
-                            updateFullAddress();
-                        });
-                } else {
-                    updateFullAddress();
-                }
-            });
-
-            wardSelect.addEventListener("change", updateFullAddress);
-            addressInput.addEventListener("input", updateFullAddress);
-
-            // Hàm xây dựng địa chỉ đầy đủ
-            function buildFullAddress() {
-                const specific = addressInput?.value?.trim()?.split(',')[0] || "";
-                const province = provinceSelect?.selectedOptions[0]?.text || "";
-                const district = districtSelect?.selectedOptions[0]?.text || "";
-                const ward = wardSelect?.selectedOptions[0]?.text || "";
-
-                // Không lấy các placeholder mặc định
-                const cleanProvince = province.includes("Tỉnh/Thành") ? "" : province;
-                const cleanDistrict = district.includes("Quận/Huyện") ? "" : district;
-                const cleanWard = ward.includes("Phường/Xã") ? "" : ward;
-
-                return [specific, cleanWard, cleanDistrict, cleanProvince]
-                    .filter(part => part && part.trim() !== "")
-                    .join(", ");
-            }
-
-            // Gán địa chỉ đầy đủ vào các input
-            function updateFullAddress() {
-                const full = buildFullAddress();
-                addressInput.value = full;
-                if (fullAddressVnpay) {
-                    fullAddressVnpay.value = full;
-                }
-                if (fullAddressInput) {
-                    fullAddressInput.value = full;
-                }
-            }
-
-            // Xác nhận khi submit form ĐẶT HÀNG
-            if (checkoutForm) {
-                checkoutForm.addEventListener("submit", function (e) {
-                    updateFullAddress();
-                    const finalAddress = addressInput.value;
-
-                    const confirmSubmit = confirm("Bạn có chắc muốn đặt hàng với địa chỉ sau?\n\n" + finalAddress);
-                    if (!confirmSubmit) {
-                        e.preventDefault();
-                    } else if (fullAddressInput) {
-                        fullAddressInput.value = finalAddress;
-                    }
-                });
-            }
-
-            // Gọi cập nhật ban đầu
-            window.addEventListener("load", updateFullAddress);
-        });</script> *@
+  
 
     <script>
         $(".btn-apply-coupon").click(function () {
@@ -597,5 +501,18 @@
             document.getElementById('modalTotal').innerText = total;
             document.getElementById('modalQrImage').src = qr;
         });
+    </script>
+    <script>
+               // Cập nhật địa chỉ đầy đủ cho form chuyển khoản ngay trước khi submit
+        $('#bankTransferForm').on('submit', function () {
+            // Lấy giá trị mới nhất từ input hiển thị địa chỉ (đã ghép ward, district, province)
+            var fullAddress = $('#address').val();
+
+            // Gán vào 2 input hidden
+            $('#bankTransferFullAddress').val(fullAddress);  // input FullAddress
+            $('#bankTransferForm input[name="Address"]').val(fullAddress); // input Address
+        });
+
+
     </script>
 }

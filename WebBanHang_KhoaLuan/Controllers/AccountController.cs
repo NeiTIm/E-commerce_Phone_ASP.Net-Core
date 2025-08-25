@@ -642,6 +642,52 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             return View(orders);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelOrder(string orderCode)
+        {
+            if (string.IsNullOrEmpty(orderCode))
+            {
+                //return Json(new { success = false, message = "Mã đơn hàng không hợp lệ." });
+                TempData["error"] = "Mã đơn hàng không hợp lệ.";
+                return RedirectToAction("History");
+            }
+
+            var order = await _dataContext.Orders.FirstOrDefaultAsync(o => o.OrderCode == orderCode);
+            if (order == null)
+            {
+                //return Json(new { success = false, message = "Không tìm thấy đơn hàng." });
+                TempData["error"] = "Không tìm thấy đơn hàng.";
+                return RedirectToAction("History");
+            }
+
+            // Nếu đơn đã hủy rồi
+            if (order.Status == 5)
+            {
+               // return Json(new { success = false, message = "Đơn hàng đã bị hủy và không thể thay đổi." });
+                TempData["error"] = "Đơn hàng đã bị hủy và không thể thay đổi.";
+                return RedirectToAction("History");
+            }
+
+            // Nếu đơn hàng mới thì cho phép khách hủy
+            if (order.Status == 1)
+            {
+                order.Status = 5; // Đã hủy
+                order.StatusDescription = "Đơn hàng đã được hủy bởi khách hàng.";
+                _dataContext.Orders.Update(order);
+                await _dataContext.SaveChangesAsync();
+                //return Json(new { success = true, message = "Đơn hàng đã được hủy." });
+                TempData["success"] = "Đơn hàng đã được hủy.";
+                return RedirectToAction("History");
+            }
+
+            // Các trạng thái khác yêu cầu duyệt
+            //return Json(new { success = false, message = "Bạn không thể hủy đơn hàng ở trạng thái hiện tại. Vui lòng liên hệ hỗ trợ." });
+            TempData["error"] = "Bạn không thể hủy đơn hàng ở trạng thái hiện tại. Vui lòng liên hệ hỗ trợ.";
+            return RedirectToAction("History");
+        }
+
         public IActionResult OrderDetails(string ordercode)
         {
             // Lấy thông tin đơn hàng theo OrderCode

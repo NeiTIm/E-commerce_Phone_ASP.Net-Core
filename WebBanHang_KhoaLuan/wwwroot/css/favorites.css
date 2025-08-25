@@ -6,6 +6,10 @@
 }
 
 /* Header */
+.header-top {
+    padding: 0 !important;
+   
+}
 h2.fw-bold {
     font-size: 2rem;
     color: #1a1a1a;

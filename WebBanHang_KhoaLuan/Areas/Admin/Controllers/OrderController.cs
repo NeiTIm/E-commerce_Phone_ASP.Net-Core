@@ -27,41 +27,41 @@ namespace WebBanDT.Areas.Admin.Controllers
             _emailSender = emailSender;
         }
 
-        // Chỉ Admin mới có quyền xóa đơn hàng
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            var order = await _dataContext.Orders.FindAsync(id);
-            if (order == null)
-            {
-                return NotFound();
-            }
-            return View(order);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
+            // Lấy đơn hàng
             var order = await _dataContext.Orders.FirstOrDefaultAsync(o => o.OrderId == id);
             if (order == null)
-            {
                 return NotFound();
-            }
 
+            // Xóa các OrderDetails liên quan
             var orderDetails = await _dataContext.OrderDetails
                 .Where(od => od.OrderCode == order.OrderCode)
                 .ToListAsync();
 
             _dataContext.OrderDetails.RemoveRange(orderDetails);
+            // Xóa các Warranties liên quan
+            var orderDetailIds = orderDetails.Select(od => (int?)od.OrderDetailId).ToList();
+
+            var warranties = await _dataContext.Warranties
+                .Where(w => orderDetailIds.Contains(w.OrderDetailID))
+                .ToListAsync();
+
+            _dataContext.Warranties.RemoveRange(warranties);
+            // Xóa đơn hàng
             _dataContext.Orders.Remove(order);
+
+            // Lưu thay đổi
             await _dataContext.SaveChangesAsync();
 
             TempData["success"] = "Đơn hàng đã được xóa thành công";
+
+            // Quay về Index
             return RedirectToAction("Index");
         }
+
 
         //không sử dụng Iterator
         //public async Task<IActionResult> Index(int? status, DateTime? startDate, DateTime? endDate)
@@ -349,6 +349,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.DonHangMoi;
+                order.StatusDescription = "Đơn hàng mới";
             }
 
             public string GetStatusMessage() => "Đơn hàng mới đã được tạo.";
@@ -359,6 +360,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.DangXuLy;
+                order.StatusDescription = "Đang xử lý";
             }
 
             public string GetStatusMessage() => "Đơn hàng của bạn đang được xử lý.";
@@ -369,6 +371,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.DangGiaoHang;
+                order.StatusDescription = "Đang giao hàng";
             }
 
             public string GetStatusMessage() => "Đơn hàng của bạn đang được giao.";
@@ -379,6 +382,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.HoanThanh;
+                order.StatusDescription = "Hoàn thành";
             }
 
             public string GetStatusMessage() => "Đơn hàng của bạn đã hoàn thành.";
@@ -389,6 +393,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.DaHuy;
+                order.StatusDescription = "Đơn hàng đã được hủy bởi quản trị viên";
             }
 
             public string GetStatusMessage() => "Đơn hàng của bạn đã bị hủy.";
@@ -399,6 +404,7 @@ namespace WebBanDT.Areas.Admin.Controllers
             public void Handle(OrderModel order)
             {
                 order.Status = (int)OrderStatus.BiTuChoi;
+                order.StatusDescription = "Đơn hàng bị từ chối";
             }
 
             public string GetStatusMessage() => "Đơn hàng của bạn đã bị từ chối.";
@@ -439,8 +445,9 @@ namespace WebBanDT.Areas.Admin.Controllers
 
                 // Gửi email thông báo
                 await SendOrderStatusEmail(order, state.GetStatusMessage());
-
-                return Json(new { success = true, message = "Cập nhật trạng thái thành công." });
+                TempData["success"] = "Cập nhật trạng thái đơn hàng thành công.";
+                return Json(new { success = true/*, message = "Cập nhật trạng thái thành công."*/ });
+               
             }
             catch (Exception ex)
             {
@@ -460,6 +467,7 @@ namespace WebBanDT.Areas.Admin.Controllers
 
             await _emailSender.SendEmailAsync(order.UserEmail, subject, message);
         }
+       
 
     }
 }

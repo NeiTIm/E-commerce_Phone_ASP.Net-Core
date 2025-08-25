@@ -1,7 +1,6 @@
 ﻿.order-history-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 2rem 1rem;
+    max-width: 1400px;
+   
     overflow-x: hidden; /* Ngăn tràn ngang */
 }
 
@@ -20,6 +19,7 @@
 
 .table-responsive {
     overflow-x: auto;
+    /* max-height: none !important;*/
 }
 
 .table {
@@ -130,4 +130,10 @@
         padding: 0.2rem 0.4rem;
         font-size: 0.8rem;
     }
+}
+
+
+.table td, .table th {
+    word-break: break-word;
+    max-width: 160px; /* chỉnh theo ý muốn */
 }

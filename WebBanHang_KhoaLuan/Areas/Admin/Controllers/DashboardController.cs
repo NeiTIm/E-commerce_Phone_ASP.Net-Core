@@ -132,6 +132,9 @@ namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
                 ViewBag.CategorySales = categorySales;
                 ViewBag.OrderStatusDistribution = orderStatusDistribution;
 
+               
+
+                //
                 return View(); // Trả về view Dashboard
             }
             catch (Exception ex)

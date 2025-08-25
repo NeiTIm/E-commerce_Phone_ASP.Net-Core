@@ -15,6 +15,7 @@ namespace WebBanHang_KhoaLuan.Controllers
           
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelOrder(string orderCode)
         {
             if (string.IsNullOrEmpty(orderCode))
@@ -38,6 +39,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             if (order.Status == 1)
             {
                 order.Status = 5; // Đã hủy
+                order.StatusDescription = "Đơn hàng đã được hủy bởi khách hàng.";
                 _dataContext.Orders.Update(order);
                 await _dataContext.SaveChangesAsync();
                 return Json(new { success = true, message = "Đơn hàng đã được hủy." });

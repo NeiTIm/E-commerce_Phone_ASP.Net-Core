@@ -25,7 +25,7 @@ namespace WebBanHang_KhoaLuan.Controllers
         private readonly IVnPayService _vnPayService;
         private readonly IMomoService _momoService;
         public CheckoutController(AppDbContext dataContext, UserManager<AppUserModel> userManager,
-            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, IVnPayService vnPayService,IMomoService momoService)
+            IWebHostEnvironment webHostEnvironment, IEmailSender emailSender, IVnPayService vnPayService, IMomoService momoService)
         {
             _dataContext = dataContext;
             _userManager = userManager;
@@ -34,6 +34,22 @@ namespace WebBanHang_KhoaLuan.Controllers
             _vnPayService = vnPayService;
             _momoService = momoService;
         }
+
+        // Action mới cho chuyển khoản ngân hàng
+        [HttpPost]
+        public async Task<IActionResult> BankTransferCheckout(string phoneNumber, string address, string fullAddress)
+        {
+            // Tạo OrderId mới
+            // Tạo mã đơn hàng
+            string orderCode = GenerateOrderCode();
+            string orderId = orderCode;
+            address = fullAddress;
+            string paymentMethod = "Chuyển khoản";
+
+            // Gọi hành động Checkout với phương thức "Chuyển khoản"
+            return await Checkout(orderId, phoneNumber, address, paymentMethod);
+        }
+
         public async Task<IActionResult> PaymentCallBack(MomoInfoModel model)
         {
             var response = _momoService.PaymentExecuteAsync(HttpContext.Request.Query);
@@ -46,17 +62,15 @@ namespace WebBanHang_KhoaLuan.Controllers
                 {
                     OrderId = requestQuery["orderId"],
                     FullName = User.FindFirstValue(ClaimTypes.Email),
-                    Amount = double.Parse(requestQuery["amount"]), // Sửa "Amount" thành "amount" nếu MoMo trả về key chữ thường
+                    Amount = double.Parse(requestQuery["amount"]),
                     OrderInfo = requestQuery["orderInfo"],
                     DatePaid = DateTime.Now
                 };
 
                 _dataContext.Add(newMomoInsert);
                 await _dataContext.SaveChangesAsync();
-                // Lấy thông tin từ session hoặc request để gọi Checkout
-                string orderId = requestQuery["orderId"];
 
-                //  Giải mã extraData
+                string orderId = requestQuery["orderId"];
                 string extraDataEncoded = requestQuery["extraData"];
                 string phoneNumber = null;
                 string address = null;
@@ -69,11 +83,8 @@ namespace WebBanHang_KhoaLuan.Controllers
                     address = extra.address;
                 }
 
-                string paymentMethod = "Momo"; // Xác định phương thức thanh toán là MoMo
-
-                // Gọi hành động Checkout
+                string paymentMethod = "Momo";
                 return await Checkout(orderId, phoneNumber, address, paymentMethod);
-                
             }
             else
             {
@@ -87,7 +98,7 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             var response = _vnPayService.PaymentExecute(Request.Query);
 
-            if (response.VnPayResponseCode == "00") // giao dịch thành công
+            if (response.VnPayResponseCode == "00")
             {
                 string orderCode = GenerateOrderCode();
                 var newVnpayInsert = new VnPayModel
@@ -103,13 +114,10 @@ namespace WebBanHang_KhoaLuan.Controllers
                 _dataContext.Add(newVnpayInsert);
                 await _dataContext.SaveChangesAsync();
 
-                // ✅ Lấy lại dữ liệu từ Session (đã lưu trước đó khi gửi request VnPay)
                 var phoneNumber = HttpContext.Session.GetString("PhoneNumber") ?? "Chưa cung cấp";
                 var address = HttpContext.Session.GetString("Address") ?? "Chưa cung cấp";
 
                 var paymentMethod = response.PaymentMethod;
-                var paymentId = response.PaymentId;
-
                 await Checkout(response.OrderId, phoneNumber, address, paymentMethod);
             }
             else
@@ -150,7 +158,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             var orderTotals = CalculateOrderTotals(cartItems, appliedVoucher, appliedVoucherProducts);
 
             // Tạo và lưu đơn hàng
-            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId, appliedVoucher,paymentMethod,address);
+            var orderItem = CreateOrderModel(orderCode, userInfo, orderTotals, OrderId, appliedVoucher, paymentMethod, address);
             await SaveOrder(orderItem);
 
             // Cập nhật lượt quay cho người dùng
@@ -162,14 +170,14 @@ namespace WebBanHang_KhoaLuan.Controllers
             // Xóa giỏ hàng và gửi email xác nhận
             ClearCart();
             await SendConfirmationEmail(orderItem, userInfo, cartItems);
+
             TempData["success"] = "Đơn hàng đã được tạo, vui lòng chờ duyệt đơn hàng";
             return RedirectToAction("History", "Account");
         }
 
         private async Task<(string UserEmail, string UserName, AppUserModel User)> ProcessUserInput(string phoneNumber, string address)
         {
-
-            HttpContext.Session.SetString("PhoneNumber", phoneNumber ??"");
+            HttpContext.Session.SetString("PhoneNumber", phoneNumber ?? "");
             HttpContext.Session.SetString("Address", address ?? "");
 
             var userEmail = User.FindFirstValue(ClaimTypes.Email);
@@ -184,7 +192,6 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             return (userEmail, userName, user);
         }
-
 
         private string GenerateOrderCode()
         {
@@ -201,14 +208,13 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             decimal totalAmount = 0;
             decimal totalDiscount = 0;
-            decimal shippingCost = 0; // Giả sử không có phí vận chuyển, có thể điều chỉnh logic
+            decimal shippingCost = 0;
 
             foreach (var item in cartItems)
             {
                 decimal itemTotalPrice = item.Price * item.Quantity;
                 decimal itemDiscount = 0;
 
-                // Áp dụng voucher nếu có
                 if (appliedVoucher != null)
                 {
                     if (appliedVoucher.ApplyScope == "All")
@@ -219,7 +225,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                         }
                         else
                         {
-                            itemDiscount = appliedVoucher.DiscountValue / cartItems.Count; // Chia đều nếu là giảm giá cố định
+                            itemDiscount = appliedVoucher.DiscountValue / cartItems.Count;
                         }
                     }
                     else if ((appliedVoucher.ApplyScope == "Product" || appliedVoucher.ApplyScope == "ProductList") && appliedVoucherProducts != null)
@@ -232,12 +238,12 @@ namespace WebBanHang_KhoaLuan.Controllers
                             }
                             else
                             {
-                                itemDiscount = appliedVoucher.DiscountValue / appliedVoucherProducts.Count; // Chia đều cho các sản phẩm áp dụng
+                                itemDiscount = appliedVoucher.DiscountValue / appliedVoucherProducts.Count;
                             }
                         }
                     }
 
-                    itemDiscount = itemDiscount > itemTotalPrice ? itemTotalPrice : itemDiscount; // Đảm bảo giảm giá không vượt quá giá sản phẩm
+                    itemDiscount = itemDiscount > itemTotalPrice ? itemTotalPrice : itemDiscount;
                 }
 
                 totalAmount += itemTotalPrice;
@@ -261,20 +267,20 @@ namespace WebBanHang_KhoaLuan.Controllers
                 Address = string.IsNullOrWhiteSpace(address) ? "Chưa cung cấp" : address,
                 PaymentMethod = paymentMethod switch
                 {
-                   
-                    "VnPay" => $"VnPay - {orderId}",
-                    "Momo" => $"Momo - {orderId}",
+                    "VnPay" => $"VnPay",
+                    "Momo" => $"Momo",
+                    "Chuyển khoản" => $"Chuyển khoản",
                     _ => $"COD"
-                },
+                } + $" - {orderCode}", // Chỉ lấy 10 ký tự đầu của orderCode
                 UserId = userInfo.User?.Id,
-                Status = 1,
+                Status = paymentMethod == "Chuyển khoản" ? 2 : 1, // Chuyển khoản: chờ xác nhận, COD: đang chờ duyệt
                 CreatedDate = DateTime.Now,
                 TotalAmount = totals.TotalAmount,
                 ShippingCost = totals.ShippingCost,
-                StatusDescription = "Đang chờ duyệt",
+                StatusDescription = paymentMethod == "Chuyển khoản" ? "Chờ xác nhận thanh toán" : "Đang chờ duyệt",
                 EstimatedDeliveryDate = DateTime.Now.AddDays(3),
                 DiscountAmount = totals.TotalDiscount,
-                VoucherId = appliedVoucher?.VoucherID // Gán VoucherId nếu có
+                VoucherId = appliedVoucher?.VoucherID
             };
         }
 
@@ -342,7 +348,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                     _dataContext.Add(orderDetail);
                     await _dataContext.SaveChangesAsync();
 
-                    // Tạo bảo hành
                     int warrantyPeriod = variant.Product?.WarrantyPeriod ?? 12;
 
                     var warranty = new WarrantyModel
@@ -353,15 +358,13 @@ namespace WebBanHang_KhoaLuan.Controllers
                         ProductVariantID = variant.VariantID,
                         WarrantyStartDate = orderItem.CreatedDate,
                         WarrantyEndDate = orderItem.CreatedDate.AddMonths(warrantyPeriod),
-                        WarrantyStatus = 0, // Active
+                        WarrantyStatus = 0,
                         CreatedDate = DateTime.Now,
                         UpdatedDate = DateTime.Now
                     };
 
                     _dataContext.Add(warranty);
-
                 }
-
                 else
                 {
                     var product = await _dataContext.Products
@@ -390,7 +393,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                     _dataContext.Add(orderDetail);
                     await _dataContext.SaveChangesAsync();
 
-                    // Tạo bảo hành
                     int warrantyPeriod = product.WarrantyPeriod ?? 12;
 
                     var warranty = new WarrantyModel
@@ -401,7 +403,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                         ProductVariantID = null,
                         WarrantyStartDate = orderItem.CreatedDate,
                         WarrantyEndDate = orderItem.CreatedDate.AddMonths(warrantyPeriod),
-                        WarrantyStatus = 0, // Active
+                        WarrantyStatus = 0,
                         CreatedDate = DateTime.Now,
                         UpdatedDate = DateTime.Now
                     };
@@ -411,14 +413,14 @@ namespace WebBanHang_KhoaLuan.Controllers
 
                 await _dataContext.SaveChangesAsync();
             }
-            // 🎯 Cập nhật 1 bản ghi UserVoucher duy nhất thành "Đã sử dụng" nếu có
+
             if (orderItem.VoucherId.HasValue)
             {
                 var userVoucher = await _dataContext.UserVouchers
                     .Where(uv => uv.UserID == user.Id
                               && uv.VoucherID == orderItem.VoucherId
                               && uv.Status == "Chưa sử dụng")
-                    .OrderBy(uv => uv.ReceivedDate) // Ưu tiên bản ghi cũ nhất
+                    .OrderBy(uv => uv.ReceivedDate)
                     .FirstOrDefaultAsync();
 
                 if (userVoucher != null)
@@ -428,8 +430,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                     await _dataContext.SaveChangesAsync();
                 }
             }
-
-
         }
 
         private void ClearCart()
@@ -450,7 +450,6 @@ namespace WebBanHang_KhoaLuan.Controllers
                                              .Replace("{{TotalAmount}}", orderItem.TotalAmount.ToString("N0"))
                                              .Replace("{{PhoneNumber}}", orderItem.PhoneNumber)
                                              .Replace("{{Address}}", orderItem.Address)
-
                                              .Replace("{{VoucherCode}}", orderItem.VoucherCode ?? "Không áp dụng");
 
             var cartItemsHtml = string.Join("", cartItems.Select(cart =>
@@ -460,36 +459,18 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             await _emailSender.SendEmailAsync(userInfo.UserEmail, "Đặt hàng thành công", templateContent);
         }
+
         [HttpGet]
         public IActionResult GenerateVietQr(string orderId, decimal amount)
         {
-            // Thông tin cố định của tài khoản nhận tiền
-            string bankCode = "VCB"; // Vietcombank
+            string bankCode = "VCB";
             string accountNumber = "1031249530";
             string accountName = "VY TRUNG TIEN";
 
-            // Sinh URL QR từ VietQR API
             string qrUrl = $"https://img.vietqr.io/image/{bankCode}-{accountNumber}-compact.png" +
                            $"?amount={amount}&addInfo=DonHang{orderId}&accountName={Uri.EscapeDataString(accountName)}";
 
             return Json(new { qrUrl });
         }
-        [HttpPost]
-        public IActionResult ConfirmPayment(int orderId)
-        {
-            var order = _dataContext.Orders.FirstOrDefault(o => o.OrderId == orderId);
-            if (order == null) return NotFound();
-
-            // Khi khách xác nhận đã chuyển khoản → gán trạng thái "Chờ xác nhận"
-            order.Status = 2; // 2 = Đang xử lý (chờ admin xác nhận tiền về)
-            order.StatusDescription = "Khách đã bấm 'Tôi đã chuyển khoản', chờ xác nhận";
-
-            _dataContext.Update(order);
-            _dataContext.SaveChanges();
-
-            return RedirectToAction("History", "Account");
-        }
-
-
     }
 }

@@ -32,7 +32,11 @@
                         <th data-sort="OrderCode">Mã đơn hàng <i class="fas fa-sort @(ViewBag.SortColumn == "OrderCode" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
                         <th data-sort="VoucherCode">Mã voucher <i class="fas fa-sort @(ViewBag.SortColumn == "VoucherCode" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
                         <th data-sort="UserName">Tên người dùng <i class="fas fa-sort @(ViewBag.SortColumn == "UserName" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
-                        <th data-sort="UserEmail">Email <i class="fas fa-sort @(ViewBag.SortColumn == "UserEmail" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
+                        <th data-sort="UserEmail" style="word-break: break-word; max-width: 150px;">
+                            Email
+                            <i class="fas fa-sort @(ViewBag.SortColumn == "UserEmail" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i>
+                        </th>
+
                         <th data-sort="PhoneNumber">SĐT <i class="fas fa-sort @(ViewBag.SortColumn == "PhoneNumber" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
                         <th data-sort="Address">Địa chỉ <i class="fas fa-sort @(ViewBag.SortColumn == "Address" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
                         <th data-sort="CreatedDate">Ngày tạo <i class="fas fa-sort @(ViewBag.SortColumn == "CreatedDate" ? (ViewBag.SortDirection == "asc" ? "fa-sort-up" : "fa-sort-down") : "")"></i></th>
@@ -92,17 +96,23 @@
                             <td>
                                 @if (item.Status != 4 && item.Status != 5 && item.Status != 6)
                                 {
-                                    <a class="btn btn-danger btn-sm rounded" onclick="return confirm('Xác nhận hủy đơn hàng?')"
-                                       asp-action="CancelOrder" asp-controller="Account"
-                                       asp-route-ordercode="@item.OrderCode">
-                                        <i class="fas fa-ban"></i> Hủy
-                                    </a>
+                                    <form class="cancel-order-form d-inline" asp-controller="Account" asp-action="CancelOrder" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="orderCode" value="@item.OrderCode" />
+                                        <button type="submit" class="btn btn-danger btn-sm rounded">
+                                            <i class="fas fa-ban"></i> Hủy
+                                        </button>
+                                    </form>
+
+
+
                                 }
                                 else
                                 {
                                     <span class="text-muted small fst-italic">Không thể hủy</span>
                                 }
                             </td>
+
                             <td>
                                 <a class="btn btn-info btn-sm rounded"
                                    asp-action="OrderDetails"
@@ -196,3 +206,28 @@
         th.addEventListener('mouseout', () => th.classList.remove('bg-hover'));
     });
 </script>
+<script>
+      $.ajax({
+        type: 'POST',
+        url: '/Account/CancelOrder', // controller mới
+        data: {
+            __RequestVerificationToken: token,
+            orderCode: orderCode
+        },
+        success: function(res) {
+            if (res.success) {
+                Swal.fire("Thành công", res.message, "success").then(() => {
+                    window.location.href = '/Account/History'; // redirect sau khi hủy
+                });
+            } else {
+                Swal.fire("Lỗi", res.message, "error");
+            }
+        },
+        error: function(xhr) {
+            console.error(xhr);
+            Swal.fire("Lỗi", "Không thể xử lý yêu cầu.", "error");
+        }
+    });
+
+</script>
+
