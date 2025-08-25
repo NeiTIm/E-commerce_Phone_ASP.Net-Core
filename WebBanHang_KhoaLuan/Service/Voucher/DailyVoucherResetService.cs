@@ -18,7 +18,8 @@ namespace WebBanHang_KhoaLuan.Service.Voucher
             {
                 var now = DateTime.Now;
 
-                if (now.Hour == 15 && now.Minute == 17) // chạy 3:17 PM
+                if (now.Hour == 0 && now.Minute == 0) // Chạy vào lúc 00:00 hàng ngày
+
 
                 {
                     using (var scope = _serviceProvider.CreateScope())

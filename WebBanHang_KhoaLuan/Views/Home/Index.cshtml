@@ -203,17 +203,18 @@
                                                 </button>
                                             }
 
-                                            <form asp-action="AddToCompare" asp-controller="Compare" method="post">
-                                                <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
-                                                <input type="hidden" name="productId" value="@item.ProductID" />
-                                                <button type="submit" class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
-                                                    <i class="fas fa-exchange-alt"></i>
-                                                </button>
-                                            </form>
+                                         
 
                                             @if (User.Identity?.IsAuthenticated ?? false)
                                             {
                                                 <div class="product-actions">
+                                                    <form asp-action="AddToCompare" asp-controller="Compare" method="post">
+                                                        <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
+                                                        <input type="hidden" name="productId" value="@item.ProductID" />
+                                                        <button type="submit" class="btn btn-compare add-btn-compare" data-product_id="@item.ProductID">
+                                                            <i class="fas fa-exchange-alt"></i>
+                                                        </button>
+                                                    </form>
                                                     <form asp-action="AddToFavorites" asp-controller="Favorite" method="post">
                                                         <input type="hidden" name="userId" value="@User.FindFirstValue(ClaimTypes.NameIdentifier)" />
                                                         <input type="hidden" name="productId" value="@item.ProductID" />
