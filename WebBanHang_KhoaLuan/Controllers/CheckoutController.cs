@@ -461,16 +461,41 @@ namespace WebBanHang_KhoaLuan.Controllers
         }
 
         [HttpGet]
-        public IActionResult GenerateVietQr(string orderId, decimal amount)
+        public async Task<IActionResult> GenerateVietQr(string orderId)
         {
+            if (string.IsNullOrEmpty(orderId))
+                return Json(new { success = false, message = "OrderId không hợp lệ." });
+
+            var order = await _dataContext.Orders
+                .FirstOrDefaultAsync(o => o.OrderCode == orderId);
+
+            if (order == null)
+                return Json(new { success = false, message = "Đơn hàng không tồn tại." });
+
+            // Tính tổng tiền sản phẩm
+            var orderDetails = await _dataContext.OrderDetails
+                .Where(od => od.OrderCode == order.OrderCode)
+                .ToListAsync();
+
+            decimal productsTotal = orderDetails.Sum(item => (item.Price * item.Quantity) - (item.Discount ?? 0));
+
+            // Tổng tiền cuối cùng = tổng sản phẩm + phí vận chuyển - voucher
+            decimal totalAmount = productsTotal + (order.ShippingCost ?? 0) - (order.DiscountAmount ?? 0);
+            totalAmount = totalAmount < 0 ? 0 : totalAmount; // Không để âm
+
+            // Thông tin ngân hàng
             string bankCode = "VCB";
             string accountNumber = "1031249530";
             string accountName = "VY TRUNG TIEN";
 
+            // Tạo URL QR
             string qrUrl = $"https://img.vietqr.io/image/{bankCode}-{accountNumber}-compact.png" +
-                           $"?amount={amount}&addInfo=DonHang{orderId}&accountName={Uri.EscapeDataString(accountName)}";
+                           $"?amount={totalAmount}&addInfo=DonHang{order.OrderCode}&accountName={Uri.EscapeDataString(accountName)}";
 
-            return Json(new { qrUrl });
+            return Json(new { success = true, qrUrl });
         }
+
+
+
     }
 }

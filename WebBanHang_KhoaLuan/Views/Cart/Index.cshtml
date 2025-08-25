@@ -107,6 +107,7 @@
 
                         <div class="voucher-section mt-3">
                             <div class="input-group">
+                                @Html.AntiForgeryToken()
                                 <input type="text" class="form-control coupon-value" placeholder="Nhập mã Voucher" />
                                 <button type="button" class="btn btn-outline-primary btn-apply-coupon">Áp dụng</button>
                             </div>
@@ -217,19 +218,79 @@
                                     </div>
                                     <div class="modal-body">
                                         <div class="row justify-content-center">
-                                            @foreach (var item in Model.CartItems)
-                                            {
-                                                <div class="col-md-4 mb-3 text-center">
-                                                    <div class="card shadow-sm">
-                                                        <div class="card-body">
-                                                            <p class="fw-bold">@item.ProductName</p>
-                                                            <p class="text-muted">@item.Total.ToString("#,##0 VNĐ")</p>
-                                                            <img src="@item.VietQrUrl" alt="QR Thanh toán" class="img-fluid" />
+                                            <div class="col-md-4 mb-3 text-center">
+                                                <div class="card shadow-sm">
+                                                    <div class="card-body">
+                                                    @using WebBanHang_KhoaLuan.Models
+                                                    @using WebBanHang_KhoaLuan.Models.Repository
+                                                    @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+                                                        @{
+                                                            var cartItems = Model.CartItems ?? new List<CartItemModel>();
+
+                                                            // Tính tổng giỏ hàng trước voucher
+                                                            decimal cartTotal = cartItems.Sum(x => x.Price * x.Quantity - (x.Discount));
+
+                                                            // Lấy voucher từ session
+                                                            var appliedVoucher = HttpContextAccessor.HttpContext.Session.GetJson<VoucherModel>("AppliedVoucher");
+
+                                                            decimal voucherDiscount = 0m;
+                                                            decimal totalAfterVoucher = cartTotal;
+
+                                                            if (appliedVoucher != null)
+                                                            {
+                                                                // Tính giảm giá voucher
+                                                                if (appliedVoucher.ApplyScope == "All")
+                                                                {
+                                                                    voucherDiscount = appliedVoucher.DiscountType == "percentage"
+                                                                    ? cartTotal * (appliedVoucher.DiscountValue / 100m)
+                                                                    : appliedVoucher.DiscountValue;
+                                                                }
+                                                                else
+                                                                {
+                                                                    // Nếu voucher áp dụng theo sản phẩm cụ thể, giả sử giảm đều cho các sản phẩm trong giỏ
+                                                                    var applicableProducts = HttpContextAccessor.HttpContext.Session.GetJson<List<CartItemModel>>("AppliedVoucherProducts");
+                                                                    if (applicableProducts != null && applicableProducts.Any())
+                                                                    {
+                                                                        foreach (var item in cartItems)
+                                                                        {
+                                                                            if (applicableProducts.Any(vp => vp.ProductId == item.ProductId))
+                                                                            {
+                                                                                decimal itemTotal = item.Price * item.Quantity - (item.Discount);
+                                                                                voucherDiscount += appliedVoucher.DiscountType == "percentage"
+                                                                                ? itemTotal * (appliedVoucher.DiscountValue / 100m)
+                                                                                : appliedVoucher.DiscountValue / applicableProducts.Count;
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+
+                                                                // Không cho tổng tiền âm
+                                                                voucherDiscount = Math.Min(voucherDiscount, cartTotal);
+                                                                totalAfterVoucher = cartTotal - voucherDiscount;
+                                                            }
+                                                        }
+                                                        <div class="cart-summary">
+                                                            <p class="fw-bold">Tổng giỏ hàng: @cartTotal.ToString("#,##0 VNĐ")</p>
+
+                                                            @if (voucherDiscount > 0)
+                                                            {
+                                                                <p class="fw-bold text-success">Giảm giá voucher (@appliedVoucher.Code): @voucherDiscount.ToString("#,##0 VNĐ")</p>
+                                                                <p class="fw-bold">Tổng thanh toán sau voucher: @totalAfterVoucher.ToString("#,##0 VNĐ")</p>
+                                                            }
+                                                            else
+                                                            {
+                                                                <p class="fw-bold">Tổng thanh toán: @cartTotal.ToString("#,##0 VNĐ")</p>
+                                                            }
                                                         </div>
+
+
+                                                        <img src="@Model.CartItems.FirstOrDefault()?.VietQrUrl" alt="QR Thanh toán" class="img-fluid" />
                                                     </div>
                                                 </div>
-                                            }
+                                            </div>
                                         </div>
+
 
                                         <!-- Form cho nút "Tôi đã chuyển khoản" -->
                                         <form method="POST" asp-action="Checkout" asp-controller="Checkout" id="bankTransferForm">
@@ -438,57 +499,73 @@
         });
     </script>
 
-  
+
 
     <script>
-        $(".btn-apply-coupon").click(function () {
-            var coupon_value = $(".coupon-value").val().trim();
-            if (!coupon_value) {
-                Swal.fire({
-                    text: "Vui lòng nhập mã Voucher!",
-                    icon: "warning",
-                    showConfirmButton: true,
-                    timer: 3000,
-                    timerProgressBar: true
-                });
-                return;
-            }
+        $(document).ready(function () {
 
-            $.ajax({
-                type: "POST",
-                url: "@Url.Action("GetVoucher", "Cart")",
-                data: { coupon_value: coupon_value },
-                success: function (result) {
-                    $("#voucherMessage").text(result.message).removeClass("text-success text-danger")
-                        .addClass(result.success ? "text-success" : "text-danger");
-
+            $(".btn-apply-coupon").click(function () {
+                var coupon_value = $(".coupon-value").val().trim();
+                if (!coupon_value) {
                     Swal.fire({
-                        text: result.message,
-                        icon: result.success ? "success" : "error",
+                        text: "Vui lòng nhập mã Voucher!",
+                        icon: "warning",
                         showConfirmButton: true,
-                        timer: 5000,
+                        timer: 3000,
                         timerProgressBar: true
                     });
-
-                    if (result.success) {
-                        setTimeout(function() {
-                            location.reload();
-                        }, 5000);
-                    }
-                },
-                error: function (jqXHR, textStatus, errorThrown) {
-                    $("#voucherMessage").text("Đã xảy ra lỗi khi áp dụng mã Voucher.").addClass("text-danger");
-                    Swal.fire({
-                        text: "Đã xảy ra lỗi khi gọi API!",
-                        icon: "error",
-                        showConfirmButton: true,
-                        timer: 5000,
-                        timerProgressBar: true
-                    });
+                    return;
                 }
+
+                // Lấy CSRF token từ input hidden do @Html.AntiForgeryToken() tạo ra
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    type: "POST",
+                    url: "@Url.Action("GetVoucher", "Cart")",
+                    data: {
+                        coupon_value: coupon_value,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (result) {
+                        $("#voucherMessage").text(result.message)
+                            .removeClass("text-success text-danger")
+                            .addClass(result.success ? "text-success" : "text-danger");
+
+                        Swal.fire({
+                            text: result.message,
+                            icon: result.success ? "success" : "error",
+                            showConfirmButton: true,
+                            timer: 5000,
+                            timerProgressBar: true
+                        });
+
+                        if (result.success) {
+                            // Tải lại trang sau 1s (nhanh hơn)
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1000);
+                        }
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        // Hiển thị thông tin chi tiết lỗi trong console để debug
+                        console.error("AJAX error:", textStatus, errorThrown, jqXHR.responseText);
+
+                        $("#voucherMessage").text("Đã xảy ra lỗi khi áp dụng mã Voucher.").addClass("text-danger");
+                        Swal.fire({
+                            text: "Đã xảy ra lỗi khi gọi API!",
+                            icon: "error",
+                            showConfirmButton: true,
+                            timer: 5000,
+                            timerProgressBar: true
+                        });
+                    }
+                });
             });
+
         });
     </script>
+
     <script>
         const qrModal = document.getElementById('qrModal');
         qrModal.addEventListener('show.bs.modal', function (event) {

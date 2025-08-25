@@ -2047,7 +2047,7 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
 
                     b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
-                        .WithMany("UserVouchers")
+                        .WithMany()
                         .HasForeignKey("VoucherID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2066,7 +2066,7 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
 
                     b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
-                        .WithMany("VoucherProducts")
+                        .WithMany()
                         .HasForeignKey("VoucherID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2556,13 +2556,6 @@ namespace WebBanHang_KhoaLuan.Migrations
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.StoreInfoModel", b =>
                 {
                     b.Navigation("Commitments");
-                });
-
-            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.VoucherModel", b =>
-                {
-                    b.Navigation("UserVouchers");
-
-                    b.Navigation("VoucherProducts");
                 });
 #pragma warning restore 612, 618
         }

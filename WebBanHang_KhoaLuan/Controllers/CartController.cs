@@ -328,6 +328,7 @@ namespace WebBanHang_KhoaLuan.Controllers
 
         // Áp dụng mã voucher vào giỏ hàng
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> GetVoucher(string coupon_value)
         {
             // Kiểm tra mã voucher có hợp lệ không
@@ -412,11 +413,28 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
 
             // Lưu voucher và sản phẩm áp dụng vào session
-            HttpContext.Session.SetJson("AppliedVoucher", voucher);
+            // Tạo DTO lưu session
+            var appliedVoucher = new
+            {
+                voucher.VoucherID,
+                voucher.Code,
+                voucher.DiscountType,
+                voucher.DiscountValue,
+                voucher.MinOrderValue,
+                voucher.ApplyScope
+            };
+
+            // Lưu vào session
+            HttpContext.Session.SetJson("AppliedVoucher", appliedVoucher);
+
             if (applicableProducts != null)
             {
-                HttpContext.Session.SetJson("AppliedVoucherProducts", applicableProducts);
+                var appliedVoucherProducts = applicableProducts
+                    .Select(p => new { p.ProductID, p.VoucherID })
+                    .ToList();
+                HttpContext.Session.SetJson("AppliedVoucherProducts", appliedVoucherProducts);
             }
+
 
             // Giảm số lượng voucher
             voucher.Quantity -= 1;
