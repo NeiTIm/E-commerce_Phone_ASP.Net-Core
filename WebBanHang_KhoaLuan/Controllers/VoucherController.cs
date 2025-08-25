@@ -84,6 +84,9 @@ namespace WebBanHang_KhoaLuan.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier); // Get logged-in user ID
             var vouchers = _context.UserVouchers
                 .Include(v => v.Voucher)// Include voucher details
+                .Include(v => v.Voucher.UserVouchers) // Include related VoucherProducts
+                .Include(v => v.Voucher.VoucherProducts)
+                    .ThenInclude(vp => vp.Product) // Include related Products
                 .Where(v => v.UserID == userId)
                 .ToList();
             var pointWallet = _context.UserPointWallets

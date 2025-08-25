@@ -1,0 +1,59 @@
+﻿@model WebBanHang_KhoaLuan.Models.SpecialOfferModel
+@{
+    var userName = (string)ViewData["UserName"];
+    var remaining = (TimeSpan)ViewData["RemainingTime"];
+}
+
+<div class="card special-offer shadow-sm border-0 position-relative text-center p-3" style="max-width: 300px; margin:auto;">
+    <!-- Badge HOT -->
+    @if (Model.IsActive)
+    {
+        <span class="badge bg-danger position-absolute top-0 start-0 m-2">HOT</span>
+    }
+
+    <!-- Hình minh họa -->
+    <div class="offer-icon mb-2">
+        <i class="fa-solid fa-gift fa-2x text-warning"></i>
+    </div>
+
+    <!-- Tiêu đề -->
+    <h6 class="card-title text-danger mb-1">@Model.Title (@Model.DiscountPercent%)</h6>
+
+    <!-- Nội dung cá nhân hóa -->
+    <p class="card-text small mb-2">
+        Hi <span>@userName</span>, bạn được giảm thêm @Model.ExtraDiscount% cho đơn đầu tiên hôm nay!
+    </p>
+
+    <!-- Countdown -->
+    <p class="countdown mb-2">
+        Ưu đãi còn: <span id="countdown">@remaining.ToString(@"hh\:mm\:ss")</span>
+    </p>
+
+    <!-- Nút sao chép voucher -->
+    <button class="btn btn-sm btn-outline-primary copy-voucher" data-voucher="@Model.VoucherCode">
+        Sao chép mã @Model.VoucherCode
+    </button>
+</div>
+<script>
+    // Countdown đếm ngược realtime
+    let countdownElement = document.getElementById('countdown');
+    let remainingSeconds = @Math.Floor(remaining.TotalSeconds);
+
+    function updateCountdown() {
+        if (remainingSeconds <= 0) return;
+
+        let hours = Math.floor(remainingSeconds / 3600);
+        let minutes = Math.floor((remainingSeconds % 3600) / 60);
+        let seconds = remainingSeconds % 60;
+
+        countdownElement.textContent =
+            String(hours).padStart(2,'0') + ':' +
+            String(minutes).padStart(2,'0') + ':' +
+            String(seconds).padStart(2,'0');
+
+        remainingSeconds--;
+    }
+
+    setInterval(updateCountdown, 1000);
+</script>
+

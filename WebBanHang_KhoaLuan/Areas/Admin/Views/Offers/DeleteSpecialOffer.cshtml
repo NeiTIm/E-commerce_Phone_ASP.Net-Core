@@ -1,0 +1,37 @@
+﻿@model WebBanHang_KhoaLuan.Models.SpecialOfferModel
+
+@{
+    ViewData["Title"] = "Xóa Special Offer";
+}
+
+<div class="container mt-4">
+    <h3>@ViewData["Title"]</h3>
+    <div class="card shadow-sm p-4">
+        <div class="mb-3">
+            <p>Bạn có chắc chắn muốn xóa ưu đãi <strong>@Model.Title</strong> không?</p>
+            <dl class="row">
+                <dt class="col-sm-3">Giảm chính</dt>
+                <dd class="col-sm-9">@Model.DiscountPercent%</dd>
+
+                <dt class="col-sm-3">Giảm thêm</dt>
+                <dd class="col-sm-9">@Model.ExtraDiscount%</dd>
+
+                <dt class="col-sm-3">Mã voucher</dt>
+                <dd class="col-sm-9">@Model.VoucherCode</dd>
+
+                <dt class="col-sm-3">Thời gian</dt>
+                <dd class="col-sm-9">@Model.Duration</dd>
+
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9">
+                    @(Model.IsActive ? "Đang hoạt động" : "Không hoạt động")
+                </dd>
+            </dl>
+        </div>
+        <form asp-action="DeleteConfirmedSpecialOffer" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger me-2">Xóa</button>
+            <a asp-action="IndexSpecialOffer" class="btn btn-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

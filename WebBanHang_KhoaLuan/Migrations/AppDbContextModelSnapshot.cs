@@ -1022,6 +1022,35 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("NotificationUsers");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.OfferModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Offers");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.OrderDetailModel", b =>
                 {
                     b.Property<int>("OrderDetailId")
@@ -1654,6 +1683,41 @@ namespace WebBanHang_KhoaLuan.Migrations
                     b.ToTable("Sliders");
                 });
 
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.SpecialOfferModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DiscountPercent")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("Duration")
+                        .HasColumnType("time");
+
+                    b.Property<int>("ExtraDiscount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("VoucherCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SpecialOffers");
+                });
+
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.StoreInfoModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1983,7 +2047,7 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
 
                     b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
-                        .WithMany()
+                        .WithMany("UserVouchers")
                         .HasForeignKey("VoucherID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2002,7 +2066,7 @@ namespace WebBanHang_KhoaLuan.Migrations
                         .IsRequired();
 
                     b.HasOne("WebBanHang_KhoaLuan.Models.VoucherModel", "Voucher")
-                        .WithMany()
+                        .WithMany("VoucherProducts")
                         .HasForeignKey("VoucherID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2492,6 +2556,13 @@ namespace WebBanHang_KhoaLuan.Migrations
             modelBuilder.Entity("WebBanHang_KhoaLuan.Models.StoreInfoModel", b =>
                 {
                     b.Navigation("Commitments");
+                });
+
+            modelBuilder.Entity("WebBanHang_KhoaLuan.Models.VoucherModel", b =>
+                {
+                    b.Navigation("UserVouchers");
+
+                    b.Navigation("VoucherProducts");
                 });
 #pragma warning restore 612, 618
         }

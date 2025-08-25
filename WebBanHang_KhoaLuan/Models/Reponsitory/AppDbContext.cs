@@ -66,5 +66,8 @@ namespace WebBanHang_KhoaLuan.Models.Reponsitory
         public DbSet<CommitmentModel> Commitments { get; set; }
         public DbSet<WhyChooseUsModel> WhyChooseUs { get; set; } // Lý do chọn chúng tôi
         public DbSet<FooterInfoModel> FooterInfos { get; set; } // Thông tin chân trang
+        //
+        public DbSet<OfferModel> Offers { get; set; } // các ưu đãi trên trang chủ
+        public DbSet<SpecialOfferModel> SpecialOffers { get; set; } // các ưu đãi đặc biệt trên trang chủ
     }
 }

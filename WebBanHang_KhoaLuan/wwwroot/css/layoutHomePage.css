@@ -231,6 +231,8 @@ body {
     background-color: var(--primary-color);
     position: relative;
     z-index: 900;
+    margin: 0 auto;
+    width: 1080px;
 }
 
     .main-navigation .container {
@@ -890,3 +892,52 @@ df-messenger {
         display: block;
     }
 
+/* Ẩn nội dung sidebar khi collapsed */
+aside .sidebar-content {
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+}
+
+aside.collapsed .sticky-top {
+    display: none; /* ẩn toàn bộ nội dung */
+}
+
+/* Nút toggle luôn hiện */
+.toggle-sidebar-btn {
+    display: block;
+    width: 100%;
+}
+
+    /* Xoay icon khi mở */
+    .toggle-sidebar-btn.collapsed i {
+        transform: rotate(180deg);
+    }
+
+/* Mobile: hiển thị 2 aside trước main */
+@media (max-width: 991.98px) { /* < lg */
+    aside {
+        order: -1; /* đưa lên trước main */
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    main {
+        order: 0;
+        width: 100%;
+    }
+}
+
+/* NÚT CUỘN LÊN */
+#backToTop {
+    position: fixed; /* luôn cố định trên màn hình */
+    bottom: 20px; /* cách đáy màn hình */
+    right: 20px; /* cách phải màn hình */
+    z-index: 9999; /* luôn nổi trên tất cả */
+    display: none; /* ẩn mặc định */
+    transition: opacity 0.3s ease;
+}
+
+    #backToTop.show {
+        display: block;
+        opacity: 1;
+    }

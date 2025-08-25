@@ -32,9 +32,10 @@
                     <label for="statusFilter" class="text-gray-700 font-medium">Lọc Theo Trạng Thái:</label>
                     <select id="statusFilter" class="ml-2 p-2 border rounded-md">
                         <option value="all">Tất Cả</option>
-                        <option value="Available">Còn Hiệu Lực</option>
-                        <option value="Used">Đã Sử Dụng</option>
-                        <option value="Expired">Hết Hạn</option>
+                        <option value="Còn hiệu lực">Còn Hiệu Lực</option>
+                        <option value="Đã sử dụng">Đã Sử Dụng</option>
+                        <option value="Hết hạn">Hết Hạn</option>
+                        <option value="Chưa sử dụng">Chưa sử dụng</option>
                     </select>
                 </div>
 
@@ -71,7 +72,8 @@
                                                 data-quantity="@(voucher.Voucher?.Quantity ?? 0)"
                                                 data-max-usage="@(voucher.Voucher?.MaxUsagePerUser ?? 0)"
                                                 data-voucher-status="@(voucher.Voucher != null ? voucher.Voucher.Status.ToString() : "N/A")"
-                                                data-apply-scope="@(voucher.Voucher?.ApplyScope ?? "N/A")"
+                                                data-apply-scope="@(voucher.Voucher?.ApplyScope ?? "All")"
+                                                data-products="@string.Join(", ", voucher.Voucher?.VoucherProducts?.Select(p => p.Product.Name) ?? new List<string>())"
                                                 data-received-date="@voucher.ReceivedDate.ToString("dd/MM/yyyy HH:mm")"
                                                 data-status="@voucher.Status">
                                             Xem Chi Tiết
@@ -97,7 +99,12 @@
                 <p><strong>Mã Voucher:</strong> <span id="modalVoucherCode"></span></p>
                 <p><strong>Mô Tả:</strong> <span id="modalDescription"></span></p>
                 <p><strong>Loại Giảm Giá:</strong> <span id="modalDiscountType"></span></p>
-                <p><strong>Giá Trị Giảm:</strong> <span id="modalDiscountValue"></span> VND</p>
+                <p>
+                    <strong>Giá Trị Giảm:</strong>
+                    <span id="modalDiscountValue"></span>
+                    <span id="modalDiscountUnit"></span>
+                </p>
+
                 <p><strong>Đơn Hàng Tối Thiểu:</strong> <span id="modalMinOrderValue"></span> VND</p>
                 <p><strong>Ngày Bắt Đầu:</strong> <span id="modalStartDate"></span></p>
                 <p><strong>Ngày Kết Thúc:</strong> <span id="modalEndDate"></span></p>
@@ -168,16 +175,55 @@
                 document.getElementById('modalVoucherCode').textContent = button.getAttribute('data-code');
                 document.getElementById('modalDescription').textContent = button.getAttribute('data-description');
                 document.getElementById('modalDiscountType').textContent = button.getAttribute('data-discount-type') === 'percentage' ? 'Phần trăm' : 'Cố định';
-                document.getElementById('modalDiscountValue').textContent = button.getAttribute('data-discount-value');
+                        let rawDiscount = button.getAttribute('data-discount-value').replace(/,/g, ''); // bỏ dấu phẩy nếu có
+        let discountValue = parseInt(rawDiscount) || 0;
+
+        document.getElementById('modalDiscountValue').textContent = button.getAttribute('data-discount-value');
+
+        // Nếu < 100 thì là %
+        if (discountValue < 100) {
+            document.getElementById('modalDiscountUnit').textContent = "%";
+        } else {
+            document.getElementById('modalDiscountUnit').textContent = "VNĐ";
+        }
+
                 document.getElementById('modalMinOrderValue').textContent = button.getAttribute('data-min-order-value');
                 document.getElementById('modalStartDate').textContent = button.getAttribute('data-start-date');
                 document.getElementById('modalEndDate').textContent = button.getAttribute('data-end-date');
                 document.getElementById('modalQuantity').textContent = button.getAttribute('data-quantity');
                 document.getElementById('modalMaxUsage').textContent = button.getAttribute('data-max-usage');
                 document.getElementById('modalVoucherStatus').textContent = button.getAttribute('data-voucher-status') === 'true' ? 'Hoạt động' : 'Không hoạt động';
-                document.getElementById('modalApplyScope').textContent = button.getAttribute('data-apply-scope') === 'Product' ? 'Sản phẩm cụ thể' : button.getAttribute('data-apply-scope') === 'ProductList' ? 'Danh sách sản phẩm' : 'Tất cả';
+                       let applyScope = button.getAttribute('data-apply-scope');
+        let products = button.getAttribute('data-products');
+
+        if (applyScope === "Product") {
+            document.getElementById('modalApplyScope').textContent = "Sản phẩm cụ thể: " + products;
+        } else if (applyScope === "ProductList") {
+            document.getElementById('modalApplyScope').textContent = "Danh sách sản phẩm: " + products;
+        } else {
+            document.getElementById('modalApplyScope').textContent = "Tất cả sản phẩm";
+        }
+
                 document.getElementById('modalReceivedDate').textContent = button.getAttribute('data-received-date');
-                document.getElementById('modalStatus').textContent = button.getAttribute('data-status') === 'Available' ? 'Còn hiệu lực' : button.getAttribute('data-status') === 'Used' ? 'Đã sử dụng' : 'Hết hạn';
+                     let status = button.getAttribute('data-status');
+        switch (status) {
+            case "Còn hiệu lực":
+                document.getElementById('modalStatus').textContent = "Còn hiệu lực";
+                break;
+            case "Đã sử dụng":
+                document.getElementById('modalStatus').textContent = "Đã sử dụng";
+                break;
+            case "Hết hạn":
+                document.getElementById('modalStatus').textContent = "Hết hạn";
+                break;
+            case "Chưa sử dụng":
+                document.getElementById('modalStatus').textContent = "Chưa sử dụng";
+                break;
+            default:
+                document.getElementById('modalStatus').textContent = "Không xác định";
+                break;
+        }
+
                 modal.classList.remove('hidden');
             });
         });

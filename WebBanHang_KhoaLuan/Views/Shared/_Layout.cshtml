@@ -1,5 +1,6 @@
 ﻿@* Hiển thị số lượng thông báo chưa đọc *@
 @using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
 @using WebBanHang_KhoaLuan.Models.Reponsitory
 @inject SignInManager<AppUserModel> SignInManager
 @inject UserManager<AppUserModel> UserManager
@@ -151,7 +152,10 @@
     <div class="container-fluid">
         <div class="row">
             <!-- Cột trái: quảng cáo -->
-            <aside class="col-2 d-none d-lg-block bg-light p-2">
+            <aside class="col-12 col-lg-2 order-2 order-lg-1 bg-light p-2">
+                <button class="btn btn-sm btn-outline-secondary mb-2 w-100 toggle-sidebar-btn">
+                    <i class="fas fa-chevron-down"></i> Điện thoại HOT
+                </button>
                 <div class="sticky-top" style="top:70px;">
                     <h6 class="text-center text-danger mb-3">📱 Điện thoại HOT</h6>
 
@@ -159,46 +163,50 @@
                     <div id="adsCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
                         <div class="carousel-inner" style="height:auto !important">
                             <div class="carousel-item active">
-                                <img src="~/media/slider/5650390-20250823172816-871b0dcf.jpg" class="d-block w-100 rounded" alt="iPhone 15">
+                                <a href="/product/details/1">
+                                    <img src="~/media/slider/5650390-20250823172816-871b0dcf.jpg"
+                                         class="d-block w-100 rounded"
+                                         alt="iPhone 15">
+                                </a>
                             </div>
                             <div class="carousel-item">
-                                <img src="~/media/slider/5650442-20250823172801-b8390146.jpg" class="d-block w-100 rounded" alt="Galaxy S24">
+                                <a href="/product/details/2">
+                                    <img src="~/media/slider/5650442-20250823172801-b8390146.jpg"
+                                         class="d-block w-100 rounded"
+                                         alt="Galaxy S24">
+                                </a>
                             </div>
                             <div class="carousel-item">
-                              
-                                <img src ="~/media/slider/banner5.jpg" class="d-block w-100 rounded" alt="Xiaomi 14">
+                                <a href="/product/details/3">
+                                    <img src="~/media/slider/banner5.jpg"
+                                         class="d-block w-100 rounded"
+                                         alt="Xiaomi 14">
+                                </a>
                             </div>
                         </div>
                     </div>
+
 
                     <!-- Card sản phẩm nổi bật -->
-                    <div class="card mb-3 shadow-sm border-0">
-                        <img src="~/media/slider/banner4.jpg" class="card-img-top" alt="iPhone 15 Pro Max">
+                    <div class="card mb-3 shadow border-0 rounded-3 overflow-hidden">
+                        <span class="badge bg-danger position-absolute m-2">🔥 Hot</span>
+                        <img src="~/media/products/phone-13-pro-max.jpg" class="card-img-top" alt="iPhone 13 Pro Max">
                         <div class="card-body p-2">
-                            <p class="card-text small mb-1 fw-bold">iPhone 15 Pro Max</p>
-                            <p class="text-danger fw-bold mb-2">Chỉ từ 29.990.000đ</p>
-                            <a href="/dien-thoai/iphone-15-pro-max" class="btn btn-sm btn-danger w-100">Mua ngay</a>
+                            <p class="card-text small mb-1 fw-bold">iPhone 13 Pro Max</p>
+                            <p class="text-danger fw-bold mb-2">Chỉ từ 28.000.000đ</p>
+                            <a href="https://bandienthoai.online/Product/Details?id=1156" class="btn btn-sm btn-danger w-100">Mua ngay</a>
                         </div>
                     </div>
 
-                    <!-- Chính sách mua điện thoại -->
-                    <ul class="list-group small">
-                        <li class="list-group-item d-flex align-items-center">
-                            <i class="fas fa-shipping-fast text-success me-2"></i> Giao nhanh 2H
-                        </li>
-                        <li class="list-group-item d-flex align-items-center">
-                            <i class="fas fa-sync-alt text-primary me-2"></i> Đổi trả 30 ngày
-                        </li>
-                        <li class="list-group-item d-flex align-items-center">
-                            <i class="fas fa-shield-alt text-warning me-2"></i> Bảo hành 12 tháng
-                        </li>
-                    </ul>
+                    @await Component.InvokeAsync("Offer")
+
+
                 </div>
             </aside>
 
 
             <!-- Cột giữa: nội dung chính -->
-            <main class="col-8">
+            <main class="col-12 col-lg-8 order-1 order-lg-2">
                 <div class="container">
                     @Html.Partial("_NotificationPartial")
                     @RenderBody()
@@ -220,7 +228,10 @@
             </main>
 
             <!-- Cột phải: thông báo -->
-            <aside class="col-2 d-none d-lg-block bg-light p-2">
+            <aside class="col-12 col-lg-2 order-3 order-lg-3 bg-light p-2">
+                <button class="btn btn-sm btn-outline-secondary mb-2 w-100 toggle-sidebar-btn">
+                    <i class="fas fa-chevron-down"></i> Đã xem gần đây
+                </button>
                 <div class="sticky-top" style="top:70px;">
 
                     <!-- Lịch sử xem sản phẩm (40%) -->
@@ -256,17 +267,9 @@
                     </div>
 
                     <!-- Ưu đãi đặc biệt (20%) -->
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-2 text-center">
-                            <h6 class="card-title text-danger">
-                                <i class="fa-solid fa-gift me-1"></i> Ưu đãi đặc biệt
-                            </h6>
-                            <p class="card-text small">Giảm thêm 2% khi mua sản phẩm đầu tiên trong ngày</p>
-                            <button class="btn btn-sm btn-outline-primary copy-voucher" data-voucher="FIRST2OFF">
-                                Sao chép mã FIRST2OFF
-                            </button>
-                        </div>
-                    </div>
+                    @await Component.InvokeAsync("SpecialOffer")
+
+
                 </div>
             </aside>
 
@@ -512,7 +515,7 @@
         });
 
         // Quay lại đầu trang
-        window.addEventListener('scroll', () => {
+               window.addEventListener('scroll', () => {
             const backToTop = document.getElementById('backToTop');
             const navbar = document.querySelector('.navbar');
             if (window.scrollY > 100) {
@@ -523,6 +526,7 @@
                 navbar.classList.remove('scrolled');
             }
         });
+
 
         // Chat functionality
         const chatToggleBtn = document.getElementById('chatToggleBtn');
@@ -791,6 +795,16 @@
             loadRecentlyViewed();
             loadRecommendedProducts();
         });
+    </script>
+    <script>
+                document.querySelectorAll('.toggle-sidebar-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const aside = btn.closest('aside'); // lấy aside cha
+                aside.classList.toggle('collapsed'); // ẩn/hiện nội dung
+                btn.classList.toggle('collapsed');  // xoay icon
+            });
+        });
+
     </script>
 </body>
 </html>

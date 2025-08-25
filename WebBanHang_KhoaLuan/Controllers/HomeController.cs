@@ -604,11 +604,13 @@ namespace WebBanHang_KhoaLuan.Controllers
                 recommendations = _dataContext.Products
                     .Include(p => p.Ratings)
                     .Include(p => p.Discounts)
+                    .Include(p => p.ProductViewHistories)
                     .Where(p => p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
                     .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
                     .ThenByDescending(p => p.SoldQuantity ?? 0)
                     .Take(recommendationCount)
                     .ToList();
+                
             }
             else
             {
@@ -627,6 +629,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                     recommendations = _dataContext.Products
                         .Include(p => p.Ratings)
                         .Include(p => p.Discounts)
+                        .Include(p => p.ProductViewHistories)
                         .Where(p => p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
                         .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
                         .ThenByDescending(p => p.SoldQuantity ?? 0)
@@ -639,6 +642,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                     var sameBrandProducts = _dataContext.Products
                         .Include(p => p.Ratings)
                         .Include(p => p.Discounts)
+                        .Include(p => p.ProductViewHistories)
                         .Where(p => p.BrandID == lastViewed.BrandID &&
                                    p.ProductID != lastViewed.ProductID &&
                                    p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
@@ -660,6 +664,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                         var highRatedProducts = _dataContext.Products
                             .Include(p => p.Ratings)
                             .Include(p => p.Discounts)
+                            .Include(p => p.ProductViewHistories)
                             .Where(p => !excludedIds.Contains(p.ProductID) &&
                                        p.Ratings.Average(r => r.Rating) >= 4.0) // Chỉ lấy từ 4 sao trở lên
                             .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
@@ -681,6 +686,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                         var bestSellingProducts = _dataContext.Products
                             .Include(p => p.Ratings)
                             .Include(p => p.Discounts)
+                            .Include(p => p.ProductViewHistories)
                             .Where(p => !remainingIds.Contains(p.ProductID) &&
                                        p.Ratings.Average(r => r.Rating) >= 3.5) // Ít nhất 3.5 sao
                             .OrderByDescending(p => p.SoldQuantity ?? 0)
@@ -702,6 +708,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                         var fallbackProducts = _dataContext.Products
                             .Include(p => p.Ratings)
                             .Include(p => p.Discounts)
+                            .Include(p => p.ProductViewHistories)
                             .Where(p => !finalIds.Contains(p.ProductID))
                             .OrderByDescending(p => p.Ratings.Average(r => r.Rating))
                             .ThenByDescending(p => p.SoldQuantity ?? 0)
@@ -712,7 +719,11 @@ namespace WebBanHang_KhoaLuan.Controllers
                     }
                 }
             }
-
+            //  Tính tổng lượt xem cho tất cả sản phẩm trong danh sách
+            foreach (var p in recommendations)
+            {
+                p.ViewCount = p.ProductViewHistories?.Sum(v => v.ViewCount) ?? 0;
+            }
             return PartialView("_RecommendedProductsPartial", recommendations);
         }
 

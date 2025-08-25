@@ -1,0 +1,21 @@
+﻿@model WebBanHang_KhoaLuan.Models.OfferModel
+
+@{
+    ViewData["Title"] = "Xóa Ưu Đãi";
+}
+
+<h2>Xóa Ưu Đãi</h2>
+
+<div class="alert alert-danger">
+    Bạn có chắc chắn muốn xóa ưu đãi này không?
+</div>
+
+<div>
+    <strong>@Model.Title</strong> - @Model.Description
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

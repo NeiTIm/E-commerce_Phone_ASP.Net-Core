@@ -44,7 +44,9 @@ namespace WebBanHang_KhoaLuan.Models
         public string ApplyScope { get; set; } // "Product", "ProductList", "All"
 
         public int? RequiredPoints { get; set; } // Số điểm cần để đổi voucher
-
+                                              
+        public virtual ICollection<VoucherProductModel> VoucherProducts { get; set; }
+        public virtual ICollection<UserVoucherModel> UserVouchers { get; set; }
     }
 
 }

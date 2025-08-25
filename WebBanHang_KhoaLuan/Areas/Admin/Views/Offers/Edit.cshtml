@@ -1,0 +1,29 @@
+﻿@model WebBanHang_KhoaLuan.Models.OfferModel
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Ưu Đãi";
+}
+
+<h2>Chỉnh Sửa Ưu Đãi</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label class="form-label">Biểu Tượng (FontAwesome)</label>
+        <input asp-for="Icon" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Màu Sắc (lớp Bootstrap)</label>
+        <input asp-for="Color" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tiêu Đề</label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Mô Tả</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Cập Nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
