@@ -3,141 +3,135 @@
 @{
     ViewData["Title"] = "So sánh sản phẩm";
 }
-<div style="margin-top:70px; text-align:center">
-    <h2 class="text-primary mb-4"><i class="fa fa-balance-scale"></i> So sánh sản phẩm</h2>
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">Danh sách so sánh đang trống.</div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered text-center align-middle">
-                <thead class="table-primary">
-                    <tr>
-                        <th>Thông tin</th>
-                        @foreach (var product in Model)
-                        {
-                            <th>
-                                <img src="~/media/products/@product.Image" class="img-thumbnail mb-2" style="max-width: 100px;" />
-                                <div class="fw-bold">@product.Name</div>
-                                <button class="btn btn-sm btn-danger mt-2 remove-compare-btn" data-product_id="@product.ProductID">
-                                    <i class="fas fa-times"></i> Xóa
-                                </button>
-                            </th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th>Giá</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>@string.Format("{0:N0} đ", product.Price)</td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Hãng</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>@product.Brand.Name</td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Mô tả</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>@product.Description</td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Hiệu năng</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>
-                                @if (product.ProductPerformances?.Any() == true)
-                                {
-                                    var p = product.ProductPerformances.First();
-                                    <div><strong>CPU:</strong> @p.CPU</div>
-                                    <div><strong>RAM:</strong> @p.RAM</div>
-                                    <div><strong>ROM:</strong> @p.InternalStorage</div>
-                                }
-                                else
-                                {
-                                    <div class="text-muted">Không có dữ liệu</div>
-                                }
-                            </td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Pin</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>
-                                @if (product.ProductBatteries?.Any() == true)
-                                {
-                                    var b = product.ProductBatteries.First();
-                                    <div><strong>Pin:</strong> @b.BatteryCapacity mAh</div>
-                                    <div><strong>Sạc nhanh:</strong> @(b.FastChargingSupport == true ? "Có" : "Không")</div>
-                                    <div><strong>Watt:</strong> @b.FastChargingWattage W</div>
-                                }
-                                else
-                                {
-                                    <div class="text-muted">Không có dữ liệu</div>
-                                }
-                            </td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Camera</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>
-                                @if (product.ProductCameras?.Any() == true)
-                                {
-                                    var cam = product.ProductCameras.First();
-                                    <div><strong>Trước:</strong> @cam.FrontCameraSpecs</div>
-                                    <div><strong>Sau:</strong> @cam.RearCameraSpecs</div>
-                                }
-                                else
-                                {
-                                    <div class="text-muted">Không có dữ liệu</div>
-                                }
-                            </td>
-                        }
-                    </tr>
-                    <tr>
-                        <th>Tính năng nổi bật</th>
-                        @foreach (var product in Model)
-                        {
-                            <td>
-                                @if (product.ProductSpecialFeatures?.Any() == true)
-                                {
-                                    <ul class="list-unstyled text-start">
-                                        @foreach (var f in product.ProductSpecialFeatures)
-                                        {
-                                            <li><strong>@f.FeatureName:</strong> @f.Description</li>
-                                        }
-                                    </ul>
-                                }
-                                else
-                                {
-                                    <div class="text-muted">Không có dữ liệu</div>
-                                }
-                            </td>
-                        }
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    }
+<h2 class="text-primary mb-4"><i class="fa fa-balance-scale"></i> So sánh sản phẩm</h2>
 
-
-
-</div>
-
-
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Danh sách so sánh đang trống.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th>Thông tin</th>
+                    @foreach (var product in Model)
+                    {
+                        <th>
+                            <img src="~/media/products/@product.Image" class="img-thumbnail mb-2" style="max-width: 100px;" />
+                            <div class="fw-bold">@product.Name</div>
+                            <button class="btn btn-sm btn-danger mt-2 remove-compare-btn" data-product_id="@product.ProductID">
+                                <i class="fas fa-times"></i> Xóa
+                            </button>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th>Giá</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>@string.Format("{0:N0} đ", product.Price)</td>
+                    }
+                </tr>
+                <tr>
+                    <th>Hãng</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>@product.Brand.Name</td>
+                    }
+                </tr>
+                <tr>
+                    <th>Mô tả</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>@product.Description</td>
+                    }
+                </tr>
+                <tr>
+                    <th>Hiệu năng</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>
+                            @if (product.ProductPerformances?.Any() == true)
+                            {
+                                var p = product.ProductPerformances.First();
+                                <div><strong>CPU:</strong> @p.CPU</div>
+                                <div><strong>RAM:</strong> @p.RAM</div>
+                                <div><strong>ROM:</strong> @p.InternalStorage</div>
+                            }
+                            else
+                            {
+                                <div class="text-muted">Không có dữ liệu</div>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th>Pin</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>
+                            @if (product.ProductBatteries?.Any() == true)
+                            {
+                                var b = product.ProductBatteries.First();
+                                <div><strong>Pin:</strong> @b.BatteryCapacity mAh</div>
+                                <div><strong>Sạc nhanh:</strong> @(b.FastChargingSupport == true ? "Có" : "Không")</div>
+                                <div><strong>Watt:</strong> @b.FastChargingWattage W</div>
+                            }
+                            else
+                            {
+                                <div class="text-muted">Không có dữ liệu</div>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th>Camera</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>
+                            @if (product.ProductCameras?.Any() == true)
+                            {
+                                var cam = product.ProductCameras.First();
+                                <div><strong>Trước:</strong> @cam.FrontCameraSpecs</div>
+                                <div><strong>Sau:</strong> @cam.RearCameraSpecs</div>
+                            }
+                            else
+                            {
+                                <div class="text-muted">Không có dữ liệu</div>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr>
+                    <th>Tính năng nổi bật</th>
+                    @foreach (var product in Model)
+                    {
+                        <td>
+                            @if (product.ProductSpecialFeatures?.Any() == true)
+                            {
+                                <ul class="list-unstyled text-start">
+                                    @foreach (var f in product.ProductSpecialFeatures)
+                                    {
+                                        <li><strong>@f.FeatureName:</strong> @f.Description</li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="text-muted">Không có dữ liệu</div>
+                            }
+                        </td>
+                    }
+                </tr>
+            </tbody>
+        </table>
+    </div>
+}
 @* <div style="max-width: 600px; margin: 30px auto; font-family: Arial;">
     <h2>💬 Chatbot hỗ trợ mua điện thoại</h2>
 

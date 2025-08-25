@@ -461,18 +461,21 @@
                 <h4>Giỏ hàng của bạn (<span id="mini-cart-count">0</span>)</h4>
                 <button id="close-mini-cart">&times;</button>
             </div>
+
             <div id="mini-cart-items" class="mini-cart-items">
-                <!-- Các sản phẩm sẽ được thêm vào đây bằng JavaScript -->
+                <!-- JS sẽ render sản phẩm + nút Xóa ở đây -->
             </div>
+
             <div class="mini-cart-footer">
                 <div class="mini-cart-total">
                     <span>Tổng tiền:</span>
                     <span id="mini-cart-total">0 VNĐ</span>
                 </div>
-                <a href="@Url.Action("Index", "Cart")" class="btn-view-cart">Xem giỏ hàng</a>
-                <a href="@Url.Action("Index", "Checkout")" class="btn-checkout">Thanh toán</a>
+                <a href="@Url.Action("Index", "Cart")" class="btn-view-cart">Thanh toán</a>
             </div>
         </div>
+
+
 
         <!-- Mini Cart Trigger Button -->
         <div id="mini-cart-trigger" class="mini-cart-trigger">
@@ -684,9 +687,9 @@
             }
         });
     </script>
-
     <script>
-        document.getElementById('mini-cart-trigger').addEventListener('click', function () {
+        // Cập nhật mini-cart badge + danh sách
+        function updateMiniCart() {
             fetch('/Cart/GetMiniCart')
                 .then(res => res.json())
                 .then(data => {
@@ -700,21 +703,41 @@
                     data.items.forEach(item => {
                         container.innerHTML += `
                             <div class="mini-cart-item">
-                                <img src="${item.image}" alt="${item.name}" class="mini-cart-img">
+                                <img src="/media/products/${item.image}" alt="${item.name}" class="mini-cart-img">
                                 <div class="mini-cart-info">
                                     <h5>${item.name}</h5>
                                     <p>${item.quantity} x ${item.price.toLocaleString()} VNĐ</p>
+                                    <button class="remove-mini-cart-item" onclick="removeMiniCartItem('${item.productId}', '${item.variantId || ''}')">Xóa</button>
                                 </div>
                             </div>
                         `;
                     });
-
-                    document.getElementById('mini-cart-container').classList.add('open');
                 });
+        }
+
+        // Xóa sản phẩm bằng Redirect (tương thích hàm Remove hiện tại)
+        function removeMiniCartItem(productId, variantId = null) {
+            let url = `/Cart/Remove?id=${productId}`;
+            if (variantId) {
+                url += `&variantId=${variantId}`;
+            }
+            window.location.href = url; // redirect để xóa sản phẩm
+        }
+
+        // Hiển thị mini-cart khi click
+        document.getElementById('mini-cart-trigger').addEventListener('click', function () {
+            updateMiniCart();
+            document.getElementById('mini-cart-container').classList.add('open');
         });
 
+        // Đóng mini-cart
         document.getElementById('close-mini-cart').addEventListener('click', function () {
             document.getElementById('mini-cart-container').classList.remove('open');
+        });
+
+        // Cập nhật badge và tổng tiền khi load trang
+        document.addEventListener('DOMContentLoaded', function () {
+            updateMiniCart();
         });
     </script>
 
