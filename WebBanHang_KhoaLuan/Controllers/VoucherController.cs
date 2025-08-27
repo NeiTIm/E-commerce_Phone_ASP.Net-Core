@@ -5,9 +5,11 @@ using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.ViewModel.VoucherViewModel;
 using System.Security.Claims;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
+    
     public class VoucherController : Controller
     {
         private readonly UserManager<AppUserModel> _userManager;
@@ -21,8 +23,6 @@ namespace WebBanHang_KhoaLuan.Controllers
             _signInManager = signInManager;
             _context = dataContext;
         }
-
-
 
         // Hiển thị danh sách voucher có thể đổi và điểm hiện tại
         public async Task<IActionResult> Index()

@@ -8,8 +8,8 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
-    [Authorize(Roles = "Admin")]
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class WarrantyController : Controller
     {
         private readonly UserManager<AppUserModel> _userManager;

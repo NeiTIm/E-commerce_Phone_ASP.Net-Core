@@ -6,10 +6,12 @@ using System.Linq;
 using System.Collections.Generic;
 using WebBanHang_KhoaLuan.Areas.Admin.Models.ViewModel;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class VoucherController : Controller
     {
         private readonly AppDbContext _context;

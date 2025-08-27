@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanHang_KhoaLuan.Models;
 using WebBanHang_KhoaLuan.Models.Reponsitory;
@@ -6,6 +7,7 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
     [Area("Admin")]
+    [Authorize(Roles = "Admin")]
     public class WhyChooseUsController : Controller
     {
         private readonly AppDbContext _context;

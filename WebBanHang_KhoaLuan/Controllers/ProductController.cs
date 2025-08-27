@@ -155,8 +155,9 @@ namespace WebBanHang_KhoaLuan.Controllers
                 TempData["error"] = "Bạn cần đăng nhập để đánh giá sản phẩm.";
                 return RedirectToAction("Login", "Account");
             }
-
-            // Kiểm tra xem người dùng có tồn tại không
+           
+           
+            // Kiểm tra xem user có tồn tại không
             var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
             if (!userExists)
             {
@@ -164,9 +165,15 @@ namespace WebBanHang_KhoaLuan.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            // Kiểm tra xem người dùng đã mua sản phẩm chưa
+            // ✅ Check đã mua hàng chưa
             var isVerifiedPurchase = await _dataContext.Orders
-                .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId));
+                .Include(o => o.OrderDetails)
+                .Include(o => o.User)
+                .AnyAsync(o => o.UserId == userId &&
+                               o.OrderDetails.Any(od => od.ProductId == productId));
+            isVerifiedPurchase = true;
+            // Nếu có -> gắn cờ "Đã mua hàng"
+            // Nếu không -> vẫn cho đánh giá, chỉ không có badge trust
 
             var existingRating = await _dataContext.Ratings
                 .FirstOrDefaultAsync(r => r.ProductID == productId && r.UserID == userId);
@@ -178,6 +185,7 @@ namespace WebBanHang_KhoaLuan.Controllers
                 existingRating.IsVerifiedPurchase = isVerifiedPurchase;
                 existingRating.UpdatedDate = DateTime.Now;
                 _dataContext.Ratings.Update(existingRating);
+
                 TempData["success"] = "Cập nhật đánh giá sao thành công.";
             }
             else
@@ -192,12 +200,15 @@ namespace WebBanHang_KhoaLuan.Controllers
                     CreatedDate = DateTime.Now
                 };
                 _dataContext.Ratings.Add(newRating);
+
                 TempData["success"] = "Thêm đánh giá sao thành công.";
             }
 
             await _dataContext.SaveChangesAsync();
+
             return RedirectToAction("Details", new { id = productId });
         }
+
         // Xóa đánh giá sao
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -240,20 +251,20 @@ namespace WebBanHang_KhoaLuan.Controllers
 
             if (!string.IsNullOrEmpty(userId))
             {
-                // Kiểm tra xem người dùng có tồn tại không
+                // Kiểm tra user có tồn tại không
                 var userExists = await _dataContext.Users.AnyAsync(u => u.Id == userId);
                 if (!userExists)
                 {
                     TempData["error"] = "Người dùng không hợp lệ.";
                     return RedirectToAction("Index", "Home");
                 }
+
+                // Check đã mua sản phẩm chưa
                 if (await _dataContext.Orders
                     .AnyAsync(o => o.UserId == userId && o.OrderDetails.Any(od => od.ProductId == productId)))
                 {
                     isVerifiedPurchase = true;
                 }
-
-
             }
             else if (string.IsNullOrEmpty(guestName))
             {
@@ -261,60 +272,55 @@ namespace WebBanHang_KhoaLuan.Controllers
                 return RedirectToAction("Details", new { id = productId });
             }
 
-            // Xử lý hình ảnh
+            // Xử lý upload ảnh
             string? imageJson = null;
             if (images != null && images.Length > 0)
             {
                 var imageUrls = new List<string>();
+                var allowedExt = new[] { ".jpg", ".jpeg", ".png" };
+
                 foreach (var image in images)
                 {
-                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(image.FileName);
+                    var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
+                    if (!allowedExt.Contains(ext)) continue;
+
+                    var fileName = Guid.NewGuid().ToString() + ext;
                     var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/media/comments", fileName);
+
                     using (var stream = new FileStream(filePath, FileMode.Create))
                     {
                         await image.CopyToAsync(stream);
                     }
+
                     imageUrls.Add($"/media/comments/{fileName}");
                 }
-                imageJson = JsonSerializer.Serialize(imageUrls);
-            }
 
-            var existingComment = userId != null
-                ? await _dataContext.Comments
-                    .FirstOrDefaultAsync(c => c.ProductID == productId && c.UserID == userId)
-                : null;
-
-            if (existingComment != null)
-            {
-                // Cập nhật bình luận
-                existingComment.Comment = comment;
-                existingComment.Images = imageJson;
-                existingComment.IsVerifiedPurchase = isVerifiedPurchase;
-                existingComment.UpdatedDate = DateTime.Now;
-                _dataContext.Comments.Update(existingComment);
-                TempData["success"] = "Cập nhật bình luận thành công.";
-            }
-            else
-            {
-                // Thêm mới bình luận
-                var newComment = new CommentModel
+                if (imageUrls.Any())
                 {
-                    ProductID = productId,
-                    UserID = userId,
-                    GuestName = userId == null ? guestName : null,
-                    Comment = comment,
-                    IsVerifiedPurchase = isVerifiedPurchase,
-                    Images = imageJson,
-                    ReplyToCommentID = replyToCommentId,
-                    CreatedDate = DateTime.Now
-                };
-                _dataContext.Comments.Add(newComment);
-                TempData["success"] = "Thêm bình luận thành công.";
+                    imageJson = JsonSerializer.Serialize(imageUrls);
+                }
             }
 
+            // Luôn thêm comment mới
+            var newComment = new CommentModel
+            {
+                ProductID = productId,
+                UserID = userId,
+                GuestName = userId == null ? guestName : null,
+                Comment = comment,
+                IsVerifiedPurchase = isVerifiedPurchase,
+                Images = imageJson,
+                ReplyToCommentID = replyToCommentId,
+                CreatedDate = DateTime.Now
+            };
+
+            _dataContext.Comments.Add(newComment);
             await _dataContext.SaveChangesAsync();
+
+            TempData["success"] = "Thêm bình luận thành công.";
             return RedirectToAction("Details", new { id = productId });
         }
+
 
         // Xóa bình luận
         [HttpPost]

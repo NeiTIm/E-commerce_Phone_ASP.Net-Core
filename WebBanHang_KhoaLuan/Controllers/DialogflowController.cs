@@ -42,29 +42,29 @@ public class DialogflowController : ControllerBase
         }
 
         // 3. Kiểm tra đăng nhập
-        if (string.IsNullOrEmpty(userId))
-        {
-            return Ok(new { fulfillmentText = "🔒 Vui lòng đăng nhập để xem lịch sử đơn hàng." });
-        }
+        //if (string.IsNullOrEmpty(userId))
+        //{
+        //    return Ok(new { fulfillmentText = "🔒 Vui lòng đăng nhập để xem lịch sử đơn hàng." });
+        //}
 
-        // 4. Xử lý Intent "Ask_User_Purchased_Products"
-        if (intentName == "Ask_User_Purchased_Products")
-        {
-            // Truy vấn SQL Server bằng Entity Framework Core
-            var purchasedProducts = await _context.OrderDetails
-               // .Where(od => od.Order.UserId == userId)  // Lọc theo userId
-                .Include(od => od.Product)                // Join bảng Products
-                .Select(od => od.Product.Name)           // Chỉ lấy tên sản phẩm
-                .Distinct()                               // Loại bỏ trùng lặp
-                .ToListAsync();
+        //// 4. Xử lý Intent "Ask_User_Purchased_Products"
+        //if (intentName == "Ask_User_Purchased_Products")
+        //{
+        //    // Truy vấn SQL Server bằng Entity Framework Core
+        //    var purchasedProducts = await _context.OrderDetails
+        //       // .Where(od => od.Order.UserId == userId)  // Lọc theo userId
+        //        .Include(od => od.Product)                // Join bảng Products
+        //        .Select(od => od.Product.Name)           // Chỉ lấy tên sản phẩm
+        //        .Distinct()                               // Loại bỏ trùng lặp
+        //        .ToListAsync();
 
-            // Tạo câu trả lời
-            string responseText = purchasedProducts.Any()
-                ? $"📦 Bạn đã mua: {string.Join(", ", purchasedProducts)}"
-                : "❌ Bạn chưa mua sản phẩm nào.";
+        //    // Tạo câu trả lời
+        //    string responseText = purchasedProducts.Any()
+        //        ? $"📦 Bạn đã mua: {string.Join(", ", purchasedProducts)}"
+        //        : "❌ Bạn chưa mua sản phẩm nào.";
 
-            return Ok(new { fulfillmentText = responseText });
-        }
+        //    return Ok(new { fulfillmentText = responseText });
+        //}
 
         if (intentName == "Ask_Product_Price")
         {

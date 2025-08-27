@@ -13,7 +13,7 @@ using WebBanHang_KhoaLuan.Models.ViewModel.NotificationViewModel;
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Support")]
     public class NotificationController : Controller
     {
         private readonly AppDbContext _context;

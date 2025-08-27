@@ -9,7 +9,7 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 namespace WebBanHang_KhoaLuan.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = "Admin")]
     public class FeedbackController : Controller
     {
         private readonly AppDbContext _context;

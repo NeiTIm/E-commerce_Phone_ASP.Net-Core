@@ -1,1 +1,46 @@
-﻿<h1>Trang liên hệ</h1>
+﻿@model WebBanHang_KhoaLuan.Models.FooterInfoModel
+
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+<div style="margin-top:200px!important">
+    <div class="container mt-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">
+                <i class="fas fa-address-book me-2"></i> @Model.BrandName - Thông tin liên hệ
+            </h2>
+            <p class="text-muted">Hãy liên hệ với chúng tôi để được hỗ trợ tốt nhất</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cột thông tin -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Thông tin liên hệ</h5>
+                        <p><i class="fas fa-map-marker-alt text-danger me-2"></i><strong>Địa chỉ:</strong> @Model.Address</p>
+                        <p><i class="fas fa-phone-alt text-success me-2"></i><strong>Hotline:</strong> <a href="tel:@Model.Hotline">@Model.Hotline</a></p>
+                        <p><i class="fas fa-envelope text-warning me-2"></i><strong>Email:</strong> <a href="mailto:@Model.Email">@Model.Email</a></p>
+                        <p><i class="fas fa-clock text-info me-2"></i><strong>Giờ mở cửa:</strong> @Model.OpeningHours</p>
+                        <p><i class="fas fa-info-circle text-secondary me-2"></i><strong>Mô tả:</strong> @Model.Description</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột bản đồ -->
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-0">
+                        <iframe src="@Model.MapLink"
+                                width="600" height="350"
+                                style="border:0; border-radius: 8px;"
+                                allowfullscreen="">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+

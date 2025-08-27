@@ -13,6 +13,7 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 
 namespace WebBanHang_KhoaLuan.Controllers
 {
+   
     public class WarrantyController : Controller
     {
         private readonly AppDbContext _context;

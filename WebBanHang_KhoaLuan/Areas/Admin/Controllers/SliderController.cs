@@ -12,7 +12,7 @@ using WebBanHang_KhoaLuan.Models.Reponsitory;
 namespace WebBanDT.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "Admin,Employee")]
+    [Authorize(Roles = "Admin")]
     public class SliderController : Controller
     {
         private readonly AppDbContext _dataContext;

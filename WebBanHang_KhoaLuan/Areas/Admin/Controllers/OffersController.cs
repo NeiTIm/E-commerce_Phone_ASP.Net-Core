@@ -90,21 +90,8 @@ namespace WebBanHang_KhoaLuan.Controllers
             return View(offerModel);
         }
 
-        // GET: Offers/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null) return NotFound();
-
-            var offer = await _context.Offers.FirstOrDefaultAsync(m => m.Id == id);
-            if (offer == null) return NotFound();
-
-            return View(offer);
-        }
-
-        // POST: Offers/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        // GET: Offers/DeleteDirect/5
+        public async Task<IActionResult> DeleteDirect(int id)
         {
             var offer = await _context.Offers.FindAsync(id);
             if (offer != null)
@@ -114,6 +101,7 @@ namespace WebBanHang_KhoaLuan.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
+
         // GET: Admin/SpecialOffers/Create
         public IActionResult CreateSpecialOffer()
         {

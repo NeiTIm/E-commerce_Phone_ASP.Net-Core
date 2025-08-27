@@ -732,9 +732,11 @@ namespace WebBanHang_KhoaLuan.Controllers
         {
             return View();
         }
-        public IActionResult Contact()
+        public async Task<IActionResult> Contact()
         {
-            return View();
+            // Giả sử chỉ có 1 bản ghi thông tin công ty
+            var info = await _dataContext.FooterInfos.FirstOrDefaultAsync();
+            return View(info);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

@@ -263,7 +263,7 @@
                                         <a class="btn btn-add-cart" asp-action="Add" asp-controller="Cart" asp-route-Id="@Model.ProductID">
                                             <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
                                         </a>
-                                        <a class="btn btn-checkout" href="@Url.Action("Checkout", "Cart")">Thanh toán ngay</a>
+                                       @*  <a class="btn btn-checkout" href="@Url.Action("Checkout", "Cart")">Thanh toán ngay</a> *@
                                     }
                                     else
                                     {
@@ -280,11 +280,11 @@
                                                 <!-- Tabs sẽ được tạo động bởi JavaScript -->
                                             </ul>
                                         </div>
-                                        <div class="card-body">
+                                      @*   <div class="card-body">
                                             <div class="tab-content" id="specsContent">
                                                 <!-- Nội dung tab sẽ được tạo động bởi JavaScript -->
                                             </div>
-                                        </div>
+                                        </div> *@
                                     </div>
                                 </section>
                                 <!-- Variants -->
@@ -317,47 +317,64 @@
                     <div class="ratings-section mt-5">
                         <h3 class="section-title">Đánh giá sao</h3>
                         <button id="toggle-ratings" class="btn btn-outline-primary mb-3">Hiện đánh giá</button>
+
                         <div class="ratings-list" id="ratings-list" style="display: none;">
                             @if (Model.Ratings != null && Model.Ratings.Any())
                             {
                                 @foreach (var rating in Model.Ratings)
                                 {
-                                    <div class="rating-item">
-                                        <ul class="ratings-meta list-unstyled">
-                                            <li>
-                                                <i class="fas fa-user"></i>
-                                                <strong>@rating.User?.Email</strong>
-                                                @if (rating.IsVerifiedPurchase.HasValue && rating.IsVerifiedPurchase.Value)
+                                    <div class="rating-item card border-0 shadow-sm mb-3 rounded-3">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div>
+                                                    <i class="fas fa-user-circle text-secondary"></i>
+                                                    <strong class="ms-1">@rating.User?.Email</strong>
+                                                    @if (rating.IsVerifiedPurchase == true)
+                                                    {
+                                                        <span class="badge bg-success ms-2">Đã mua hàng</span>
+                                                    }
+                                                </div>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar-alt"></i>
+                                                    @(rating.UpdatedDate.HasValue
+                                                        ? rating.UpdatedDate.Value.ToString("dd/MM/yyyy")
+                                                        : rating.CreatedDate.ToString("dd/MM/yyyy"))
+                                                </small>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                @for (int i = 1; i <= 5; i++)
                                                 {
-                                                    <span class="verified-badge">Đã mua hàng</span>
+                                                    if (i <= rating.Rating)
+                                                    {
+                                                        <i class="fas fa-star text-warning"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="far fa-star text-warning"></i>
+                                                    }
                                                 }
-                                            </li>
-                                            <li>
-                                                <i class="fas fa-calendar"></i>
-                                                <span class="rating-date">
-                                                    @(rating.UpdatedDate.HasValue ? rating.UpdatedDate.Value.ToString("dd/MM/yyyy") : rating.CreatedDate.ToString("dd/MM/yyyy"))
-                                                </span>
-                                            </li>
-                                            <li>
-                                                <i class="fas fa-star"></i>
-                                                <span class="rating-value">@rating.Rating sao</span>
-                                            </li>
-                                        </ul>
-                                        @if (User.Identity.IsAuthenticated && rating.UserID == User.FindFirstValue(ClaimTypes.NameIdentifier))
-                                        {
-                                            <form asp-action="DeleteRating" method="post" class="d-inline-block">
-                                                <input type="hidden" name="ratingId" value="@rating.RatingID" />
-                                                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
-                                            </form>
-                                        }
+                                            </div>
+
+                                            @if (User.Identity.IsAuthenticated && rating.UserID == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                                            {
+                                                <form asp-action="DeleteRating" method="post" class="d-inline-block">
+                                                    <input type="hidden" name="ratingId" value="@rating.RatingID" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-trash-alt"></i> Xóa
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
                                     </div>
                                 }
                             }
                             else
                             {
-                                <p class="no-ratings">Chưa có đánh giá sao nào cho sản phẩm này.</p>
+                                <p class="text-muted fst-italic">Chưa có đánh giá sao nào cho sản phẩm này.</p>
                             }
                         </div>
+
                         @if (User.Identity.IsAuthenticated)
                         {
                             <div class="rating-form mt-4">
@@ -385,6 +402,7 @@
                             <p class="login-prompt">Để thêm đánh giá sao, vui lòng <a href="@Url.Action("Login", "Account")">đăng nhập</a>.</p>
                         }
                     </div>
+
 
                     <!-- Comments Section -->
                     <div class="comments-section mt-5">
